@@ -150,7 +150,7 @@ const DM2_PRESETS = {
     pes: ['Sensibilidade protetora preservada', 'Pulsos pediosos e tibiais presentes', 'Sem lesões ou úlceras'],
     medIdxs: [0],
     medDoses: { 0: '850mg VO 2x/dia após refeições' },
-    notas: 'Paciente compensado, sem queixas agudas. Mantida conduta atual e reforçadas MEV.'
+    notas: 'Sem queixas agudas no momento.'
   },
   descompensado: {
     geral: ['Adesão irregular às medicações', 'Sedentário / dieta irregular', 'Poliúria / polidipsia / perda ponderal', 'Nega episódios de hipoglicemia'],
@@ -158,7 +158,7 @@ const DM2_PRESETS = {
     pes: ['Sensibilidade protetora preservada', 'Pulsos pediosos e tibiais presentes', 'Sem lesões ou úlceras'],
     medIdxs: [0, 2],
     medDoses: { 0: '850mg VO 2 a 3x/dia', 2: '30mg/60mg VO 1x/dia antes do café' },
-    notas: 'Reforçada adesão às MEV e ajuste escalonado de antidiabéticos orais. Solicitados HbA1c, GJ, Cr/TFG, RAC e perfil lipídico.'
+    notas: 'Refere dificuldade para manter dieta e horários das medicações.'
   },
   insulinizado: {
     geral: ['Boa adesão medicamentosa', 'Nega sintomas de hiperglicemia', 'Nega episódios de hipoglicemia'],
@@ -166,7 +166,7 @@ const DM2_PRESETS = {
     pes: ['Sensibilidade protetora preservada', 'Pulsos pediosos e tibiais presentes', 'Sem lesões ou úlceras'],
     medIdxs: [0, 3],
     medDoses: { 0: '850mg VO 2x/dia', 3: 'conforme mapa de HGT (manhã / ao deitar)' },
-    notas: 'Em uso de insulina NPH, monitorização de HGT domiciliar e orientações sobre prevenção e manejo de hipoglicemia.'
+    notas: 'Realiza monitorização de HGT domiciliar; nega sintomas de hipoglicemia.'
   }
 };
 
@@ -183,8 +183,7 @@ const HAS_PRESETS = {
     loa: ['Nega sintomas de LOA'],
     condutas: ['Ajuste de dose / esquema anti-hipertensivo', 'Entregue ficha de controle pressórico domiciliar', 'Orientadas medidas não farmacológicas (dieta hipossódica e exercício)', 'Agendado retorno para reavaliação da PA'],
     medIdxs: [0, 3],
-    medDoses: { 0: '1 cp VO 12/12h', 3: '1 cp VO pela manhã' },
-    notas: 'PA fora da meta em consulta; orientado mapa pressórico domiciliar (MRPA) por 7 dias e retorno precoce para reavaliação.'
+    medDoses: { 0: '1 cp VO 12/12h', 3: '1 cp VO pela manhã' }
   },
   anual: {
     geral: ['Boa adesão medicamentosa', 'Dieta hipossódica'],

@@ -199,12 +199,12 @@ function generateSOAP(tab, opts = {}) {
     if (geral.length) S.push(geral.join(', '));
     if (loa.length) S.push(loa.join(', '));
     if (meds.length) S.push(`EM USO DE ${meds.join(', ')}`);
-    if (notas) S.push(notas);
 
     if (paInfo) O.push(`PA MEDIA ${paInfo.pas}X${paInfo.pad} MMHG CLASSIFICADA COMO ${paInfo.cls}`);
     if (fc) O.push(`FC ${fc} BPM`);
     if (peso) O.push(`PESO ${peso} KG`);
     if (imc) O.push(`IMC ${imc}`);
+    if (notas) O.push(notas);
     if (!O.length) O.push('PACIENTE EM BOM ESTADO GERAL EUPNEICO SEM EDEMA');
 
     A.push('HIPERTENSAO ARTERIAL SISTEMICA EM ACOMPANHAMENTO NA APS');
@@ -669,12 +669,11 @@ function copySOAP(tab, letter, btnEl) {
   copyToClipboard(
     text,
     () => {
-      if (state.soapCopied[tab]) state.soapCopied[tab].add(letter);
-      if (typeof syncQuickBarCopyState === 'function') syncQuickBarCopyState(tab);
-      if (btnEl) {
-        btnEl.textContent = `✓ Copiado ${letter}`;
-        btnEl.classList.add('bg-[#0f5132]', 'text-white');
+      if (state.soapCopied[tab]) {
+        state.soapCopied[tab].clear();
+        state.soapCopied[tab].add(letter);
       }
+      if (typeof syncQuickBarCopyState === 'function') syncQuickBarCopyState(tab);
       showToast(`${letter} copiado para o PEC!`);
     },
     () => showToast(`Falha ao copiar ${letter}. Selecione o texto e use Ctrl+C.`)

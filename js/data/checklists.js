@@ -155,7 +155,7 @@ const CHECKLIST_DATA = {
       'Sono adequado para a idade',
       'Caderneta da Criança conferida e atualizada',
       'Vacinação em dia (PNI/SUS)',
-      'Vacinação atrasada — encaminhado à sala de vacina',
+      'Vacinação atrasada',
       'Desenvolvimento neuropsicomotor adequado para a idade',
       'Crescimento ponderoestatural adequado nas curvas'
     ],
