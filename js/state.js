@@ -1,0 +1,68 @@
+/* =====================================================================
+   ESTADO GLOBAL E CONFIGURAÇÕES PADRÃO
+   ===================================================================== */
+const DEFAULT_CFG = {
+  medico: 'Dr. Rivadávia Fernandes',
+  crm: 'CRM-ES 23626',
+  logoSerra: '',
+  logoSus: ''
+};
+
+const PUERI_AGES = [1, 2, 4, 6, 9, 12, 18, 24];
+
+const state = {
+  checks: {
+    dm2: { geral: new Set(), rastreio: new Set(), pes: new Set() },
+    has: { geral: new Set(), loa: new Set(), condutas: new Set() },
+    sm: { sintomas: new Set(), urgencia: new Set(), condutas: new Set(), examePsiquico: new Set() },
+    renovacao: { seguro: new Set(), comorb: new Set(), meds: new Set() },
+    fibro: { sintomas: new Set(), redflags: new Set(), condutas: new Set(), tenderPoints: new Set() },
+    puericultura: { geral: new Set(), ferro: new Set() },
+    demanda: { queixas: new Set(), alarme: new Set(), ef: new Set(), condutas: new Set() },
+    prenatal: {
+      queixas: new Set(),
+      comorb: new Set(),
+      previas: new Set(),
+      drogas: new Set(),
+      social: new Set(),
+      alarme: new Set(),
+      peAlto: new Set(),
+      peMod: new Set(),
+      pnar: new Set(),
+      exames: new Set(),
+      vacinas: new Set(),
+      sifilis: new Set(),
+      condutas: new Set()
+    },
+    dmg: {
+      adesao: new Set(),
+      condutas: new Set()
+    }
+  },
+  glarginaPlanText: '',
+  cvEvalText: '',
+  cvPlanText: '',
+  acrEvalText: '',
+  pueriAgeKey: 6,
+  pueriAgeExact: 6,
+  pueriMarcosStatus: {},
+  prenatalIGText: '',
+  prenatalDPPText: '',
+  prenatalTri: 1,
+  prenatalPEIndicado: false,
+  prenatalPNARIndicado: false,
+  prenatalPEText: '',
+  prenatalPNARText: '',
+  prenatalSifEvalText: '',
+  prenatalSifPlanText: '',
+  prenatalGJStatus: '',
+  prenatalTOTGStatus: '',
+  prenatalDMGEvalText: '',
+  prenatalDMGPlanText: '',
+  dmgDiagEvalText: '',
+  dmgDiagPlanText: '',
+  dmgHgtSummaryText: '',
+  dmgInsulinPlanText: '',
+  currentTab: 'inicio',
+  lastPrintTitle: 'Documento — URS Serra Dourada'
+};

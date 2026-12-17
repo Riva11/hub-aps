@@ -1,0 +1,572 @@
+/* =====================================================================
+   7. GERADOR DE SOAP (MAIÚSCULAS, TEXTO CORRIDO PARA PEC / e-SUS)
+   ===================================================================== */
+function renderSOAPBlocks() {
+  const tabs = [
+    { id: 'demanda', label: 'SOAP — Demanda Espontânea', color: 'bg-rose-700' },
+    { id: 'dm2', label: 'SOAP — DM2', color: 'bg-[#0f5132]' },
+    { id: 'has', label: 'SOAP — HAS', color: 'bg-[#005ca9]' },
+    { id: 'sm', label: 'SOAP — Saúde Mental', color: 'bg-indigo-700' },
+    { id: 'renovacao', label: 'SOAP — Renovação Contínua', color: 'bg-amber-700' },
+    { id: 'fibro', label: 'SOAP — Fibromialgia e Dor Crônica', color: 'bg-violet-700' },
+    { id: 'puericultura', label: 'SOAP — Puericultura', color: 'bg-teal-700' },
+    { id: 'prenatal', label: 'SOAP Unificado — Pré-Natal (Rotina + Exames + Sífilis + DMG)', color: 'bg-pink-700' }
+  ];
+
+  tabs.forEach(t => {
+    const container = document.getElementById(`soap-container-${t.id}`);
+    if (!container) return;
+    container.innerHTML = `
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="${t.color} text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold">${t.label} (PEC / e-SUS APS)</h3>
+            <p class="text-[11px] text-white/85">Texto corrido em maiúsculas pronto para cópia individual por letra.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="generateSOAP('${t.id}')" class="px-3 py-1.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 text-xs font-extrabold transition-colors">
+              Gerar SOAP
+            </button>
+            <button type="button" onclick="copyAllSOAP('${t.id}')" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs font-bold transition-colors">
+              Copiar Tudo
+            </button>
+            <button type="button" onclick="clearTab('${t.id}')" class="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors">
+              Limpar Aba
+            </button>
+          </div>
+        </div>
+        <div class="p-4 grid grid-cols-1 xl:grid-cols-2 gap-3.5">
+          ${['S', 'O', 'A', 'P'].map(letter => `
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-extrabold text-slate-700">
+                  ${letter} — ${letter === 'S' ? 'SUBJETIVO' : letter === 'O' ? 'OBJETIVO' : letter === 'A' ? 'AVALIAÇÃO' : 'PLANO'}
+                </label>
+                <button type="button" onclick="copySOAP('${t.id}', '${letter}', this)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-[#0f5132] hover:text-white text-slate-700 text-xs font-bold transition-colors">
+                  Copiar ${letter}
+                </button>
+              </div>
+              <textarea id="soap-${t.id}-${letter}" rows="3" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3 py-2 text-xs font-medium uppercase leading-relaxed text-slate-800 outline-none focus:ring-2 focus:ring-[#0f5132]"></textarea>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  });
+}
+
+function formatPEC(arr) {
+  return arr
+    .filter(Boolean)
+    .join('. ')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\*\•\u2022—]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/\s+\./g, '.')
+    .replace(/\.+/g, '.')
+    .trim()
+    .toUpperCase();
+}
+
+function generateSOAP(tab) {
+  const S = [], O = [], A = [], P = [];
+
+  if (tab === 'dm2') {
+    const geral = Array.from(state.checks.dm2.geral);
+    const rastreio = Array.from(state.checks.dm2.rastreio);
+    const pes = Array.from(state.checks.dm2.pes);
+    const meds = getSelectedMedsWithDose('dm2', 'dm2-meds-outras');
+    const gj = document.getElementById('dm2-gj').value.trim();
+    const hba1c = document.getElementById('dm2-hba1c').value.trim();
+    const cr = document.getElementById('dm2-cr').value.trim();
+    const rac = document.getElementById('dm2-rac').value.trim();
+    const peso = document.getElementById('dm2-peso').value.trim();
+    const imc = document.getElementById('dm2-imc').value.trim();
+    const pa = document.getElementById('dm2-pa').value.trim();
+    const notas = document.getElementById('dm2-notas').value.trim();
+
+    S.push('CONSULTA DE SEGUIMENTO DE DIABETES MELLITUS TIPO 2');
+    if (geral.length) S.push(geral.join(', '));
+    if (meds.length) S.push(`EM USO DE ${meds.join(', ')}`);
+    if (notas) S.push(notas);
+
+    if (pa) O.push(`PA ${pa} MMHG`);
+    if (peso) O.push(`PESO ${peso} KG`);
+    if (imc) O.push(`IMC ${imc}`);
+    if (gj) O.push(`GLICEMIA DE JEJUM ${gj} MG/DL`);
+    if (hba1c) O.push(`HBA1C ${hba1c}%`);
+    if (cr) O.push(`CREATININA E TFG ${cr}`);
+    if (rac) O.push(`RAC ${rac}`);
+    if (pes.length) O.push(`EXAME DOS PES: ${pes.join(', ')}`);
+    if (rastreio.length) O.push(`RASTREIO ANUAL: ${rastreio.join(', ')}`);
+    if (!O.length) O.push('PACIENTE EM BOM ESTADO GERAL SEM ALTERACOES AGUDAS AO EXAME');
+
+    A.push('DIABETES MELLITUS TIPO 2 EM ACOMPANHAMENTO NA APS');
+
+    if (meds.length) P.push(`RENOVO E AJUSTO PRESCRICAO DE MEDICACOES DE USO CONTINUO: ${meds.join(', ')}`);
+    else P.push('RENOVO RECEITA DE MEDICACOES DE USO CONTINUO CONFORME PRESCRICAO VIGENTE');
+    if (state.glarginaPlanText) P.push(state.glarginaPlanText);
+    P.push('ORIENTADAS MEDIDAS NAO FARMACOLOGICAS DIETA EQUILIBRADA ATIVIDADE FISICA REGULAR E CUIDADOS COM OS PES');
+    P.push('SOLICITADOS EXAMES DE CONTROLE CONFORME NECESSIDADE E AGENDADO RETORNO PARA REAVALIACAO');
+  }
+
+  if (tab === 'has') {
+    const geral = Array.from(state.checks.has.geral);
+    const loa = Array.from(state.checks.has.loa);
+    const condutas = Array.from(state.checks.has.condutas);
+    const meds = getSelectedMedsWithDose('has', 'has-meds-outras');
+    const paInfo = calcPAMedia();
+    const fc = document.getElementById('has-fc').value.trim();
+    const peso = document.getElementById('has-peso').value.trim();
+    const imc = document.getElementById('has-imc').value.trim();
+    const notas = document.getElementById('has-notas').value.trim();
+
+    S.push('CONSULTA DE SEGUIMENTO DE HIPERTENSAO ARTERIAL SISTEMICA');
+    if (geral.length) S.push(geral.join(', '));
+    if (loa.length) S.push(loa.join(', '));
+    if (meds.length) S.push(`EM USO DE ${meds.join(', ')}`);
+    if (notas) S.push(notas);
+
+    if (paInfo) O.push(`PA MEDIA ${paInfo.pas}X${paInfo.pad} MMHG CLASSIFICADA COMO ${paInfo.cls}`);
+    if (fc) O.push(`FC ${fc} BPM`);
+    if (peso) O.push(`PESO ${peso} KG`);
+    if (imc) O.push(`IMC ${imc}`);
+    if (!O.length) O.push('PACIENTE EM BOM ESTADO GERAL EUPNEICO SEM EDEMA');
+
+    A.push('HIPERTENSAO ARTERIAL SISTEMICA EM ACOMPANHAMENTO NA APS');
+    if (state.cvEvalText) A.push(state.cvEvalText);
+
+    if (meds.length) P.push(`RENOVO PRESCRICAO ANTI HIPERTENSIVA DE USO CONTINUO: ${meds.join(', ')}`);
+    else if (!condutas.some(c => c.toLowerCase().includes('renovo'))) P.push('RENOVO RECEITA DE MEDICACOES ANTI HIPERTENSIVAS DE USO CONTINUO');
+    if (condutas.length) P.push(condutas.join(', '));
+    if (state.cvPlanText) P.push(state.cvPlanText);
+    P.push('ORIENTADA DIETA HIPOSSODICA ATIVIDADE FISICA REGULAR ADESAO MEDICAMENTOSA E CONTROLE PRESSORICO DOMICILIAR');
+    P.push('AGENDADO RETORNO PARA REAVALIACAO CLINICA');
+  }
+
+  if (tab === 'sm') {
+    const sintomas = Array.from(state.checks.sm.sintomas);
+    const urgencia = Array.from(state.checks.sm.urgencia);
+    const condutas = Array.from(state.checks.sm.condutas);
+    const ep = Array.from(state.checks.sm.examePsiquico);
+    const meds = getSelectedMedsWithDose('sm', 'sm-meds-outras');
+    const phq = parseInt(document.getElementById('phq2-q1').value, 10) + parseInt(document.getElementById('phq2-q2').value, 10);
+    const gad = parseInt(document.getElementById('gad2-q1').value, 10) + parseInt(document.getElementById('gad2-q2').value, 10);
+    const notas = document.getElementById('sm-notas').value.trim();
+
+    S.push('ATENDIMENTO EM SAUDE MENTAL NA APS');
+    if (sintomas.length) S.push(sintomas.join(', '));
+    if (urgencia.length) S.push(`SINAIS DE ALERTA PSIQUIATRICO: ${urgencia.join(', ')}`);
+    if (meds.length) S.push(`EM USO DE ${meds.join(', ')}`);
+    if (notas) S.push(notas);
+
+    if (ep.length) O.push(`EXAME PSIQUICO: ${ep.join(', ')}`);
+    else O.push('EXAME PSIQUICO: VIGIL ORIENTADO EM TEMPO E ESPACO COLABORATIVO');
+    O.push(`TRIAGEM PHQ 2 PONTUACAO ${phq} DE 6 ${phq >= 3 ? 'POSITIVA' : 'NEGATIVA'}`);
+    O.push(`TRIAGEM GAD 2 PONTUACAO ${gad} DE 6 ${gad >= 3 ? 'POSITIVA' : 'NEGATIVA'}`);
+
+    A.push(urgencia.length
+      ? 'QUADRO DE SAUDE MENTAL COM SINAIS DE URGENCIA PSIQUIATRICA'
+      : 'TRANSTORNO ANSIOSO OU DEPRESSIVO EM ACOMPANHAMENTO NA APS');
+
+    if (urgencia.length) P.push('ACIONADA REDE DE APOIO E ORIENTADA AVALIACAO IMEDIATA EM SERVICO DE URGENCIA PSIQUIATRICA OU CAPS');
+    if (meds.length) P.push(`CONDUTA MEDICAMENTOSA: ${meds.join(', ')}`);
+    if (condutas.length) P.push(condutas.join(', '));
+    P.push('ORIENTADOS SINAIS DE ALERTA E AGENDADO RETORNO LONGITUDINAL');
+  }
+
+  if (tab === 'renovacao') {
+    const seguro = Array.from(state.checks.renovacao.seguro);
+    const comorb = Array.from(state.checks.renovacao.comorb);
+    const medsSel = Array.from(state.checks.renovacao.meds);
+    const tipo = document.getElementById('ren-tipo').value;
+    const validade = document.getElementById('ren-validade').value;
+    const pa = document.getElementById('ren-pa').value.trim();
+    const hgt = document.getElementById('ren-hgt').value.trim();
+    const posologia = document.getElementById('ren-posologia').value.trim();
+
+    S.push('SOLICITA RENOVACAO DE RECEITA DE MEDICACOES DE USO CONTINUO');
+    if (comorb.length) S.push(`COMORBIDADES: ${comorb.join(', ')}`);
+    if (seguro.length) S.push(seguro.join(', '));
+
+    if (pa) O.push(`PA ${pa} MMHG`);
+    if (hgt) O.push(`GLICEMIA CAPILAR ${hgt} MG/DL`);
+    if (!O.length) O.push('PACIENTE CLINICAMENTE ESTAVEL EM BOM ESTADO GERAL');
+
+    A.push(`RENOVACAO DE RECEITA DE USO CONTINUO${comorb.length ? ' PARA ' + comorb.join(', ') : ''}`);
+
+    const listaMeds = [...medsSel, posologia].filter(Boolean).join(', ');
+    P.push(`RENOVADA ${tipo} COM VALIDADE PARA ${validade}${listaMeds ? ': ' + listaMeds : ''}`);
+    P.push('ORIENTADO QUANTO A ADESAO AO TRATAMENTO E SEGUIMENTO PROGRAMADO NA UNIDADE');
+  }
+
+  if (tab === 'fibro') {
+    const sintomas = Array.from(state.checks.fibro.sintomas);
+    const redflags = Array.from(state.checks.fibro.redflags);
+    const condutas = Array.from(state.checks.fibro.condutas);
+    const tps = Array.from(state.checks.fibro.tenderPoints);
+    const meds = getSelectedMedsWithDose('fibro', 'fibro-meds-outras');
+    const eva = document.getElementById('fibro-eva-num').value;
+    const notas = document.getElementById('fibro-notas').value.trim();
+
+    S.push('ATENDIMENTO DE DOR CRONICA E FIBROMIALGIA NA APS');
+    if (sintomas.length) S.push(sintomas.join(', '));
+    if (redflags.length) S.push(`BANDEIRAS VERMELHAS: ${redflags.join(', ')}`);
+    if (notas) S.push(notas);
+
+    O.push(`ESCALA VISUAL ANALOGICA DE DOR EVA ${eva} DE 10`);
+    if (tps.length) O.push(`PONTOS DOLOROSOS A PALPACAO ${tps.length} DE 18: ${tps.join(', ')}`);
+    else O.push('EXAME OSTEOARTICULAR SEM SINAIS DE SINOVITE OU DEFICIT NEUROLOGICO FOCAL');
+
+    A.push(redflags.length
+      ? 'DOR CRONICA COM SINAIS DE ALERTA EM INVESTIGACAO'
+      : 'FIBROMIALGIA E DOR CRONICA EM ACOMPANHAMENTO NA APS');
+    if (state.acrEvalText) A.push(state.acrEvalText);
+
+    if (meds.length) P.push(`PRESCRICAO FARMACOLOGICA: ${meds.join(', ')}`);
+    if (condutas.length) P.push(condutas.join(', '));
+    P.push('ORIENTADA EDUCACAO EM DOR EXERCICIO AEROBICO PROGRESSIVO HIGIENE DO SONO E RETORNO PARA REAVALIACAO');
+  }
+
+  if (tab === 'puericultura') {
+    const geral = Array.from(state.checks.puericultura.geral);
+    const ferro = Array.from(state.checks.puericultura.ferro);
+    const meds = getSelectedMedsWithDose('puericultura', 'pueri-meds-outras');
+    const peso = document.getElementById('pueri-peso').value.trim();
+    const est = document.getElementById('pueri-estatura').value.trim();
+    const pc = document.getElementById('pueri-pc').value.trim();
+    const notas = document.getElementById('pueri-notas').value.trim();
+    const idadeLbl = state.pueriAgeExact === 1 ? '1 MES' : `${state.pueriAgeExact} MESES`;
+
+    S.push(`CONSULTA DE PUERICULTURA CRIANCA DE ${idadeLbl}`);
+    if (geral.length) S.push(geral.join(', '));
+    if (notas) S.push(notas);
+
+    if (peso) O.push(`PESO ${peso} KG`);
+    if (est) O.push(`ESTATURA ${est} CM`);
+    if (pc) O.push(`PERIMETRO CEFALICO ${pc} CM`);
+    const marcosOk = Object.keys(state.pueriMarcosStatus).filter(k => state.pueriMarcosStatus[k] === 'ok');
+    const marcosAlt = Object.keys(state.pueriMarcosStatus).filter(k => state.pueriMarcosStatus[k] === 'alerta');
+    if (marcosOk.length) O.push(`MARCOS DO DESENVOLVIMENTO ATINGIDOS: ${marcosOk.join(', ')}`);
+    if (marcosAlt.length) O.push(`MARCOS EM ALERTA PARA ACOMPANHAMENTO: ${marcosAlt.join(', ')}`);
+    if (!O.length) O.push('CRIANCA EM BOM ESTADO GERAL ATIVA REATIVA CORADA HIDRATADA EUPNEICA');
+
+    A.push(marcosAlt.length
+      ? `PUERICULTURA ${idadeLbl} COM SINAIS DE ALERTA NO DESENVOLVIMENTO PARA REAVALIACAO`
+      : `PUERICULTURA ${idadeLbl} CRESCIMENTO E DESENVOLVIMENTO ADEQUADOS PARA A IDADE`);
+
+    if (ferro.length) P.push(ferro.join(', '));
+    if (meds.length) P.push(`PRESCRICAO E SUPLEMENTACAO: ${meds.join(', ')}`);
+    P.push('ORIENTADA ALIMENTACAO CONFORME FAIXA ETARIA PREVENCAO DE ACIDENTES ATUALIZACAO VACINAL NA SALA DE VACINA E RETORNO PROGRAMADO');
+  }
+
+  if (tab === 'demanda') {
+    const queixas = Array.from(state.checks.demanda.queixas);
+    const alarme = Array.from(state.checks.demanda.alarme);
+    const ef = Array.from(state.checks.demanda.ef);
+    const condutas = Array.from(state.checks.demanda.condutas);
+    const meds = getSelectedMedsWithDose('demanda', 'demanda-meds-outras');
+    const tempo = document.getElementById('demanda-tempo').value.trim();
+    const hda = document.getElementById('demanda-hda').value.trim();
+    const pa = document.getElementById('demanda-pa').value.trim();
+    const fc = document.getElementById('demanda-fc').value.trim();
+    const fr = document.getElementById('demanda-fr').value.trim();
+    const tax = document.getElementById('demanda-tax').value.trim();
+    const spo2 = document.getElementById('demanda-spo2').value.trim();
+    const hgt = document.getElementById('demanda-hgt').value.trim();
+    const efExtra = document.getElementById('demanda-ef-extra').value.trim();
+    const hd = document.getElementById('demanda-hd').value.trim();
+
+    S.push('ATENDIMENTO DE DEMANDA ESPONTANEA NA APS');
+    if (queixas.length) S.push(`QUEIXA PRINCIPAL: ${queixas.join(', ')}`);
+    if (tempo) S.push(`TEMPO DE EVOLUCAO: ${tempo}`);
+    if (hda) S.push(hda);
+    if (alarme.length) S.push(`SINAIS DE ALARME PRESENTES: ${alarme.join(', ')}`);
+
+    const sv = [
+      pa ? `PA ${pa} MMHG` : '',
+      fc ? `FC ${fc} BPM` : '',
+      fr ? `FR ${fr} IRPM` : '',
+      tax ? `TAX ${tax} C` : '',
+      spo2 ? `SPO2 ${spo2}%` : '',
+      hgt ? `HGT ${hgt} MG/DL` : ''
+    ].filter(Boolean);
+    if (sv.length) O.push(`SINAIS VITAIS: ${sv.join(', ')}`);
+    if (ef.length) O.push(ef.join(', '));
+    if (efExtra) O.push(efExtra);
+    if (!O.length) O.push('PACIENTE EM BOM ESTADO GERAL CORADO HIDRATADO EUPNEICO');
+
+    if (hd) A.push(hd);
+    else if (queixas.length) A.push(`QUADRO AGUDO COMPATIVEL COM ${queixas.join(', ')}`);
+    else A.push('ATENDIMENTO DE DEMANDA ESPONTANEA EM AVALIACAO');
+    if (alarme.length) A.push('PRESENCA DE SINAIS DE ALARME COM CRITERIO DE URGENCIA');
+
+    if (alarme.length) P.push('ENCAMINHAMENTO IMEDIATO PARA SERVICO DE URGENCIA UPA OU SAMU 192');
+    if (meds.length) P.push(`PRESCRICAO: ${meds.join(', ')}`);
+    if (condutas.length) P.push(condutas.join(', '));
+    if (!condutas.length) P.push('ORIENTADOS SINAIS DE ALARME E RETORNO SE PIORA OU PERSISTENCIA DOS SINTOMAS');
+  }
+
+  if (tab === 'prenatal') {
+    const gpa = document.getElementById('prenatal-gpa').value.trim();
+    const igUsg = document.getElementById('prenatal-ig-usg').value.trim();
+    const abo = document.getElementById('prenatal-abo').value;
+    const risco = document.getElementById('prenatal-risco').value;
+    const queixas = Array.from(state.checks.prenatal.queixas);
+    const comorb = Array.from(state.checks.prenatal.comorb);
+    const previas = Array.from(state.checks.prenatal.previas);
+    const drogas = Array.from(state.checks.prenatal.drogas);
+    const social = Array.from(state.checks.prenatal.social);
+    const sNotas = document.getElementById('prenatal-s-notas').value.trim();
+    const alarme = Array.from(state.checks.prenatal.alarme);
+    const exames = Array.from(state.checks.prenatal.exames);
+    const examesNotas = document.getElementById('prenatal-exames-notas').value.trim();
+    const vacinas = Array.from(state.checks.prenatal.vacinas);
+    const sifChecks = Array.from(state.checks.prenatal.sifilis);
+    const condutas = Array.from(state.checks.prenatal.condutas);
+    const meds = getSelectedMedsWithDose('prenatal', 'prenatal-meds-outras');
+
+    // Exames estruturados
+    const exHiv = document.getElementById('pn-ex-hiv').value;
+    const exSif = document.getElementById('pn-ex-sifilis').value;
+    const exHepB = document.getElementById('pn-ex-hepb').value;
+    const exHepC = document.getElementById('pn-ex-hepc').value;
+    const exToxo = document.getElementById('pn-ex-toxo').value;
+    const exCoombs = document.getElementById('pn-ex-coombs').value;
+    const exHb = document.getElementById('pn-ex-hb').value.trim();
+    const exGj = document.getElementById('pn-ex-gj').value.trim();
+    const exEas = document.getElementById('pn-ex-eas').value;
+    const exUroc = document.getElementById('pn-ex-uroc').value;
+    const exTsh = document.getElementById('pn-ex-tsh').value.trim();
+    const t0 = document.getElementById('pn-totg-0').value.trim();
+    const t1 = document.getElementById('pn-totg-1').value.trim();
+    const t2 = document.getElementById('pn-totg-2').value.trim();
+
+    const trSif = document.getElementById('prenatal-sif-tr').value;
+    const vdrlSif = document.getElementById('prenatal-sif-vdrl').value.trim();
+
+    // Dados da sub-aba DMG
+    const dmgGj1 = document.getElementById('dmg-gj1').value.trim();
+    const dmgT0 = document.getElementById('dmg-totg-0').value.trim();
+    const dmgT1 = document.getElementById('dmg-totg-1').value.trim();
+    const dmgT2 = document.getElementById('dmg-totg-2').value.trim();
+    const dmgAdesao = Array.from(state.checks.dmg.adesao);
+    const dmgCondutas = Array.from(state.checks.dmg.condutas);
+    const dmgNotas = document.getElementById('dmg-notas').value.trim();
+
+    S.push(`CONSULTA DE PRE NATAL ${gpa ? gpa + ' ' : ''}${state.prenatalIGText ? 'IG DUM ' + state.prenatalIGText : ''}${igUsg ? ' IG USG ' + igUsg : ''}`);
+    if (state.prenatalDPPText) S.push(`DPP ${state.prenatalDPPText}`);
+    if (queixas.length) S.push(`EVOLUCAO E QUEIXAS: ${queixas.join(', ')}`);
+    if (comorb.length) S.push(`ANTECEDENTES PESSOAIS: ${comorb.join(', ')}`);
+    if (previas.length) S.push(`GESTACOES PREVIAS: ${previas.join(', ')}`);
+    if (drogas.length) S.push(`HABITOS E SUBSTANCIAS: ${drogas.join(', ')}`);
+    if (social.length) S.push(`CONTEXTO SOCIAL: ${social.join(', ')}`);
+    if (dmgAdesao.length) S.push(`ACOMPANHAMENTO DMG: ${dmgAdesao.join(', ')}`);
+    if (sNotas) S.push(sNotas);
+    if (dmgNotas) S.push(dmgNotas);
+    if (alarme.length) S.push(`SINAIS DE ALARME OBSTETRICO: ${alarme.join(', ')}`);
+
+    O.push('EXAME FISICO OBSTETRICO REGISTRADO EM CAMPO PROPRIO DO PEC');
+    if (abo) O.push(`TIPAGEM SANGUINEA ${abo}`);
+
+    const soroList = [
+      exHiv ? `HIV ${exHiv}` : '',
+      exSif ? `SIFILIS ${exSif}` : (trSif ? `TR SIFILIS ${trSif}` : ''),
+      vdrlSif ? `VDRL ${vdrlSif}` : '',
+      exHepB ? `HBSAG ${exHepB}` : '',
+      exHepC ? `ANTI HCV ${exHepC}` : '',
+      exToxo ? `TOXOPLASMOSE ${exToxo}` : '',
+      exCoombs ? `COOMBS INDIRETO ${exCoombs}` : ''
+    ].filter(Boolean);
+    if (soroList.length) O.push(`SOROLOGIAS: ${soroList.join(', ')}`);
+
+    const labList = [
+      exHb ? `HB/HT ${exHb}` : '',
+      exGj ? `GLICEMIA JEJUM ${exGj} MG/DL` : '',
+      exEas ? `EAS ${exEas}` : '',
+      exUroc ? `UROCULTURA ${exUroc}` : '',
+      exTsh ? `TSH ${exTsh}` : ''
+    ].filter(Boolean);
+    if (labList.length) O.push(`LABORATORIO: ${labList.join(', ')}`);
+
+    if (t0 || t1 || t2) {
+      const totgParts = [
+        t0 ? `JEJUM ${t0}` : '',
+        t1 ? `1H ${t1}` : '',
+        t2 ? `2H ${t2}` : ''
+      ].filter(Boolean).join(' / ');
+      const totgConclusao = state.prenatalTOTGStatus === 'DM_FRANCO'
+        ? 'COMPATIVEL COM DM FRANCO'
+        : state.prenatalTOTGStatus === 'DMG'
+          ? 'ALTERADO COMPATIVEL COM DMG'
+          : state.prenatalTOTGStatus === 'NORMAL'
+            ? 'NORMAL'
+            : '';
+      O.push(`TOTG 75G: ${totgParts} MG/DL${totgConclusao ? ' ' + totgConclusao : ''}`);
+    }
+
+    if (examesNotas) O.push(`USG E OUTROS EXAMES: ${examesNotas}`);
+    if (dmgGj1) O.push(`GLICEMIA JEJUM 1 TRIMESTRE DMG ${dmgGj1} MG/DL`);
+    if (dmgT0 || dmgT1 || dmgT2) {
+      const dmgTotgParts = [dmgT0 ? `JEJUM ${dmgT0}` : '', dmgT1 ? `1H ${dmgT1}` : '', dmgT2 ? `2H ${dmgT2}` : ''].filter(Boolean).join(' / ');
+      O.push(`TOTG 75G DMG: ${dmgTotgParts} MG/DL`);
+    }
+    if (state.dmgHgtSummaryText) O.push(state.dmgHgtSummaryText);
+    if (vacinas.length) O.push(`VACINACAO: ${vacinas.join(', ')}`);
+
+    A.push(`GESTACAO EM ACOMPANHAMENTO DE PRE NATAL ${risco}`);
+    if (state.prenatalDMGEvalText) A.push(state.prenatalDMGEvalText);
+    if (state.dmgDiagEvalText) A.push(state.dmgDiagEvalText);
+    if (state.prenatalPEText) A.push(state.prenatalPEText);
+    if (state.prenatalPNARText) A.push(state.prenatalPNARText);
+    if (state.prenatalSifEvalText) A.push(state.prenatalSifEvalText);
+    if (alarme.length) A.push('PRESENCA DE SINAIS DE ALARME OBSTETRICO COM INDICACAO DE AVALIACAO EM MATERNIDADE');
+
+    if (alarme.length) P.push('ENCAMINHAMENTO IMEDIATO PARA AVALIACAO EM MATERNIDADE DE REFERENCIA E URGENCIA OBSTETRICA');
+    if (state.prenatalDMGPlanText) P.push(state.prenatalDMGPlanText);
+    if (state.dmgDiagPlanText) P.push(state.dmgDiagPlanText);
+    if (state.dmgInsulinPlanText) P.push(state.dmgInsulinPlanText);
+    if (dmgCondutas.length) P.push(`CONDUTAS DMG: ${dmgCondutas.join(', ')}`);
+    if (state.prenatalPNARIndicado) P.push('SOLICITADO ENCAMINHAMENTO E SEGUIMENTO COMPARTILHADO COM PRE NATAL DE ALTO RISCO PNAR');
+    if (state.prenatalPEIndicado) P.push('INDICADA PROFILAXIA DE PRE ECLAMPSIA COM AAS 100MG A NOITE DE 12 A 36 SEMANAS');
+    if (state.prenatalSifPlanText) P.push(state.prenatalSifPlanText);
+    if (sifChecks.length) P.push(`MANEJO SIFILIS: ${sifChecks.join(', ')}`);
+    if (exames.length) P.push(`EXAMES: ${exames.join(', ')}`);
+    if (meds.length) P.push(`PRESCRICAO E SUPLEMENTACAO: ${meds.join(', ')}`);
+    if (condutas.length) P.push(condutas.join(', '));
+    else P.push('ORIENTADOS SINAIS DE ALARME OBSTETRICO PREENCHIDA CADERNETA DA GESTANTE E AGENDADO RETORNO');
+  }
+
+  document.getElementById(`soap-${tab}-S`).value = formatPEC(S);
+  document.getElementById(`soap-${tab}-O`).value = formatPEC(O);
+  document.getElementById(`soap-${tab}-A`).value = formatPEC(A);
+  document.getElementById(`soap-${tab}-P`).value = formatPEC(P);
+  showToast('SOAP gerado com sucesso!');
+}
+
+function copySOAP(tab, letter, btnEl) {
+  const textarea = document.getElementById(`soap-${tab}-${letter}`);
+  const text = textarea.value.trim();
+  if (!text) {
+    showToast(`Campo ${letter} está vazio. Clique em Gerar SOAP primeiro.`);
+    return;
+  }
+  textarea.select();
+  textarea.setSelectionRange(0, 99999);
+  try { document.execCommand('copy'); } catch (e) {}
+  const original = btnEl.textContent;
+  btnEl.textContent = 'Copiado!';
+  btnEl.classList.add('bg-[#0f5132]', 'text-white');
+  setTimeout(() => {
+    btnEl.textContent = original;
+    btnEl.classList.remove('bg-[#0f5132]', 'text-white');
+  }, 1500);
+}
+
+function copyAllSOAP(tab) {
+  const s = document.getElementById(`soap-${tab}-S`).value.trim();
+  const o = document.getElementById(`soap-${tab}-O`).value.trim();
+  const a = document.getElementById(`soap-${tab}-A`).value.trim();
+  const p = document.getElementById(`soap-${tab}-P`).value.trim();
+  if (!s && !o && !a && !p) {
+    showToast('Clique em Gerar SOAP primeiro.');
+    return;
+  }
+  const full = `S: ${s}\n\nO: ${o}\n\nA: ${a}\n\nP: ${p}`;
+  copyTextQuick(full, 'SOAP completo copiado!');
+}
+
+function clearTab(tab, showMsg = true) {
+  const section = document.getElementById(`tab-${tab}`);
+  if (!section) return;
+  section.querySelectorAll('input[type="text"], input[type="number"], input[type="date"], textarea').forEach(el => {
+    if (el.id === 'fibro-eva-num') el.value = '5';
+    else if (el.id === 'acr-wpi') el.value = '0';
+    else if (el.id === 'pueri-idade-input') el.value = '6';
+    else el.value = '';
+  });
+  section.querySelectorAll('input[type="checkbox"]').forEach(el => {
+    el.checked = (el.id === 'acr-3meses');
+  });
+  section.querySelectorAll('.chip-btn').forEach(btn => {
+    btn.classList.remove('active', 'active-danger', 'active-violet', 'active-teal', 'active-indigo', 'active-rose', 'active-pink', 'active-sky');
+  });
+  if (state.checks[tab]) {
+    Object.keys(state.checks[tab]).forEach(g => state.checks[tab][g].clear());
+  }
+
+  if (tab === 'dm2') {
+    document.getElementById('glargina-output').classList.add('hidden');
+    state.glarginaPlanText = '';
+  }
+  if (tab === 'has') {
+    document.getElementById('has-pa-badge').classList.add('hidden');
+    document.getElementById('cv-output').classList.add('hidden');
+    state.cvEvalText = '';
+    state.cvPlanText = '';
+  }
+  if (tab === 'sm') {
+    ['phq2-q1', 'phq2-q2', 'gad2-q1', 'gad2-q2'].forEach(id => document.getElementById(id).value = '0');
+    calcSMTriagem();
+    updateSMAlert();
+  }
+  if (tab === 'fibro') {
+    syncEVA('num');
+    ['acr-fadiga', 'acr-sono', 'acr-cog', 'acr-soma'].forEach(id => document.getElementById(id).value = '0');
+    calcACR();
+    renderTenderPoints();
+    updateFibroAlert();
+    state.acrEvalText = '';
+  }
+  if (tab === 'puericultura') {
+    selectPueriAge(6, true);
+    document.getElementById('pueri-paracetamol-badge').classList.add('hidden');
+  }
+  if (tab === 'demanda') {
+    updateDemandaAlert();
+  }
+  if (tab === 'prenatal') {
+    document.getElementById('prenatal-ig-badge').classList.add('hidden');
+    document.getElementById('prenatal-abo').value = '';
+    document.getElementById('prenatal-risco').value = 'RISCO HABITUAL';
+    document.getElementById('prenatal-sif-estagio').value = '';
+    document.getElementById('prenatal-sif-tr').value = '';
+    ['pn-ex-hiv', 'pn-ex-sifilis', 'pn-ex-hepb', 'pn-ex-hepc', 'pn-ex-toxo', 'pn-ex-coombs', 'pn-ex-eas', 'pn-ex-uroc'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    state.prenatalIGText = '';
+    state.prenatalDPPText = '';
+    state.checks.dmg.adesao.clear();
+    state.checks.dmg.condutas.clear();
+    document.getElementById('dmg-hgt-pos-ref').value = '1h';
+    document.getElementById('dmg-ins-padrao').value = 'misto';
+    document.getElementById('dmg-ins-fator').value = '0.3';
+    document.getElementById('dmg-ins-output').classList.add('hidden');
+    state.dmgDiagEvalText = '';
+    state.dmgDiagPlanText = '';
+    state.dmgHgtSummaryText = '';
+    state.dmgInsulinPlanText = '';
+    switchPrenatalSubtab('rotina');
+    selectPrenatalTrimestre(1);
+    updatePrenatalAlert();
+    evalPrenatalRisk();
+    evalPrenatalSifilis();
+    evalPrenatalGlicemia();
+    evalDMGDiag();
+    evalDMGHGT();
+  }
+
+  // Restaurar doses padrão nas medicações que possuem defaultDose
+  if (Array.isArray(MEDS_WITH_DOSE[tab])) {
+    MEDS_WITH_DOSE[tab].forEach((m, idx) => {
+      if (typeof m === 'object' && m.defaultDose) {
+        const dEl = document.getElementById(`${tab}-med-dose-${idx}`);
+        if (dEl) dEl.value = m.defaultDose;
+      }
+    });
+  }
+
+  if (showMsg) showToast('Aba limpa!');
+}

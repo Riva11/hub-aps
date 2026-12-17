@@ -1,0 +1,188 @@
+/* =====================================================================
+   HUB APS — URS SERRA DOURADA
+   Estilos globais, layout para meia tela e impressão A4
+   ===================================================================== */
+
+:root {
+  --serra-green: #0f5132;
+  --serra-green-hover: #146c43;
+  --sus-blue: #005ca9;
+  --pueri-teal: #0d9488;
+  --fibro-violet: #6d28d9;
+  --demanda-rose: #e11d48;
+  --prenatal-pink: #be185d;
+  --dmg-sky: #0369a1;
+  --bg-app: #f4f6f8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-app);
+  color: #1e293b;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+/* Logos com altura controlada (mais compactos em meia tela) */
+.brand-logo {
+  max-height: 32px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+@media (min-width: 1100px) {
+  .brand-logo {
+    max-height: 40px;
+  }
+}
+
+/* Ocultar barra de rolagem horizontal das abas */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Botões de checklist (chips) */
+.chip-btn {
+  transition: all 0.15s ease;
+  user-select: none;
+}
+.chip-btn.active {
+  background-color: var(--serra-green);
+  color: #ffffff;
+  border-color: var(--serra-green);
+}
+.chip-btn.active-danger {
+  background-color: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+.chip-btn.active-violet {
+  background-color: var(--fibro-violet);
+  color: #ffffff;
+  border-color: var(--fibro-violet);
+}
+.chip-btn.active-teal {
+  background-color: var(--pueri-teal);
+  color: #ffffff;
+  border-color: var(--pueri-teal);
+}
+.chip-btn.active-indigo {
+  background-color: #4338ca;
+  color: #ffffff;
+  border-color: #4338ca;
+}
+.chip-btn.active-rose {
+  background-color: var(--demanda-rose);
+  color: #ffffff;
+  border-color: var(--demanda-rose);
+}
+.chip-btn.active-pink {
+  background-color: var(--prenatal-pink);
+  color: #ffffff;
+  border-color: var(--prenatal-pink);
+}
+.chip-btn.active-sky {
+  background-color: var(--dmg-sky);
+  color: #ffffff;
+  border-color: var(--dmg-sky);
+}
+
+/* Área de impressão oculta na tela */
+#print-area {
+  display: none;
+}
+
+/* Estilos compartilhados para pré-visualização e impressão A4 */
+.print-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.print-table th,
+.print-table td {
+  border: 1px solid #000000;
+  padding: 4px 5px;
+  text-align: center;
+  vertical-align: middle;
+  word-wrap: break-word;
+}
+.print-table th {
+  background-color: #e5e7eb;
+  font-weight: 700;
+  font-size: 8.5pt;
+}
+.print-table td {
+  height: 27px;
+  font-size: 8.5pt;
+}
+.print-box {
+  border: 1px solid #1e293b;
+  border-radius: 6px;
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  break-inside: avoid;
+}
+.print-box-title {
+  font-size: 8.8pt;
+  font-weight: 800;
+  text-transform: uppercase;
+  margin: 0 0 3px 0;
+  color: #0f5132;
+}
+.print-list {
+  margin: 0;
+  padding-left: 15px;
+  font-size: 8.2pt;
+  line-height: 1.32;
+}
+.print-list li {
+  margin-bottom: 2px;
+}
+
+/* Regras estritas de impressão A4 em 1 página */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  html, body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  #app-shell,
+  #config-modal,
+  #print-preview-modal,
+  #calc-modal,
+  #quick-jump-bar,
+  #toast-box {
+    display: none !important;
+  }
+
+  #print-area {
+    display: block !important;
+    width: 100% !important;
+    font-family: 'Inter', Arial, sans-serif;
+    color: #000000;
+  }
+
+  .print-table th {
+    background-color: #e5e7eb !important;
+  }
+}

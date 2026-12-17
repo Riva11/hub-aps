@@ -1,0 +1,144 @@
+/* =====================================================================
+   DADOS CLÍNICOS — TENDER POINTS, PUERICULTURA, PRÉ-NATAL E PRESETS
+   ===================================================================== */
+const TENDER_POINTS = [
+  { id: 'occipital', label: 'Occipital (base do crânio)' },
+  { id: 'cervical', label: 'Cervical baixo (C5–C7 anterior)' },
+  { id: 'trapezio', label: 'Trapézio (borda superior)' },
+  { id: 'supra', label: 'Supraespinhal (acima da escápula)' },
+  { id: 'costela', label: '2ª Costela (junção costocondral)' },
+  { id: 'epicondilo', label: 'Epicôndilo lateral (cotovelo)' },
+  { id: 'gluteo', label: 'Glúteo (quadrante súpero-externo)' },
+  { id: 'trocanter', label: 'Trocânter maior (quadril)' },
+  { id: 'joelho', label: 'Joelho (coxim gorduroso medial)' }
+];
+
+const PUERI_DATA = {
+  1: {
+    title: 'Consulta de 1 mês',
+    marcos: ['Fixa o olhar no rosto', 'Responde a sons / voz', 'Eleva brevemente o queixo em prono', 'Reflexos primitivos presentes (Moro, sucção, preensão)'],
+    alim: 'Aleitamento materno exclusivo (AME) em livre demanda. Não oferecer água, chás ou outros líquidos. Avaliar pega, posição e ganho ponderal (esperado ~20–30 g/dia).',
+    vac: 'Conferir BCG e 1ª dose de Hepatite B (maternidade). Orientar retorno aos 2 meses para vacinas de rotina.',
+    supl: 'Vitamina D 400 UI/dia (2 gotas de 200 UI/gota) a partir da 1ª semana de vida. Ferro profilático apenas se prematuro ou baixo peso ao nascer (< 2.500g) a partir de 30 dias.',
+    prev: 'Dormir sempre de barriga para cima (decúbito dorsal), colchão firme, sem travesseiros/cobertores soltos. Bebê conforto de costas no banco traseiro. Alertar: febre ≥ 37,8°C em < 3 meses é urgência.'
+  },
+  2: {
+    title: 'Consulta de 2 meses',
+    marcos: ['Sorriso social', 'Emite sons guturais (arrulha)', 'Acompanha objetos com o olhar', 'Sustenta melhor a cabeça em prono (45°)'],
+    alim: 'Manter Aleitamento Materno Exclusivo (AME) em livre demanda. Reforçar apoio à nutriz, hidratação materna e sinais de saciedade do bebê.',
+    vac: '2 meses (PNI/SUS): Pentavalente (1ª dose), VIP (1ª dose), Pneumo-10 (1ª dose) e Rotavírus (1ª dose — idade máxima 3m15d).',
+    supl: 'Manter Vitamina D 400 UI/dia (2 gotas). Ferro profilático apenas se prematuro ou baixo peso (< 2.500g).',
+    prev: 'Não deixar o bebê sozinho em superfícies altas (trocador/cama). Testar temperatura do banho. Alertar para febre, prostração, recusa alimentar ou esforço respiratório.'
+  },
+  4: {
+    title: 'Consulta de 4 meses',
+    marcos: ['Sustenta completamente a cabeça', 'Ri alto / vocaliza em resposta', 'Leva as mãos e objetos à boca', 'Segura objetos colocados na mão'],
+    alim: 'Manter Aleitamento Materno Exclusivo (AME) até os 6 meses. Orientar ordenha e armazenamento do leite materno caso a mãe retorne ao trabalho.',
+    vac: '4 meses (PNI/SUS): Pentavalente (2ª dose), VIP (2ª dose), Pneumo-10 (2ª dose) e Rotavírus (2ª dose). Conferir Meningo C (3 meses).',
+    supl: 'Manter Vitamina D 400 UI/dia (2 gotas). Orientar que o 1º ciclo de Sulfato Ferroso (PNSF) iniciará aos 6 meses.',
+    prev: 'Atenção redobrada com quedas (começa a rolar) e objetos pequenos pelo risco de engasgo. Evitar andador infantil (contraindicado pela SBP).'
+  },
+  6: {
+    title: 'Consulta de 6 meses',
+    marcos: ['Senta com apoio (ou brevemente sem apoio)', 'Rola nos dois sentidos', 'Transfere objetos de uma mão para outra', 'Vira a cabeça em direção ao som / balbucia'],
+    alim: 'Início da Introdução Alimentar (IA) oportuna mantendo aleitamento materno! Oferecer frutas amassadas e comida da família amassada com garfo (nunca liquidificar/peneirar), com 1 cereal/tubérculo, 1 leguminosa, 1 carne/ovo e 1 legume/verdura. Oferecer água potável nos intervalos. ZERO açúcar e ultraprocessados até 2 anos; ZERO mel até 1 ano.',
+    vac: '6 meses (PNI/SUS): Pentavalente (3ª dose), VIP (3ª dose), COVID-19 (conforme calendário vigente) e Influenza (sazonal a partir dos 6m). Conferir Meningo C (5 meses).',
+    supl: 'Vitamina D 400 UI/dia. NOVO PNSF (MS): Iniciar 1º ciclo de Sulfato Ferroso profilático (6 a 9 meses) — 10 a 12,5 mg de ferro elementar/dia (ex: 10 gotas de Sulfato Ferroso 25 mg/mL 1x/dia, longe das refeições).',
+    prev: 'Cadeirão com cinto de segurança durante as refeições. Atenção a alimentos duros/arredondados (risco de engasgo). Proteger tomadas e produtos de limpeza.'
+  },
+  9: {
+    title: 'Consulta de 9 meses',
+    marcos: ['Senta sem apoio com firmeza', 'Engatinha ou se arrasta', 'Faz pinça polegar-indicador', 'Estranha desconhecidos / brinca de esconde-achou'],
+    alim: '2 refeições principais (almoço e jantar) + 2 lanches de frutas + aleitamento materno. Evoluir consistência para alimentos bem picados/desfiados, estimulando autonomia e mastigação. Manter zero açúcar, mel e ultraprocessados.',
+    vac: '9 meses (PNI/SUS): Febre Amarela (1ª dose). Conferir atrasos anteriores.',
+    supl: 'Vitamina D 400 UI/dia. NOVO PNSF (MS): Concluir o 1º ciclo de Sulfato Ferroso aos 9 meses e iniciar PAUSA programada de 3 meses (9 a 12 meses), retornando no 2º ciclo aos 12 meses.',
+    prev: 'Bebê já se locomove: instalar grades em escadas, travas em gavetas/janelas, manter cabos de panela voltados para dentro e baldes vazios (risco de afogamento).'
+  },
+  12: {
+    title: 'Consulta de 12 meses (1 ano)',
+    marcos: ['Dá primeiros passos com ou sem apoio', 'Fala 1 a 3 palavras com significado', 'Aponta para o que deseja', 'Bate palmas / dá tchau'],
+    alim: 'Alimentação da família com consistência normal (sem sal em excesso), 3 refeições principais + 2 lanches de frutas. Manter aleitamento materno até 2 anos ou mais. Evitar telas durante as refeições e manter zero açúcar até 2 anos.',
+    vac: '12 meses (PNI/SUS): Tríplice Viral (1ª dose), Pneumo-10 (reforço) e Meningo C (reforço).',
+    supl: 'Vitamina D 600 UI/dia (3 gotas de 200 UI/gota) de 12 a 24 meses (SBP). NOVO PNSF (MS): Iniciar 2º ciclo de Sulfato Ferroso profilático (12 a 15 meses) — 10 a 12,5 mg de ferro elementar/dia por 3 meses.',
+    prev: 'Escovação dentária com creme dental fluoretado (≥ 1.000 ppm, quantidade de meio grão de arroz cru). Atenção a queimaduras, medicamentos e produtos químicos. Evitar telas (< 2 anos).'
+  },
+  18: {
+    title: 'Consulta de 18 meses',
+    marcos: ['Anda bem sozinho / corre desajeitado', 'Fala cerca de 10 a 20 palavras', 'Identifica partes do corpo / obedece comandos simples', 'Imita atividades cotidianas'],
+    alim: 'Comida da família com variedade de grupos alimentares. Respeitar apetite fisiologicamente menor nesta fase (não forçar nem oferecer recompensas/doces). Manter aleitamento materno se desejado.',
+    vac: 'Conferir vacinas de 15 meses (DTP 1º reforço, VOP/VIP reforço, Hepatite A, Tetra Viral). Atualizar caderneta.',
+    supl: 'Manter Vitamina D 600 UI/dia até 24 meses. Ciclos de ferro profilático (PNSF 6–9m e 12–15m) concluídos — avaliar dieta rica em ferro.',
+    prev: 'Aplicar triagem M-CHAT-R/F para sinais precoces de TEA (18–24 meses). Prevenção de quedas, afogamento e intoxicações. Zero telas até 2 anos.'
+  },
+  24: {
+    title: 'Consulta de 24 meses (2 anos)',
+    marcos: ['Corre bem e sobe degraus com apoio', 'Forma frases de 2 palavras', 'Brinca de faz de conta', 'Retira peças simples de roupa'],
+    alim: '5 refeições diárias equilibradas com a família. Evitar ultraprocessados, refrigerantes e excesso de doces. Estimular consumo de água e frutas in natura.',
+    vac: 'Conferir toda a caderneta (próximos reforços de rotina aos 4 anos: DTP, VOP, Varicela e Febre Amarela).',
+    supl: 'Vitamina D concluída aos 24 meses (manter apenas se risco específico). Ciclos de ferro PNSF concluídos.',
+    prev: 'Avaliar prontidão para desfralde sem pressão. Limitar telas (se usar, máx. 1h/dia supervisionada). Higiene bucal 2x/dia e acompanhamento odontológico anual.'
+  }
+};
+
+const PRENATAL_TRI_GUIDES = {
+  1: '1º Trimestre (até 13s6d): Abertura do pré-natal e Caderneta da Gestante, Testes Rápidos (HIV, Sífilis, Hep B/C), Tipagem ABO/Rh, Hemograma, Glicemia de jejum, EAS + Urocultura, Toxoplasmose IgG/IgM, Citopatológico se indicado, USG precoce. Prescrever Ácido Fólico 5mg/dia + Sulfato Ferroso 40mg Fe/dia. Avaliar risco de pré-eclâmpsia (AAS 100–150mg/noite de 12 a 36s se indicado; FEBRASGO/RBEHG 2026 não indica mais cálcio universal). Pré-natal odontológico e vacinas (Influenza, Hep B, COVID-19). Consultas mensais.',
+  2: '2º Trimestre (14s a 27s6d): Aferir PA, peso, Altura Uterina (a partir de 12–16s) e BCF. Entre 24 e 28 semanas solicitar TOTG 75g (rastreio de DMG), repetir Hemograma, EAS/Urocultura, Coombs indireto se Rh negativo e Toxoplasmose se suscetível. Vacina dTpa obrigatória a partir de 20 semanas em toda gestação. Manter Sulfato Ferroso (e AAS até 36s se indicado). Consultas mensais.',
+  3: '3º Trimestre (≥ 28 semanas): Consultas quinzenais (28–36s) e semanais (≥ 36s até o parto). Repetir sorologias/TR (HIV, Sífilis, Hep B), Hemograma, Glicemia, EAS/Urocultura e Toxo se suscetível. Avaliar apresentação fetal, movimentação fetal (mobilograma se indicado), sinais de pré-eclâmpsia e trabalho de parto prematuro. Reforçar vinculação à maternidade de referência e orientações de aleitamento materno.'
+};
+
+const DEMANDA_PRESETS = {
+  ivas: {
+    queixas: ['IVAS / Síndrome Gripal'],
+    tempo: '3 dias',
+    hda: 'Coriza hialina, obstrução nasal, tosse seca leve e odinofagia discreta. Nega dispneia, dor torácica ou alergias.',
+    ef: ['BEG, lúcido, orientado, hidratado, acianótico, anictérico, afebril', 'AR: MV presente bilateralmente sem ruídos adventícios', 'Oroscopia sem hiperemia ou exsudato'],
+    medIdxs: [0, 4, 7],
+    hd: 'Infecção aguda das vias aéreas superiores (J06)',
+    condutas: ['Orientados sinais de alarme e retorno imediato / UPA se piora', 'Hidratação oral vigorosa e repouso relativo', 'Prescrição de sintomáticos / antibiótico conforme quadro']
+  },
+  amigdalite: {
+    queixas: ['Amigdalite / Odinofagia'],
+    tempo: '2 dias',
+    hda: 'Odinofagia intensa, febre aferida e adenomegalia cervical anterior dolorosa. Nega tosse ou coriza.',
+    ef: ['BEG, lúcido, orientado, hidratado, acianótico, anictérico, afebril', 'AR: MV presente bilateralmente sem ruídos adventícios', 'Oroscopia com hiperemia / exsudato amigdaliano'],
+    medIdxs: [0, 2, 9],
+    hd: 'Amigdalite aguda bacteriana (J03)',
+    condutas: ['Orientados sinais de alarme e retorno imediato / UPA se piora', 'Hidratação oral vigorosa e repouso relativo', 'Prescrição de sintomáticos / antibiótico conforme quadro']
+  },
+  itu: {
+    queixas: ['ITU / Disúria'],
+    tempo: '2 dias',
+    hda: 'Disúria, polaciúria e urgência miccional. Nega febre, dor lombar, náuseas ou corrimento vaginal.',
+    ef: ['BEG, lúcido, orientado, hidratado, acianótico, anictérico, afebril', 'Abdome flácido, indolor, RHA+, sem visceromegalias ou DB', 'Giordano negativo'],
+    medIdxs: [0, 13],
+    hd: 'Infecção do trato urinário baixo não complicada / Cistite aguda (N39.0)',
+    condutas: ['Orientados sinais de alarme e retorno imediato / UPA se piora', 'Hidratação oral vigorosa e repouso relativo', 'Prescrição de sintomáticos / antibiótico conforme quadro']
+  },
+  geca: {
+    queixas: ['GECA / Diarreia e Vômitos'],
+    tempo: '2 dias',
+    hda: 'Episódios de diarreia aquosa sem sangue/muco e náuseas. Nega febre alta ou sinais de desidratação grave.',
+    ef: ['BEG, lúcido, orientado, hidratado, acianótico, anictérico, afebril', 'Abdome flácido, indolor, RHA+, sem visceromegalias ou DB'],
+    medIdxs: [0, 5, 6],
+    hd: 'Gastroenterite aguda infecciosa (A09)',
+    condutas: ['Orientados sinais de alarme e retorno imediato / UPA se piora', 'Hidratação oral vigorosa e repouso relativo', 'Prescrição de sintomáticos / antibiótico conforme quadro']
+  },
+  lombalgia: {
+    queixas: ['Lombalgia / Dor Osteomuscular Aguda'],
+    tempo: '3 dias',
+    hda: 'Dor lombar mecânica após esforço físico, sem irradiação radicular. Nega perda de força, parestesia ou alteração esfincteriana.',
+    ef: ['BEG, lúcido, orientado, hidratado, acianótico, anictérico, afebril', 'Giordano negativo'],
+    medIdxs: [0, 2],
+    hd: 'Lombalgia mecânica aguda (M54.5)',
+    condutas: ['Orientados sinais de alarme e retorno imediato / UPA se piora', 'Prescrição de sintomáticos / antibiótico conforme quadro']
+  },
+  asma: {
+    queixas: ['Tosse / Crise de Asma ou DPOC'],
+    tempo: '1 dia',
+    hda: 'Tosse, chiado no peito e dispneia leve. Nega febre alta ou cianose.',
+    ef: ['BEG, lúcido, orientado, hidratado, acianótico, anictérico, afebril', 'AR: Sibilos / roncos / estertores'],
+    medIdxs: [3, 8],
+    hd: 'Exacerbação leve de asma brônquica (J45)',
+    condutas: ['Orientados sinais de alarme e retorno imediato / UPA se piora', 'Prescrição de sintomáticos / antibiótico conforme quadro']
+  }
+};
