@@ -56,6 +56,7 @@ function captureTabSnapshot(tab) {
   if (tab === 'prenatal') {
     snap.prenatalTri = state.prenatalTri;
     snap.prenatalSubtab = state.prenatalSubtab || 'rotina';
+    snap.prenatalDisabledAlerts = Array.from(state.prenatalDisabledAlerts || []);
   }
   if (tab === 'vertigem') {
     snap.vertigemSindrome = state.vertigemSindrome || '';
@@ -210,6 +211,14 @@ function restoreTabSnapshot(tab, snap) {
     if (typeof evalDMGDiag === 'function') evalDMGDiag();
     if (typeof evalDMGHGT === 'function') evalDMGHGT();
     if (typeof calcDMGInsulin === 'function') calcDMGInsulin();
+    state.prenatalDisabledAlerts = new Set(Array.isArray(snap.prenatalDisabledAlerts) ? snap.prenatalDisabledAlerts : []);
+    const pnPaste = document.getElementById('pn-pec-paste')?.value || '';
+    if (pnPaste.trim() && typeof parsePrenatalPecText === 'function') {
+      state.prenatalParsedLabs = parsePrenatalPecText(pnPaste) || {};
+    } else {
+      state.prenatalParsedLabs = {};
+    }
+    if (typeof refreshPrenatalLabSummary === 'function') refreshPrenatalLabSummary();
   }
   if (tab === 'vertigem') {
     if (typeof selectVertigemSindrome === 'function') selectVertigemSindrome(snap.vertigemSindrome || '', true);

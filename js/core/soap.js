@@ -443,6 +443,9 @@ function generateSOAP(tab, opts = {}) {
     O.push('EXAME FISICO OBSTETRICO REGISTRADO EM CAMPO PROPRIO DO PEC');
     if (abo) O.push(`TIPAGEM SANGUINEA ${abo}`);
 
+    const pnAnalysis = typeof getPrenatalActiveLabAnalysis === 'function' ? getPrenatalActiveLabAnalysis() : null;
+    const includePnLabsInO = !!document.getElementById('pn-soap-include-labs-o')?.checked;
+
     const soroList = [
       exHiv ? `HIV ${exHiv}` : '',
       exSif ? `SIFILIS ${exSif}` : (trSif ? `TR SIFILIS ${trSif}` : ''),
@@ -452,31 +455,42 @@ function generateSOAP(tab, opts = {}) {
       exToxo ? `TOXOPLASMOSE ${exToxo}` : '',
       exCoombs ? `COOMBS INDIRETO ${exCoombs}` : ''
     ].filter(Boolean);
-    if (soroList.length) O.push(`SOROLOGIAS: ${soroList.join(', ')}`);
 
+    const extraPlaquetas = pnAnalysis && pnAnalysis.labs && pnAnalysis.labs.plaquetas
+      ? `PLAQUETAS ${pnAnalysis.labs.plaquetas.toLocaleString('pt-BR')}/MM3`
+      : '';
     const labList = [
       exHb ? `HB/HT ${exHb}` : '',
+      extraPlaquetas,
       exGj ? `GLICEMIA JEJUM ${exGj} MG/DL` : '',
       exEas ? `EAS ${exEas}` : '',
       exUroc ? `UROCULTURA ${exUroc}` : '',
       exTsh ? `TSH ${exTsh}` : ''
     ].filter(Boolean);
-    if (labList.length) O.push(`LABORATORIO: ${labList.join(', ')}`);
 
-    if (t0 || t1 || t2) {
-      const totgParts = [
-        t0 ? `JEJUM ${t0}` : '',
-        t1 ? `1H ${t1}` : '',
-        t2 ? `2H ${t2}` : ''
-      ].filter(Boolean).join(' / ');
-      const totgConclusao = state.prenatalTOTGStatus === 'DM_FRANCO'
-        ? 'COMPATIVEL COM DM FRANCO'
-        : state.prenatalTOTGStatus === 'DMG'
-          ? 'ALTERADO COMPATIVEL COM DMG'
-          : state.prenatalTOTGStatus === 'NORMAL'
-            ? 'NORMAL'
-            : '';
-      O.push(`TOTG 75G: ${totgParts} MG/DL${totgConclusao ? ' ' + totgConclusao : ''}`);
+    const hasPnLabs = Boolean(soroList.length || labList.length || t0 || t1 || t2 || (pnAnalysis && pnAnalysis.allEvaluated.length > 0));
+    if (hasPnLabs) {
+      if (includePnLabsInO) {
+        if (soroList.length) O.push(`SOROLOGIAS: ${soroList.join(', ')}`);
+        if (labList.length) O.push(`LABORATORIO: ${labList.join(', ')}`);
+        if (t0 || t1 || t2) {
+          const totgParts = [
+            t0 ? `JEJUM ${t0}` : '',
+            t1 ? `1H ${t1}` : '',
+            t2 ? `2H ${t2}` : ''
+          ].filter(Boolean).join(' / ');
+          const totgConclusao = state.prenatalTOTGStatus === 'DM_FRANCO'
+            ? 'COMPATIVEL COM DM FRANCO'
+            : state.prenatalTOTGStatus === 'DMG'
+              ? 'ALTERADO COMPATIVEL COM DMG'
+              : state.prenatalTOTGStatus === 'NORMAL'
+                ? 'NORMAL'
+                : '';
+          O.push(`TOTG 75G: ${totgParts} MG/DL${totgConclusao ? ' ' + totgConclusao : ''}`);
+        }
+      } else {
+        O.push('EXAMES E SOROLOGIAS DE PRE NATAL AVALIADOS REGISTRADOS EM ABA PROPRIA DO PEC');
+      }
     }
 
     if (examesNotas) O.push(`USG E OUTROS EXAMES: ${examesNotas}`);
@@ -494,10 +508,27 @@ function generateSOAP(tab, opts = {}) {
     if (state.prenatalPEText) A.push(state.prenatalPEText);
     if (state.prenatalPNARText) A.push(state.prenatalPNARText);
     if (state.prenatalSifEvalText) A.push(state.prenatalSifEvalText);
+    if (pnAnalysis && pnAnalysis.activeAltered.length > 0) {
+      pnAnalysis.activeAltered.forEach(item => {
+        if (item.key === 'glicemia' && dmgEvalText) return;
+        if (item.key === 'sifilis' && state.prenatalSifEvalText) return;
+        if (item.assessmentTag) A.push(item.assessmentTag);
+      });
+    }
     if (alarme.length) A.push('PRESENCA DE SINAIS DE ALARME OBSTETRICO COM INDICACAO DE AVALIACAO EM MATERNIDADE');
 
     if (alarme.length) P.push('ENCAMINHAMENTO IMEDIATO PARA AVALIACAO EM MATERNIDADE DE REFERENCIA E URGENCIA OBSTETRICA');
     const dmgPlanText = state.dmgDiagPlanText || state.prenatalDMGPlanText;
+    const pnExtraAltered = ((pnAnalysis && pnAnalysis.activeAltered) || []).filter(item =>
+      !(item.key === 'glicemia' && dmgPlanText) &&
+      !(item.key === 'sifilis' && state.prenatalSifPlanText)
+    );
+    if (pnExtraAltered.length > 0) {
+      const altStr = pnExtraAltered.map(a => `${a.label} ${a.valueText} (${a.planAction})`).join('; ');
+      P.push(`PRINCIPAIS ALTERACOES DE EXAMES E CONDUTA: ${altStr}`);
+    } else if (pnAnalysis && pnAnalysis.allEvaluated.length > 0 && pnAnalysis.activeAltered.length === 0 && !dmgPlanText && !state.prenatalSifPlanText) {
+      P.push('EXAMES E SOROLOGIAS DE PRE NATAL SEM ALTERACOES - MANTIDO SEGUIMENTO HABITUAL');
+    }
     if (dmgPlanText) P.push(dmgPlanText);
     if (state.dmgInsulinPlanText) P.push(state.dmgInsulinPlanText);
     if (dmgCondutas.length) P.push(`CONDUTAS DMG: ${dmgCondutas.join(', ')}`);
@@ -779,6 +810,13 @@ function clearTab(tab, showMsg = true) {
     state.dmgDiagPlanText = '';
     state.dmgHgtSummaryText = '';
     state.dmgInsulinPlanText = '';
+    state.prenatalParsedLabs = {};
+    state.prenatalDisabledAlerts.clear();
+    const pnLabSum = document.getElementById('pn-lab-summary');
+    if (pnLabSum) {
+      pnLabSum.classList.add('hidden');
+      pnLabSum.innerHTML = '';
+    }
     switchPrenatalSubtab('rotina');
     selectPrenatalTrimestre(1);
     updatePrenatalAlert();

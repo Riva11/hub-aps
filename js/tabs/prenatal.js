@@ -92,7 +92,7 @@ window.HUB_TABS.prenatal = `
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1">Tipagem ABO / Rh</label>
-        <select id="prenatal-abo" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm outline-none focus:ring-2 focus:ring-pink-600">
+        <select id="prenatal-abo" onchange="refreshPrenatalLabSummary()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm outline-none focus:ring-2 focus:ring-pink-600 transition-colors">
           <option value="">Selecionar</option>
           <option value="A POSITIVO">A+</option>
           <option value="A NEGATIVO">A-</option>
@@ -208,8 +208,31 @@ window.HUB_TABS.prenatal = `
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div>
         <h3 class="text-sm font-bold text-pink-700 uppercase tracking-wide">Exames de Rotina, Sorologias e TOTG 75g</h3>
-        <p class="text-xs text-slate-500 mt-0.5">Preencha os resultados disponíveis para estruturar automaticamente o campo Objetivo (O) e a Avaliação (A) do SOAP.</p>
+        <p class="text-xs text-slate-500 mt-0.5">Cole direto do PEC para preencher automaticamente — apenas as alterações vão para o Plano (P).</p>
       </div>
+    </div>
+
+    <!-- Organizador Rápido de Exames Colados do PEC (100% local) -->
+    <div class="rounded-2xl border border-pink-200 bg-pink-50/50 p-3.5 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-extrabold text-pink-800 uppercase tracking-wide">Colar Exames do PEC</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-100 text-pink-800 border border-pink-200">100% local • LGPD</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="pastePrenatalPecFromClipboard()" class="px-2.5 py-1 rounded-lg bg-pink-700 hover:bg-pink-800 text-white text-[11px] font-bold transition-colors">
+            Colar do PEC
+          </button>
+          <button type="button" onclick="parsePrenatalPecExams({ fillFields: true })" class="px-2.5 py-1 rounded-lg bg-white hover:bg-pink-100 text-pink-800 border border-pink-300 text-[11px] font-bold transition-colors">
+            Organizar
+          </button>
+          <button type="button" onclick="clearPrenatalPecPaste()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 text-[11px] font-semibold transition-colors">
+            Limpar
+          </button>
+        </div>
+      </div>
+      <textarea id="pn-pec-paste" rows="3" onpaste="schedulePrenatalPecParse()" placeholder="Cole aqui direto da tela Exames Avaliados do PEC ou laudo (Ctrl+V organiza sorologias, ABO/Rh, Hb/Ht, GJ, TOTG, EAS, Urocultura e TSH e envia só as alterações ao Plano P)..." class="w-full rounded-xl border border-pink-200 bg-white px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-pink-600"></textarea>
+      <div id="pn-lab-summary" class="hidden rounded-xl border border-slate-200 bg-white p-3 space-y-2.5"></div>
     </div>
 
     <!-- Bloco 1: Sorologias / Testes Rápidos -->
@@ -218,7 +241,7 @@ window.HUB_TABS.prenatal = `
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
         <div>
           <label class="block text-[11px] font-semibold text-slate-600 mb-1">HIV</label>
-          <select id="pn-ex-hiv" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-pink-600">
+          <select id="pn-ex-hiv" onchange="refreshPrenatalLabSummary()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-pink-600 transition-colors">
             <option value="">Não informado</option>
             <option value="NAO REAGENTE">Não Reagente</option>
             <option value="REAGENTE">Reagente</option>
@@ -227,7 +250,7 @@ window.HUB_TABS.prenatal = `
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-600 mb-1">Sífilis (TR / Sorologia)</label>
-          <select id="pn-ex-sifilis" onchange="syncPrenatalSifilisTR()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-pink-600">
+          <select id="pn-ex-sifilis" onchange="syncPrenatalSifilisTR(); refreshPrenatalLabSummary()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-pink-600 transition-colors">
             <option value="">Não informado</option>
             <option value="NAO REAGENTE">Não Reagente</option>
             <option value="REAGENTE">Reagente (abrir sub-aba)</option>
@@ -236,7 +259,7 @@ window.HUB_TABS.prenatal = `
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-600 mb-1">Hepatite B (HBsAg)</label>
-          <select id="pn-ex-hepb" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-pink-600">
+          <select id="pn-ex-hepb" onchange="refreshPrenatalLabSummary()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-pink-600 transition-colors">
             <option value="">Não informado</option>
             <option value="NAO REAGENTE">Não Reagente</option>
             <option value="REAGENTE">Reagente</option>
@@ -245,7 +268,7 @@ window.HUB_TABS.prenatal = `
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-600 mb-1">Hepatite C (Anti-HCV)</label>
-          <select id="pn-ex-hepc" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-pink-600">
+          <select id="pn-ex-hepc" onchange="refreshPrenatalLabSummary()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-pink-600 transition-colors">
             <option value="">Não informado</option>
             <option value="NAO REAGENTE">Não Reagente</option>
             <option value="REAGENTE">Reagente</option>
@@ -254,7 +277,7 @@ window.HUB_TABS.prenatal = `
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-600 mb-1">Toxoplasmose</label>
-          <select id="pn-ex-toxo" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-pink-600">
+          <select id="pn-ex-toxo" onchange="refreshPrenatalLabSummary()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-pink-600 transition-colors">
             <option value="">Não informado</option>
             <option value="IGG NEGATIVO E IGM NEGATIVO (SUSCETIVEL)">IgG- / IgM- (Suscetível)</option>
             <option value="IGG POSITIVO E IGM NEGATIVO (IMUNE)">IgG+ / IgM- (Imune)</option>
@@ -264,7 +287,7 @@ window.HUB_TABS.prenatal = `
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-600 mb-1">Coombs Indireto (se Rh-)</label>
-          <select id="pn-ex-coombs" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-pink-600">
+          <select id="pn-ex-coombs" onchange="refreshPrenatalLabSummary()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-pink-600 transition-colors">
             <option value="">Não aplicável</option>
             <option value="NEGATIVO">Negativo</option>
             <option value="POSITIVO">Positivo (PNAR)</option>
@@ -283,15 +306,15 @@ window.HUB_TABS.prenatal = `
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
         <div>
           <label class="block text-[11px] font-semibold text-slate-600 mb-1">Hb / Ht</label>
-          <input id="pn-ex-hb" type="text" placeholder="Ex: 12.1 / 36%" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-pink-600" />
+          <input id="pn-ex-hb" type="text" oninput="refreshPrenatalLabSummary()" placeholder="Ex: 12.1 / 36%" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-pink-600 transition-colors" />
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-600 mb-1">Glicemia Jejum (mg/dL)</label>
-          <input id="pn-ex-gj" type="number" oninput="syncGlicemiaFromRotinaToDMG()" placeholder="Ex: 84" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-pink-600" />
+          <input id="pn-ex-gj" type="number" oninput="syncGlicemiaFromRotinaToDMG()" placeholder="Ex: 84" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-pink-600 transition-colors" />
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-600 mb-1">EAS / Urina I</label>
-          <select id="pn-ex-eas" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-pink-600">
+          <select id="pn-ex-eas" onchange="refreshPrenatalLabSummary()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-pink-600 transition-colors">
             <option value="">Não informado</option>
             <option value="NORMAL">Normal</option>
             <option value="ALTERADO (LEUCOCITURIA / NITRITO)">Alterado</option>
@@ -300,7 +323,7 @@ window.HUB_TABS.prenatal = `
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-600 mb-1">Urocultura</label>
-          <select id="pn-ex-uroc" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-pink-600">
+          <select id="pn-ex-uroc" onchange="refreshPrenatalLabSummary()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-pink-600 transition-colors">
             <option value="">Não informado</option>
             <option value="NEGATIVA">Negativa</option>
             <option value="POSITIVA">Positiva (tratar)</option>
@@ -309,7 +332,7 @@ window.HUB_TABS.prenatal = `
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-600 mb-1">TSH (mUI/L)</label>
-          <input id="pn-ex-tsh" type="text" placeholder="Ex: 1.8" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-pink-600" />
+          <input id="pn-ex-tsh" type="text" oninput="refreshPrenatalLabSummary()" placeholder="Ex: 1.8" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-pink-600 transition-colors" />
         </div>
       </div>
     </div>
@@ -868,6 +891,7 @@ function evalPrenatalSifilis() {
   state.prenatalSifPlanText = alergia
     ? 'ALERGIA A PENICILINA RELATADA ENCAMINHADA COM PRIORIDADE PARA DESSENSIBILIZACAO HOSPITALAR CONFORME PCDT IST MS NOTIFICACAO SINAN CONVOCACAO DE PARCEIRO E VDRL MENSAL'
     : `${isRecente ? 'PRESCRITA PENICILINA G BENZATINA 2,4 MILHOES UI IM DOSE UNICA' : 'PRESCRITA PENICILINA G BENZATINA 2,4 MILHOES UI IM 1X POR SEMANA POR 3 SEMANAS TOTAL 7,2 MILHOES UI COM INTERVALO MAXIMO DE 7 DIAS ENTRE DOSES'} NOTIFICACAO COMPULSORIA SINAN CONVOCACAO E TRATAMENTO DE PARCEIRO SEXUAL VDRL MENSAL DE SEGUIMENTO E ORIENTACAO SOBRE REACAO DE JARISCH HERXHEIMER`;
+  if (typeof refreshPrenatalLabSummary === 'function') refreshPrenatalLabSummary();
 }
 
 function syncPrenatalSifilisTR() {
@@ -963,6 +987,7 @@ function evalPrenatalGlicemia() {
     state.prenatalDMGEvalText = 'DIABETES MELLITUS GESTACIONAL DMG DIAGNOSTICADO CONFORME CRITERIOS OMS FEBRASGO';
     state.prenatalDMGPlanText = 'ORIENTADA DIETA FRACIONADA ATIVIDADE FISICA REGULAR E PERFIL GLICEMICO CAPILAR HGT COM REAVALIACAO PRECOCE PARA DEFINIR NECESSIDADE DE INSULINA E PNAR';
   }
+  if (typeof refreshPrenatalLabSummary === 'function') refreshPrenatalLabSummary();
 }
 
 // Diabetes Gestacional (DMG): Diagnóstico, Perfil HGT e Insulinização
@@ -1216,4 +1241,306 @@ function applyPrenatalPreset(key) {
   syncAllMedRowStyles('prenatal');
   onTabContentChanged('prenatal');
   showToast('Modelo Pré-Natal aplicado!');
+}
+
+let prenatalPasteTimer = null;
+
+function schedulePrenatalPecParse() {
+  if (prenatalPasteTimer) clearTimeout(prenatalPasteTimer);
+  prenatalPasteTimer = setTimeout(() => {
+    parsePrenatalPecExams({ fillFields: true });
+  }, 40);
+}
+
+async function pastePrenatalPecFromClipboard() {
+  const ta = document.getElementById('pn-pec-paste');
+  if (!ta) return;
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+      const text = await navigator.clipboard.readText();
+      if (!text || !text.trim()) {
+        showToast('Área de transferência vazia. Copie os exames do PEC primeiro.');
+        ta.focus();
+        return;
+      }
+      ta.value = text;
+      parsePrenatalPecExams({ fillFields: true });
+    } else {
+      ta.focus();
+      showToast('Cole com Ctrl+V dentro da caixa de texto.');
+    }
+  } catch (e) {
+    ta.focus();
+    showToast('Permissão de colagem bloqueada — clique na caixa e aperte Ctrl+V.');
+  }
+}
+
+function highlightPrenatalAutoField(el) {
+  if (!el) return;
+  el.classList.add('ring-2', 'ring-pink-500', 'bg-pink-50/40');
+  setTimeout(() => {
+    el.classList.remove('ring-2', 'ring-pink-500', 'bg-pink-50/40');
+  }, 1300);
+}
+
+function parsePrenatalPecExams(opts = {}) {
+  const { silent = false, fillFields = true } = opts;
+  const ta = document.getElementById('pn-pec-paste');
+  const raw = ta ? ta.value : '';
+
+  if (!raw || !raw.trim()) {
+    state.prenatalParsedLabs = {};
+    refreshPrenatalLabSummary();
+    if (!silent) showToast('Cole os exames do PEC ou laudo na caixa antes de organizar.');
+    return;
+  }
+
+  if (typeof parsePrenatalPecText !== 'function') return;
+  const labs = parsePrenatalPecText(raw) || {};
+  state.prenatalParsedLabs = labs;
+  state.prenatalDisabledAlerts.clear();
+
+  let filledCount = 0;
+  let glicChanged = false;
+  let sifChanged = false;
+
+  if (fillFields) {
+    const setField = (id, val) => {
+      const el = document.getElementById(id);
+      if (el && val) {
+        el.value = val;
+        highlightPrenatalAutoField(el);
+        filledCount++;
+        return true;
+      }
+      return false;
+    };
+
+    if (labs.abo) setField('prenatal-abo', labs.abo);
+    if (labs.hiv) setField('pn-ex-hiv', labs.hiv);
+    if (labs.sifilis) {
+      if (setField('pn-ex-sifilis', labs.sifilis)) sifChanged = true;
+      const sifTr = document.getElementById('prenatal-sif-tr');
+      if (sifTr && (labs.sifilis === 'REAGENTE' || labs.sifilis === 'NAO REAGENTE')) {
+        sifTr.value = labs.sifilis;
+      }
+    }
+    if (labs.vdrl) {
+      setField('prenatal-sif-vdrl', labs.vdrl);
+      sifChanged = true;
+    }
+    if (labs.hepb) setField('pn-ex-hepb', labs.hepb);
+    if (labs.hepc) setField('pn-ex-hepc', labs.hepc);
+    if (labs.toxo) setField('pn-ex-toxo', labs.toxo);
+    if (labs.coombs) setField('pn-ex-coombs', labs.coombs);
+
+    if (labs.hb || labs.ht) {
+      const hbFmt = labs.hb && labs.ht
+        ? `${labs.hb} / ${labs.ht}%`
+        : labs.hb
+          ? `${labs.hb} g/dL`
+          : `Ht ${labs.ht}%`;
+      setField('pn-ex-hb', hbFmt);
+    }
+
+    if (labs.gj) {
+      if (setField('pn-ex-gj', labs.gj)) glicChanged = true;
+    }
+    if (labs.totg0) {
+      if (setField('pn-totg-0', labs.totg0)) glicChanged = true;
+    }
+    if (labs.totg1) {
+      if (setField('pn-totg-1', labs.totg1)) glicChanged = true;
+    }
+    if (labs.totg2) {
+      if (setField('pn-totg-2', labs.totg2)) glicChanged = true;
+    }
+
+    if (labs.eas) setField('pn-ex-eas', labs.eas);
+    if (labs.uroc) setField('pn-ex-uroc', labs.uroc);
+    if (labs.tsh) setField('pn-ex-tsh', labs.tsh);
+  }
+
+  if (sifChanged && typeof evalPrenatalSifilis === 'function') evalPrenatalSifilis();
+  if (glicChanged && typeof syncGlicemiaFromRotinaToDMG === 'function') syncGlicemiaFromRotinaToDMG();
+
+  const analysis = refreshPrenatalLabSummary();
+  if (!silent && typeof onTabContentChanged === 'function') {
+    onTabContentChanged('prenatal');
+  }
+
+  if (!silent) {
+    const total = analysis ? analysis.allEvaluated.length : 0;
+    const altCount = analysis ? analysis.activeAltered.length : 0;
+    if (total === 0 && filledCount === 0) {
+      showToast('Nenhum exame pré-natal reconhecido no texto colado.');
+    } else if (altCount > 0) {
+      showToast(`${total} exame(s) organizados! ${altCount} alteração(ões) enviada(s) ao Plano (P).`);
+    } else {
+      showToast(`${total} exame(s) organizados — tudo normal / não reagente!`);
+    }
+  }
+}
+
+function getPrenatalMergedLabs() {
+  const base = state.prenatalParsedLabs || {};
+  const labs = {
+    abo: document.getElementById('prenatal-abo')?.value || '',
+    hiv: document.getElementById('pn-ex-hiv')?.value || '',
+    sifilis: document.getElementById('pn-ex-sifilis')?.value || '',
+    vdrl: document.getElementById('prenatal-sif-vdrl')?.value.trim() || base.vdrl || '',
+    hepb: document.getElementById('pn-ex-hepb')?.value || '',
+    hepc: document.getElementById('pn-ex-hepc')?.value || '',
+    toxo: document.getElementById('pn-ex-toxo')?.value || '',
+    coombs: document.getElementById('pn-ex-coombs')?.value || '',
+    hb: '',
+    ht: base.ht || '',
+    hbNum: null,
+    plaquetas: base.plaquetas || null,
+    gj: document.getElementById('pn-ex-gj')?.value.trim() || '',
+    totg0: document.getElementById('pn-totg-0')?.value.trim() || '',
+    totg1: document.getElementById('pn-totg-1')?.value.trim() || '',
+    totg2: document.getElementById('pn-totg-2')?.value.trim() || '',
+    eas: document.getElementById('pn-ex-eas')?.value || '',
+    proteinuria: !!base.proteinuria,
+    uroc: document.getElementById('pn-ex-uroc')?.value || '',
+    urocAgente: base.urocAgente || '',
+    tsh: ''
+  };
+
+  if (!labs.sifilis && document.getElementById('prenatal-sif-tr')?.value) {
+    labs.sifilis = document.getElementById('prenatal-sif-tr').value;
+  }
+
+  const hbRaw = document.getElementById('pn-ex-hb')?.value.trim() || '';
+  if (hbRaw) {
+    const mParts = hbRaw.replace(',', '.').match(/(\d+(?:\.\d+)?)(?:\s*\/\s*(\d+(?:\.\d+)?))?/);
+    if (mParts) {
+      const hv = parseFloat(mParts[1]);
+      if (!isNaN(hv) && hv >= 3 && hv <= 22) {
+        labs.hb = hv.toString();
+        labs.hbNum = hv;
+      }
+      if (mParts[2]) {
+        const htv = parseFloat(mParts[2]);
+        if (!isNaN(htv) && htv >= 15 && htv <= 65) labs.ht = htv.toString();
+      }
+    }
+  } else {
+    labs.ht = '';
+  }
+
+  const tshRaw = document.getElementById('pn-ex-tsh')?.value.trim() || '';
+  if (tshRaw) {
+    const mTsh = tshRaw.replace(',', '.').match(/(\d+(?:\.\d+)?)/);
+    if (mTsh) {
+      const tv = parseFloat(mTsh[1]);
+      if (!isNaN(tv) && tv >= 0.005 && tv <= 150) {
+        labs.tsh = tv.toString();
+        labs.tshNum = tv;
+      }
+    }
+  }
+
+  return labs;
+}
+
+function getPrenatalActiveLabAnalysis() {
+  if (typeof evaluatePrenatalLabs !== 'function') return null;
+  const labs = getPrenatalMergedLabs();
+  const res = evaluatePrenatalLabs(labs);
+  const disabled = state.prenatalDisabledAlerts || new Set();
+  const activeAltered = res.altered.filter(item => !disabled.has(item.key));
+  return Object.assign({}, res, { labs, activeAltered });
+}
+
+function refreshPrenatalLabSummary() {
+  const box = document.getElementById('pn-lab-summary');
+  if (!box) return null;
+
+  const analysis = getPrenatalActiveLabAnalysis();
+  if (!analysis || analysis.allEvaluated.length === 0) {
+    box.classList.add('hidden');
+    box.innerHTML = '';
+    return analysis;
+  }
+
+  const disabled = state.prenatalDisabledAlerts || new Set();
+  box.classList.remove('hidden');
+
+  const alteredHTML = analysis.altered.length
+    ? `
+      <div class="space-y-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] font-extrabold text-red-800 uppercase tracking-wide">
+            Principais Alterações (${analysis.activeAltered.length} incluída(s) no Plano P)
+          </span>
+          <span class="text-[10px] text-slate-500">Clique no chip para incluir ou remover do Plano (P)</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          ${analysis.altered.map(item => {
+            const isOff = disabled.has(item.key);
+            const cls = isOff
+              ? 'bg-slate-100 border-slate-300 text-slate-500 line-through opacity-75 hover:opacity-100'
+              : item.severity === 'critical'
+                ? 'bg-red-50 border-red-300 text-red-900 hover:bg-red-100'
+                : 'bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100';
+            return `
+              <button type="button" data-pn-lab-alert="${escapeHtml(item.key)}" onclick="togglePrenatalLabAlert('${escapeHtml(item.key)}')" title="${escapeHtml(item.planAction)}" class="px-2.5 py-1 rounded-xl border text-[11px] font-bold transition-colors text-left ${cls}">
+                ${isOff ? '○' : '●'} ${escapeHtml(item.label)}: ${escapeHtml(item.valueText)} <span class="font-semibold opacity-85">(${escapeHtml(item.statusText)})</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `
+    : '';
+
+  const normalHTML = analysis.normal.length
+    ? `
+      <div class="space-y-1">
+        <span class="text-[11px] font-bold text-emerald-800 uppercase tracking-wide">
+          Normais / Não Reagentes (${analysis.normal.length}) — apenas conferência visual
+        </span>
+        <div class="flex flex-wrap gap-1.5">
+          ${analysis.normal.map(item => `
+            <span class="px-2 py-0.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-900 text-[11px] font-semibold">
+              ✓ ${escapeHtml(item.label)}: ${escapeHtml(item.valueText)}
+            </span>
+          `).join('')}
+        </div>
+      </div>
+    `
+    : '';
+
+  const includeO = !!document.getElementById('pn-soap-include-labs-o')?.checked;
+
+  box.innerHTML = `
+    ${alteredHTML}
+    ${normalHTML}
+    <label class="inline-flex items-center gap-2 text-[11px] font-semibold text-slate-600 cursor-pointer pt-2 border-t border-slate-200/80 w-full">
+      <input id="pn-soap-include-labs-o" type="checkbox" ${includeO ? 'checked' : ''} onchange="onTabContentChanged('prenatal')" class="rounded text-pink-700 w-3.5 h-3.5" />
+      Repetir resultados no O (desmarcado por padrão — o PEC já tem aba própria de exames)
+    </label>
+  `;
+
+  return analysis;
+}
+
+function togglePrenatalLabAlert(key) {
+  if (!key) return;
+  if (state.prenatalDisabledAlerts.has(key)) state.prenatalDisabledAlerts.delete(key);
+  else state.prenatalDisabledAlerts.add(key);
+  refreshPrenatalLabSummary();
+  if (typeof onTabContentChanged === 'function') onTabContentChanged('prenatal');
+}
+
+function clearPrenatalPecPaste() {
+  const ta = document.getElementById('pn-pec-paste');
+  if (ta) ta.value = '';
+  state.prenatalParsedLabs = {};
+  state.prenatalDisabledAlerts.clear();
+  refreshPrenatalLabSummary();
+  if (typeof onTabContentChanged === 'function') onTabContentChanged('prenatal');
+  showToast('Área de colagem do PEC limpa.');
 }

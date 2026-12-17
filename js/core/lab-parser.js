@@ -21,10 +21,19 @@ function preCleanPecRawText(rawText) {
     .replace(/\b\d{2}\.\d{2}\.\d{2}\.\d{3}-\d\b/g, ' ')
     // CPF
     .replace(/\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/g, ' ')
-    // Datas e horas
+    // Datas
     .replace(/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g, ' ')
     .replace(/\b\d{4}-\d{2}-\d{2}\b/g, ' ')
-    .replace(/\b\d{1,2}:\d{2}(?::\d{2})?\b/g, ' ')
+    // Horas (preservando titulações 1:X de VDRL/RPR)
+    .split('\n')
+    .map(line => {
+      const nLine = normalizeLabText(line);
+      if (/\b(?:vdrl|rpr|titul|diluic|sifil)\b/.test(nLine)) {
+        return line.replace(/\b(?!1:(?:1|2|4|8|16|32|64|128|256|512|1024)\b)\d{1,2}:\d{2}(?::\d{2})?\b/g, ' ');
+      }
+      return line.replace(/\b\d{1,2}:\d{2}(?::\d{2})?\b/g, ' ');
+    })
+    .join('\n')
     // CNS / números longos de solicitação/protocolo
     .replace(/\b\d{10,16}\b/g, ' ');
 }
@@ -996,3 +1005,857 @@ function evaluateDM2Labs(labsInput, vitalsInput) {
     glycemicStatus
   };
 }
+
+/* =====================================================================
+   PRÉ-NATAL: EXTRAÇÃO E AVALIAÇÃO LOCAL DE EXAMES DO PEC / LAUDOS
+   ===================================================================== */
+
+function detectSerologyStatus(snippetNorm) {
+  const txt = String(snippetNorm || '').trim();
+  if (!txt) return '';
+  if (/\b(?:nao\s+reagente|n\.?\s*reagente|n\.?\s*reag|nr|negativ[oa]|ausente|nao\s+detectad[oa]|indetectavel)\b/.test(txt)) {
+    return 'NAO REAGENTE';
+  }
+  if (/\b(?:pendente|aguardando|indeterminad[oa]|inconclusiv[oa]|em\s+andamento)\b/.test(txt)) {
+    return 'PENDENTE';
+  }
+  if (/\b(?:reagente|reag|positiv[oa]|detectad[oa]|presente)\b/.test(txt)) {
+    return 'REAGENTE';
+  }
+  return '';
+}
+
+function detectToxoSingleMarker(snippetNorm) {
+  const txt = String(snippetNorm || '').trim();
+  if (!txt) return '';
+  if (/\b(?:nao\s+reagente|n\.?\s*reag(?:ente)?|nr|negativ[oa]|ausente)\b/.test(txt) || /(?:igg|igm)\s*\(\s*-\s*\)|(?:igg|igm)\s*[-−](?=\s|$|[,;|/])/.test(txt)) {
+    return 'NEG';
+  }
+  if (/\b(?:pendente|aguardando|indeterminad[oa]|inconclusiv[oa])\b/.test(txt)) {
+    return 'PEND';
+  }
+  if (/\b(?:reagente|reag|positiv[oa]|detectad[oa]|presente)\b/.test(txt) || /(?:igg|igm)\s*\(\s*\+\s*\)|(?:igg|igm)\s*\+(?=\s|$|[,;|/])/.test(txt)) {
+    return 'POS';
+  }
+  return '';
+}
+
+function parseAboString(txtNorm) {
+  const m = String(txtNorm || '').match(/\b(ab|a|b|o)\s*(positivo|negativo|pos\.?|neg\.?|\+|\-)(?=\s|$|[,;|)/])/i);
+  if (!m) return '';
+  const grp = m[1].toUpperCase();
+  const rhRaw = m[2].toLowerCase();
+  const rh = (rhRaw.startsWith('neg') || rhRaw === '-') ? 'NEGATIVO' : 'POSITIVO';
+  return `${grp} ${rh}`;
+}
+
+function parsePrenatalInlineAliases(lineNorm) {
+  const defs = [
+    { key: 'abo', re: /\b(?:tipagem\s+sanguinea(?:\s+abo\s*\/?\s*rh)?|grupo\s+sanguineo(?:\s*\(?abo\)?)?|fator\s+rh|abo\s*\/?\s*rh|\babo)\b/g },
+    { key: 'hiv', re: /\b(?:anti-?\s*hiv(?:\s*[- ]?\s*1\s*(?:\+|e|\/)?\s*(?:hiv\s*[- ]?\s*2|2)?)?|teste\s+rapido\s+(?:para\s+)?hiv|sorologia\s+(?:para\s+)?hiv|tr\s+hiv|hiv)\b/g },
+    { key: 'vdrl', re: /\b(?:vdrl|rpr)\b/g },
+    { key: 'sifilis', re: /\b(?:teste\s+rapido\s+(?:para\s+)?sifilis|tr\s+sifilis|sorologia\s+(?:para\s+)?sifilis|treponema(?:\s+pallidum)?|fta-?\s*abs|sifilis)\b/g },
+    { key: 'antihbs', re: /\banti-?\s*hbs\b/g },
+    { key: 'hepb', re: /\b(?:hbsag|hbs-?ag|ag\s*hbs|antigeno\s+australia|hepatite\s*b)\b/g },
+    { key: 'hepc', re: /\b(?:anti-?\s*hcv|hepatite\s*c|hcv)\b/g },
+    { key: 'toxo', re: /\b(?:anti-?\s*toxo(?:plasma|plasmose)?|toxoplasmose|toxo)\b/g },
+    { key: 'coombs', re: /\b(?:coombs\s+indireto|pesquisa\s+de\s+anticorpos\s+irregulares|coombs|\bpai)\b/g },
+    { key: 'totg', re: /\b(?:teste\s+oral\s+de\s+tolerancia\s+a\s+glicose|curva\s+glicemica|totg(?:\s*75\s*g?)?|ttog(?:\s*75\s*g?)?)\b/g },
+    { key: 'gj', re: /\b(?:glicemia\s+(?:de|em)\s+jejum|glicose\s+(?:de|em)\s+jejum|dosagem\s+de\s+glicose|glicemia\s+jejum|glicose\s+jejum|gj)\b/g },
+    { key: 'hb', re: /\b(?:hemoglobina(?!\s+(?:glicada|glicosilada|a1c))|hb(?!\s*a1c))\b/g },
+    { key: 'ht', re: /\b(?:hematocrito|htc|ht)\b/g },
+    { key: 'plaquetas', re: /\b(?:plaquetas|plaq\.?)\b/g },
+    { key: 'eas', re: /\b(?:urina\s+tipo\s*(?:i|1)|sumario\s+de\s+urina|parcial\s+de\s+urina|elementos\s+anormais\s+e\s+sedimento|eas)\b/g },
+    { key: 'uroc', re: /\b(?:urocultura|cultura\s+de\s+urina|urinocultura)\b/g },
+    { key: 'tsh', re: /\b(?:hormonio\s+tireoestimulante(?:\s*\(?tsh\)?)?|dosagem\s+de\s+tsh|tsh)\b/g }
+  ];
+
+  const hits = [];
+  defs.forEach(d => {
+    d.re.lastIndex = 0;
+    let m;
+    while ((m = d.re.exec(lineNorm)) !== null) {
+      hits.push({
+        key: d.key,
+        start: m.index,
+        end: m.index + m[0].length,
+        length: m[0].length
+      });
+    }
+  });
+
+  hits.sort((a, b) => a.start - b.start || b.length - a.length);
+  const selected = [];
+  hits.forEach(h => {
+    if (!selected.some(s => h.start < s.end && h.end > s.start)) selected.push(h);
+  });
+  return selected;
+}
+
+function extractPrenatalNumber(snippet, min, max, decimals, allowThousands) {
+  if (!snippet) return null;
+  let search = snippet;
+  const resMatch = search.match(/\bresultado\s*[:=]\s*(.*)$/i);
+  if (resMatch) search = resMatch[1];
+  const cleaned = stripReferenceSection(search);
+  const re = /\b(\d{1,4}(?:[.,]\d{1,3})+|\d{1,4})\b/g;
+  let m;
+  while ((m = re.exec(cleaned)) !== null) {
+    const val = parseBrNumberToken(m[1], allowThousands);
+    if (isNaN(val) || val < min || val > max) continue;
+    return {
+      value: val,
+      display: decimals === 0 ? Math.round(val).toString() : Number(val.toFixed(decimals)).toString()
+    };
+  }
+  return null;
+}
+
+function parsePrenatalPecText(rawText) {
+  const preCleaned = preCleanPecRawText(rawText);
+  const normLines = preCleaned.split('\n').map(l => normalizeLabText(l));
+
+  const labs = {
+    abo: '',
+    hiv: '',
+    sifilis: '',
+    vdrl: '',
+    hepb: '',
+    hepc: '',
+    toxo: '',
+    coombs: '',
+    hb: '',
+    ht: '',
+    hbNum: null,
+    plaquetas: null,
+    gj: '',
+    gjNum: null,
+    totg0: '',
+    totg1: '',
+    totg2: '',
+    eas: '',
+    proteinuria: false,
+    uroc: '',
+    urocAgente: '',
+    tsh: '',
+    tshNum: null
+  };
+
+  let aboGroupOnly = '';
+  let aboRhOnly = '';
+  let toxoIgG = '';
+  let toxoIgM = '';
+  let pendingToxoSub = '';
+  let activeSection = '';
+  let activeSectionRemaining = 0;
+
+  const updateToxoFromSegment = seg => {
+    const hasG = /\bigg\b/.test(seg);
+    const hasM = /\bigm\b/.test(seg);
+    if (hasG && hasM) {
+      const idxG = seg.search(/\bigg\b/);
+      const idxM = seg.search(/\bigm\b/);
+      if (idxG < idxM) {
+        const sg = detectToxoSingleMarker(seg.slice(idxG, idxM));
+        const sm = detectToxoSingleMarker(seg.slice(idxM));
+        if (sg) toxoIgG = sg;
+        if (sm) toxoIgM = sm;
+      } else {
+        const sm = detectToxoSingleMarker(seg.slice(idxM, idxG));
+        const sg = detectToxoSingleMarker(seg.slice(idxG));
+        if (sm) toxoIgM = sm;
+        if (sg) toxoIgG = sg;
+      }
+      pendingToxoSub = '';
+      return true;
+    }
+    if (hasG) {
+      const sg = detectToxoSingleMarker(seg);
+      if (sg) {
+        toxoIgG = sg;
+        pendingToxoSub = '';
+        return true;
+      }
+      pendingToxoSub = 'G';
+      return false;
+    }
+    if (hasM) {
+      const sm = detectToxoSingleMarker(seg);
+      if (sm) {
+        toxoIgM = sm;
+        pendingToxoSub = '';
+        return true;
+      }
+      pendingToxoSub = 'M';
+      return false;
+    }
+    if (pendingToxoSub) {
+      const st = detectSerologyStatus(seg);
+      if (st === 'NAO REAGENTE') {
+        if (pendingToxoSub === 'G') toxoIgG = 'NEG';
+        else toxoIgM = 'NEG';
+        pendingToxoSub = '';
+        return true;
+      }
+      if (st === 'REAGENTE') {
+        if (pendingToxoSub === 'G') toxoIgG = 'POS';
+        else toxoIgM = 'POS';
+        pendingToxoSub = '';
+        return true;
+      }
+      if (st === 'PENDENTE') {
+        if (pendingToxoSub === 'G') toxoIgG = 'PEND';
+        else toxoIgM = 'PEND';
+        pendingToxoSub = '';
+        return true;
+      }
+    }
+    if (/\bimune\b/.test(seg)) {
+      toxoIgG = 'POS';
+      toxoIgM = 'NEG';
+      return true;
+    }
+    if (/\bsuscetivel\b/.test(seg)) {
+      toxoIgG = 'NEG';
+      toxoIgM = 'NEG';
+      return true;
+    }
+    return false;
+  };
+
+  const evalEasSegment = seg => {
+    if (/\b(?:proteina|proteinas|proteinuria)\b/.test(seg)) {
+      if (!/\b(?:ausente|negativ[oa]|normal|nao\s+detectad)\b/.test(seg) &&
+          (/\b(?:positiv[oa]|presente|tracos)\b|\+{1,4}/.test(seg) || /\b(?:30|100|300|500)\s*mg\/dl\b/.test(seg))) {
+        labs.proteinuria = true;
+      }
+    }
+    const nitritoPos = /\bnitrito[s]?\s*[:=]?\s*(?:positiv[oa]|presente|\+)/.test(seg);
+    const estPos = /\besterase(?:\s+leucocitaria)?\s*[:=]?\s*(?:positiv[oa]|presente|\+)/.test(seg);
+    const leucoQualPos = /\b(?:leucocituria|piuria)\b/.test(seg) && !/\b(?:ausente|negativ[oa])\b/.test(seg);
+    const leucoCampoAlta = /(?:leucocitos|piocitos)[^.\n]*?(?:numerosa|incontaveis|macica|campo\s+repleto)/.test(seg);
+    const bactAlta = /(?:bacteriuria|bacterias|flora\s+bacteriana)[^.\n]*?(?:moderad|intens|aumentad|numeros|abundant)/.test(seg);
+    let leucoNumAlta = false;
+    const mLeuco = seg.match(/(?:leucocitos|piocitos)\s*[:=]?\s*(?:>|>=)?\s*(\d{1,6}(?:[.,]\d{3})?)/);
+    if (mLeuco) {
+      const lv = parseFloat(mLeuco[1].replace(/\./g, '').replace(',', '.'));
+      if (/\/ml\b/.test(seg) ? lv > 10000 : lv > 10) leucoNumAlta = true;
+    }
+    if (nitritoPos || estPos || leucoQualPos || leucoCampoAlta || bactAlta || leucoNumAlta || /\balterad[oa]\b/.test(seg)) {
+      labs.eas = 'ALTERADO (LEUCOCITURIA / NITRITO)';
+    } else if (!labs.eas && /\b(?:normal|sem\s+alteracoes)\b/.test(seg)) {
+      labs.eas = 'NORMAL';
+    } else if (!labs.eas && /\b(?:pendente|aguardando)\b/.test(seg)) {
+      labs.eas = 'PENDENTE';
+    }
+  };
+
+  const evalUrocSegment = seg => {
+    const cleaned = stripReferenceSection(seg);
+    if (/\b(?:negativ[oa]|ausencia\s+de\s+crescimento|nao\s+houve\s+crescimento|sem\s+crescimento)\b/.test(cleaned) ||
+        /<\s*10[.,]?000/.test(cleaned)) {
+      if (labs.uroc !== 'POSITIVA') labs.uroc = 'NEGATIVA';
+      return true;
+    }
+    const agentMatch = cleaned.match(/\b(escherichia\s+coli|e\.?\s*coli|klebsiella(?:\s+pneumoniae)?|proteus(?:\s+mirabilis)?|enterococcus(?:\s+faecalis)?|streptococcus(?:\s+agalactiae)?|staphylococcus(?:\s+saprophyticus)?|enterobacter|citrobacter|pseudomonas)\b/);
+    if (/\b(?:positiv[oa]|crescimento\s+de)\b|(?:>=|>)\s*100[.,]?000|10\^5/.test(cleaned) || agentMatch) {
+      labs.uroc = 'POSITIVA';
+      if (agentMatch) labs.urocAgente = agentMatch[1].toUpperCase();
+      return true;
+    }
+    if (/\b(?:pendente|aguardando)\b/.test(cleaned)) {
+      if (!labs.uroc) labs.uroc = 'PENDENTE';
+      return true;
+    }
+    return false;
+  };
+
+  const parseTotgInlineOrSub = seg => {
+    let foundAny = false;
+    const m0 = seg.match(/\b(?:jejum|basal|0\s*(?:min|h))(?:\s*\([^)]*\))?\s*[:=]?\s*(\d{2,3})\b/);
+    const m1 = seg.match(/\b(?:1\s*(?:h|hora)|60\s*min)(?:\s*\([^)]*\))?\s*[:=]?\s*(\d{2,3})\b/);
+    const m2 = seg.match(/\b(?:2\s*(?:h|horas)|120\s*min)(?:\s*\([^)]*\))?\s*[:=]?\s*(\d{2,3})\b/);
+    if (m0) { labs.totg0 = m0[1]; foundAny = true; }
+    if (m1) { labs.totg1 = m1[1]; foundAny = true; }
+    if (m2) { labs.totg2 = m2[1]; foundAny = true; }
+    if (!foundAny) {
+      const cleaned = stripReferenceSection(seg).replace(/\b75\s*g\b/g, ' ');
+      const triple = cleaned.match(/\b(\d{2,3})\s*(?:\/|-|\||e|\s)\s*(\d{2,3})\s*(?:\/|-|\||e|\s)\s*(\d{2,3})\b/);
+      if (triple) {
+        labs.totg0 = triple[1];
+        labs.totg1 = triple[2];
+        labs.totg2 = triple[3];
+        foundAny = true;
+      }
+    }
+    return foundAny;
+  };
+
+  for (let i = 0; i < normLines.length; i++) {
+    const rawLineNorm = normLines[i];
+    const trimmed = rawLineNorm.trim();
+    if (!trimmed) continue;
+
+    const lineClean = stripReferenceSection(rawLineNorm);
+    const hits = parsePrenatalInlineAliases(lineClean);
+
+    // Se entrou uma nova linha com outro exame que não faz parte da seção ativa, fecha a seção anterior
+    if (activeSection && hits.length > 0 && !hits.some(h => h.key === activeSection)) {
+      if (!(activeSection === 'totg' && hits.every(h => h.key === 'gj')) &&
+          !(activeSection === 'toxo' && /\b(?:igg|igm)\b/.test(lineClean))) {
+        activeSection = '';
+        activeSectionRemaining = 0;
+        pendingToxoSub = '';
+      }
+    }
+
+    // Continua leitura dentro de seção multilinha ativa (TOTG, EAS, Urocultura, Toxo)
+    if (activeSection && activeSectionRemaining > 0 && hits.length === 0) {
+      activeSectionRemaining--;
+      if (activeSection === 'totg') {
+        if (!isPureMetadataLine(trimmed)) parseTotgInlineOrSub(lineClean);
+        continue;
+      }
+      if (activeSection === 'toxo') {
+        if (!isPureMetadataLine(trimmed)) updateToxoFromSegment(lineClean);
+        continue;
+      }
+      if (activeSection === 'eas') {
+        evalEasSegment(lineClean);
+        continue;
+      }
+      if (activeSection === 'uroc') {
+        if (!isPureMetadataLine(trimmed)) evalUrocSegment(lineClean);
+        continue;
+      }
+    }
+
+    // Sublinhas de ABO/Rh separadas
+    if (!hits.length) {
+      if (/\b(?:grupo|abo)\b/.test(lineClean)) {
+        const mg = lineClean.match(/\b(ab|a|b|o)\b(?=\s|$|[,;])/);
+        if (mg) aboGroupOnly = mg[1].toUpperCase();
+      }
+      if (/\bfator\s+rh\b/.test(lineClean)) {
+        if (/\bnegativ/.test(lineClean)) aboRhOnly = 'NEGATIVO';
+        else if (/\bpositiv/.test(lineClean)) aboRhOnly = 'POSITIVO';
+      }
+      if (/\b(?:igg|igm)\b/.test(lineClean) && (toxoIgG || toxoIgM || activeSection === 'toxo')) {
+        updateToxoFromSegment(lineClean);
+      }
+      continue;
+    }
+
+    for (let h = 0; h < hits.length; h++) {
+      const hit = hits[h];
+      const nextStart = (h + 1 < hits.length) ? hits[h + 1].start : lineClean.length;
+      const seg = lineClean.slice(hit.end, nextStart);
+      const localNamePlusSeg = lineClean.slice(hit.start, nextStart);
+      const allowLookahead = (h === hits.length - 1) && hits.every(x => x.key === hit.key);
+
+      if (hit.key === 'antihbs') {
+        // Nunca confundir imunidade vacinal Anti-HBs com HBsAg
+        continue;
+      }
+
+      if (hit.key === 'abo') {
+        const parsedAbo = parseAboString(seg);
+        if (parsedAbo) {
+          labs.abo = parsedAbo;
+        } else {
+          const mg = seg.match(/\b(ab|a|b|o)\b(?=\s|$|[,;])/);
+          if (mg) aboGroupOnly = mg[1].toUpperCase();
+          if (/\bnegativ/.test(seg)) aboRhOnly = 'NEGATIVO';
+          else if (/\bpositiv/.test(seg)) aboRhOnly = 'POSITIVO';
+          if (allowLookahead) {
+            for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 4); j++) {
+              const nl = stripReferenceSection(normLines[j]);
+              const otherHits = parsePrenatalInlineAliases(nl);
+              if (otherHits.some(oh => oh.key !== 'abo')) break;
+              const ab2 = parseAboString(nl);
+              if (ab2) { labs.abo = ab2; break; }
+              if (/\b(?:grupo|abo)\b/.test(nl) || (!aboGroupOnly && /^\s*(ab|a|b|o)\s*$/.test(nl))) {
+                const mg2 = nl.match(/\b(ab|a|b|o)\b/);
+                if (mg2) aboGroupOnly = mg2[1].toUpperCase();
+              }
+              if (/\bfator\s+rh\b/.test(nl) || /\b(?:positiv|negativ)/.test(nl)) {
+                if (/\bnegativ/.test(nl)) aboRhOnly = 'NEGATIVO';
+                else if (/\bpositiv/.test(nl)) aboRhOnly = 'POSITIVO';
+              }
+              if (aboGroupOnly && aboRhOnly) {
+                labs.abo = `${aboGroupOnly} ${aboRhOnly}`;
+                break;
+              }
+            }
+          }
+        }
+        continue;
+      }
+
+      if (hit.key === 'hiv' || hit.key === 'hepc' || hit.key === 'hepb') {
+        if (hit.key === 'hepb' && /\banti-?\s*hbs\b/.test(localNamePlusSeg)) continue;
+        let st = detectSerologyStatus(seg);
+        if (!st && allowLookahead) {
+          for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 5); j++) {
+            const nl = normLines[j].trim();
+            if (!nl || isPureMetadataLine(nl)) continue;
+            const nClean = stripReferenceSection(nl);
+            if (parsePrenatalInlineAliases(nClean).some(oh => oh.key !== hit.key)) break;
+            st = detectSerologyStatus(nClean);
+            if (st) break;
+          }
+        }
+        if (st) labs[hit.key] = st;
+        continue;
+      }
+
+      if (hit.key === 'vdrl' || hit.key === 'sifilis') {
+        const inspectSifSegment = s => {
+          const titre = s.match(/\b1\s*[:\/]\s*(\d{1,4})\b/);
+          const st = detectSerologyStatus(s);
+          if (titre) {
+            const tStr = `1:${titre[1]}`;
+            labs.vdrl = `REAGENTE ${tStr}`;
+            labs.sifilis = 'REAGENTE';
+            return true;
+          }
+          if (st === 'REAGENTE') {
+            if (hit.key === 'vdrl') labs.vdrl = 'REAGENTE';
+            labs.sifilis = 'REAGENTE';
+            return true;
+          }
+          if (st === 'NAO REAGENTE') {
+            if (hit.key === 'vdrl' && !labs.vdrl) labs.vdrl = 'NAO REAGENTE';
+            if (!labs.sifilis) labs.sifilis = 'NAO REAGENTE';
+            return true;
+          }
+          if (st === 'PENDENTE') {
+            if (!labs.sifilis) labs.sifilis = 'PENDENTE';
+            return true;
+          }
+          return false;
+        };
+
+        if (!inspectSifSegment(seg) && allowLookahead) {
+          for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 5); j++) {
+            const nl = normLines[j].trim();
+            if (!nl || isPureMetadataLine(nl)) continue;
+            const nClean = stripReferenceSection(nl);
+            if (parsePrenatalInlineAliases(nClean).some(oh => oh.key !== 'vdrl' && oh.key !== 'sifilis')) break;
+            if (inspectSifSegment(nClean)) break;
+          }
+        }
+        continue;
+      }
+
+      if (hit.key === 'toxo') {
+        // Verifica contexto antes + depois do alias para linhas tipo "ANTIGENO IGG ANTITOXOPLASMA"
+        const toxoContext = /\bigg\b|\bigm\b/.test(seg) ? seg : lineClean;
+        const gotInline = updateToxoFromSegment(toxoContext);
+        if (!gotInline && allowLookahead) {
+          activeSection = 'toxo';
+          activeSectionRemaining = 8;
+        }
+        continue;
+      }
+
+      if (hit.key === 'coombs') {
+        let st = detectSerologyStatus(seg);
+        if (!st && allowLookahead) {
+          for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 5); j++) {
+            const nl = normLines[j].trim();
+            if (!nl || isPureMetadataLine(nl)) continue;
+            const nClean = stripReferenceSection(nl);
+            if (parsePrenatalInlineAliases(nClean).some(oh => oh.key !== 'coombs')) break;
+            st = detectSerologyStatus(nClean);
+            if (st) break;
+          }
+        }
+        if (st === 'NAO REAGENTE') labs.coombs = 'NEGATIVO';
+        else if (st === 'REAGENTE') labs.coombs = 'POSITIVO';
+        else if (st === 'PENDENTE') labs.coombs = 'PENDENTE';
+        continue;
+      }
+
+      if (hit.key === 'totg') {
+        parseTotgInlineOrSub(seg);
+        if (allowLookahead) {
+          activeSection = 'totg';
+          activeSectionRemaining = 10;
+        }
+        continue;
+      }
+
+      if (hit.key === 'gj') {
+        if (/\b(?:media\s+estimada|gme|pos-?\s*prandial|urin|eas|totg|curva|1h|2h|60\s*min|120\s*min)\b/.test(localNamePlusSeg)) continue;
+        let vObj = extractPrenatalNumber(seg, 25, 600, 0, false);
+        if (!vObj && allowLookahead) {
+          for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 5); j++) {
+            const nl = normLines[j].trim();
+            if (!nl || isPureMetadataLine(nl)) continue;
+            const nClean = stripReferenceSection(nl);
+            if (parsePrenatalInlineAliases(nClean).some(oh => oh.key !== 'gj')) break;
+            vObj = extractPrenatalNumber(nClean, 25, 600, 0, false);
+            if (vObj) break;
+          }
+        }
+        if (vObj) {
+          labs.gj = vObj.display;
+          labs.gjNum = vObj.value;
+        }
+        continue;
+      }
+
+      if (hit.key === 'hb') {
+        let vObj = extractPrenatalNumber(seg, 4.0, 22.0, 1, false);
+        if (!vObj && allowLookahead) {
+          for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 5); j++) {
+            const nl = normLines[j].trim();
+            if (!nl || isPureMetadataLine(nl)) continue;
+            const nClean = stripReferenceSection(nl);
+            if (parsePrenatalInlineAliases(nClean).some(oh => oh.key !== 'hb')) break;
+            vObj = extractPrenatalNumber(nClean, 4.0, 22.0, 1, false);
+            if (vObj) break;
+          }
+        }
+        if (vObj) {
+          labs.hb = vObj.display;
+          labs.hbNum = vObj.value;
+        }
+        continue;
+      }
+
+      if (hit.key === 'ht') {
+        let vObj = extractPrenatalNumber(seg, 15, 65, 1, false);
+        if (!vObj && allowLookahead) {
+          for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 5); j++) {
+            const nl = normLines[j].trim();
+            if (!nl || isPureMetadataLine(nl)) continue;
+            const nClean = stripReferenceSection(nl);
+            if (parsePrenatalInlineAliases(nClean).some(oh => oh.key !== 'ht')) break;
+            vObj = extractPrenatalNumber(nClean, 15, 65, 1, false);
+            if (vObj) break;
+          }
+        }
+        if (vObj) labs.ht = vObj.display;
+        continue;
+      }
+
+      if (hit.key === 'plaquetas') {
+        const parsePlaq = s => {
+          const cleaned = stripReferenceSection(s);
+          const mMil = cleaned.match(/\b(\d{2,3}(?:[.,]\d)?)\s*(?:mil|x10\^?3|10\^?3)\b/i);
+          if (mMil) {
+            const pv = Math.round(parseFloat(mMil[1].replace(',', '.')) * 1000);
+            if (pv >= 10000 && pv <= 1500000) return pv;
+          }
+          const mFull = cleaned.match(/\b(\d{2,3}\.\d{3}|\d{5,7})\b/);
+          if (mFull) {
+            const pv = parseInt(mFull[1].replace(/\./g, ''), 10);
+            if (pv >= 10000 && pv <= 1500000) return pv;
+          }
+          return null;
+        };
+        let pVal = parsePlaq(seg);
+        if (!pVal && allowLookahead) {
+          for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 5); j++) {
+            const nl = normLines[j].trim();
+            if (!nl || isPureMetadataLine(nl)) continue;
+            if (parsePrenatalInlineAliases(stripReferenceSection(nl)).some(oh => oh.key !== 'plaquetas')) break;
+            pVal = parsePlaq(nl);
+            if (pVal) break;
+          }
+        }
+        if (pVal) labs.plaquetas = pVal;
+        continue;
+      }
+
+      if (hit.key === 'eas') {
+        evalEasSegment(seg);
+        if (allowLookahead) {
+          activeSection = 'eas';
+          activeSectionRemaining = 14;
+        }
+        continue;
+      }
+
+      if (hit.key === 'uroc') {
+        const gotU = evalUrocSegment(seg);
+        if (!gotU && allowLookahead) {
+          activeSection = 'uroc';
+          activeSectionRemaining = 5;
+        }
+        continue;
+      }
+
+      if (hit.key === 'tsh') {
+        let vObj = extractPrenatalNumber(seg, 0.005, 150, 2, false);
+        if (!vObj && allowLookahead) {
+          for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 5); j++) {
+            const nl = normLines[j].trim();
+            if (!nl || isPureMetadataLine(nl)) continue;
+            const nClean = stripReferenceSection(nl);
+            if (parsePrenatalInlineAliases(nClean).some(oh => oh.key !== 'tsh')) break;
+            vObj = extractPrenatalNumber(nClean, 0.005, 150, 2, false);
+            if (vObj) break;
+          }
+        }
+        if (vObj) {
+          labs.tsh = vObj.display;
+          labs.tshNum = vObj.value;
+        }
+      }
+    }
+  }
+
+  if (!labs.abo && aboGroupOnly && aboRhOnly) {
+    labs.abo = `${aboGroupOnly} ${aboRhOnly}`;
+  }
+
+  if (!labs.toxo) {
+    if (toxoIgM === 'POS') labs.toxo = 'IGM POSITIVO (INVESTIGAR AVIDEZ / AGUDA)';
+    else if (toxoIgG === 'POS' && toxoIgM === 'NEG') labs.toxo = 'IGG POSITIVO E IGM NEGATIVO (IMUNE)';
+    else if (toxoIgG === 'NEG' && toxoIgM === 'NEG') labs.toxo = 'IGG NEGATIVO E IGM NEGATIVO (SUSCETIVEL)';
+    else if (toxoIgG === 'PEND' || toxoIgM === 'PEND') labs.toxo = 'PENDENTE';
+  }
+
+  return labs;
+}
+
+function evaluatePrenatalLabs(labsInput) {
+  const labs = labsInput || {};
+  const altered = [];
+  const normal = [];
+  const allEvaluated = [];
+  const assessmentTags = [];
+
+  const pushNormal = (key, label, valueText, statusText) => {
+    const item = { key, label, valueText, statusText };
+    normal.push(item);
+    allEvaluated.push(Object.assign({}, item, { isAltered: false }));
+  };
+
+  const pushAltered = (key, label, valueText, severity, statusText, planAction, assessmentTag) => {
+    const item = { key, label, valueText, severity, statusText, planAction, assessmentTag: assessmentTag || '' };
+    altered.push(item);
+    if (assessmentTag) assessmentTags.push(assessmentTag);
+    allEvaluated.push(Object.assign({}, item, { isAltered: true }));
+  };
+
+  // 1. Sorologias
+  if (labs.hiv) {
+    if (labs.hiv === 'REAGENTE') {
+      pushAltered('hiv', 'HIV', 'Reagente', 'critical', 'Reagente',
+        'INICIAR/MANTER TARV NA GESTACAO, NOTIFICAR SINAN E ENCAMINHAR AO SAE / PNAR', 'SOROLOGIA HIV REAGENTE NA GESTACAO');
+    } else if (labs.hiv === 'NAO REAGENTE') {
+      pushNormal('hiv', 'HIV', 'Não Reagente', 'Normal');
+    } else {
+      pushNormal('hiv', 'HIV', 'Pendente', 'Pendente');
+    }
+  }
+
+  if (labs.sifilis) {
+    if (labs.sifilis === 'REAGENTE') {
+      const vText = labs.vdrl ? `Reagente (${labs.vdrl.replace(/^REAGENTE\s*/i, '') || 'VDRL+'})` : 'Reagente';
+      pushAltered('sifilis', 'Sífilis', vText, 'critical', 'Reagente (tratar imediato)',
+        'TRATAR COM PENICILINA G BENZATINA CONFORME ESTADIAMENTO NA SUB-ABA SIFILIS, NOTIFICAR SINAN E CONVOCAR PARCEIRO',
+        'SIFILIS NA GESTACAO');
+    } else if (labs.sifilis === 'NAO REAGENTE') {
+      pushNormal('sifilis', 'Sífilis', 'Não Reagente', 'Normal');
+    } else {
+      pushNormal('sifilis', 'Sífilis', 'Pendente', 'Pendente');
+    }
+  }
+
+  if (labs.hepb) {
+    if (labs.hepb === 'REAGENTE') {
+      pushAltered('hepb', 'Hepatite B (HBsAg)', 'Reagente', 'critical', 'HBsAg Reagente',
+        'SOLICITAR HBEAG/CARGA VIRAL HBV, NOTIFICAR SINAN, COMPARTILHAR PNAR/SAE E PROGRAMAR IMUNOGLOBULINA+VACINA AO RN',
+        'HEPATITE B (HBSAG REAGENTE) NA GESTACAO');
+    } else if (labs.hepb === 'NAO REAGENTE') {
+      pushNormal('hepb', 'HBsAg', 'Não Reagente', 'Normal');
+    } else {
+      pushNormal('hepb', 'HBsAg', 'Pendente', 'Pendente');
+    }
+  }
+
+  if (labs.hepc) {
+    if (labs.hepc === 'REAGENTE') {
+      pushAltered('hepc', 'Hepatite C', 'Reagente', 'high', 'Anti-HCV Reagente',
+        'SOLICITAR HCV-RNA QUANTITATIVO, NOTIFICAR SINAN E COMPARTILHAR COM PNAR / INFECTOLOGIA',
+        'ANTI HCV REAGENTE NA GESTACAO');
+    } else if (labs.hepc === 'NAO REAGENTE') {
+      pushNormal('hepc', 'Anti-HCV', 'Não Reagente', 'Normal');
+    } else {
+      pushNormal('hepc', 'Anti-HCV', 'Pendente', 'Pendente');
+    }
+  }
+
+  if (labs.toxo) {
+    if (labs.toxo.startsWith('IGM POSITIVO')) {
+      pushAltered('toxo', 'Toxoplasmose', 'IgM+', 'critical', 'IgM+ (Aguda/Avidez)',
+        'INICIAR ESPIRAMICINA IMEDIATAMENTE, SOLICITAR TESTE DE AVIDEZ DE IGG, NOTIFICAR E ENCAMINHAR AO PNAR',
+        'TOXOPLASMOSE IGM POSITIVA NA GESTACAO');
+    } else if (labs.toxo.includes('SUSCETIVEL')) {
+      pushAltered('toxo', 'Toxoplasmose', 'IgG-/IgM-', 'moderate', 'Suscetível',
+        'REFORCAR ORIENTACOES DE PROFILAXIA CONTRA TOXOPLASMOSE E REPETIR SOROLOGIA TRIMESTRALMENTE',
+        'GESTANTE SUSCETIVEL A TOXOPLASMOSE');
+    } else if (labs.toxo.includes('IMUNE')) {
+      pushNormal('toxo', 'Toxoplasmose', 'IgG+/IgM- (Imune)', 'Imune');
+    } else {
+      pushNormal('toxo', 'Toxoplasmose', 'Pendente', 'Pendente');
+    }
+  }
+
+  // 2. Tipagem Rh negativo e Coombs Indireto
+  if (labs.coombs === 'POSITIVO') {
+    pushAltered('coombs', 'Coombs Indireto', 'Positivo', 'critical', 'Isoimunização Rh',
+      'ENCAMINHAR COM PRIORIDADE AO PNAR POR ISOIMUNIZACAO MATERNO-FETAL',
+      'ISOIMUNIZACAO RH / COOMBS INDIRETO POSITIVO');
+  } else {
+    if (labs.coombs === 'NEGATIVO') {
+      pushNormal('coombs', 'Coombs Indireto', 'Negativo', 'Normal');
+    }
+    if (labs.abo && labs.abo.includes('NEGATIVO')) {
+      pushAltered('rh_neg', 'Gestante Rh-', labs.abo, 'moderate', 'Risco aloimunização',
+        'SOLICITAR COOMBS INDIRETO SERIADO E PROGRAMAR IMUNOGLOBULINA ANTI-D COM 28 SEMANAS E NO POS-PARTO',
+        'GESTANTE RH NEGATIVO EM SEGUIMENTO');
+    } else if (labs.abo) {
+      pushNormal('abo', 'ABO/Rh', labs.abo, 'Informado');
+    }
+  }
+
+  // 3. Hemograma (Hb / Plaquetas)
+  if (labs.hb) {
+    let hbVal = labs.hbNum;
+    if (hbVal === null || isNaN(hbVal)) {
+      const mHb = String(labs.hb).replace(',', '.').match(/(\d+(?:\.\d+)?)/);
+      if (mHb) hbVal = parseFloat(mHb[1]);
+    }
+    if (hbVal !== null && !isNaN(hbVal)) {
+      const hbStr = `${Number(hbVal.toFixed(1))} g/dL${labs.ht ? ` (Ht ${labs.ht}%)` : ''}`;
+      if (hbVal < 8.0) {
+        pushAltered('hb', 'Hemoglobina', hbStr, 'critical', 'Anemia grave (< 8,0)',
+          'INICIAR SULFATO FERROSO TERAPEUTICO 120-200MG FE/DIA, INVESTIGAR CAUSA E AVALIAR PNAR / HEMOTRANSFUSAO',
+          'ANEMIA GRAVE NA GESTACAO');
+      } else if (hbVal < 11.0) {
+        pushAltered('hb', 'Hemoglobina', hbStr, 'high', 'Anemia gestacional (< 11)',
+          'PRESCREVER SULFATO FERROSO TERAPEUTICO (120-200MG FE ELEMENTAR/DIA), ORIENTAR DIETA E REPETIR HB EM 30-60 DIAS',
+          'ANEMIA GESTACIONAL');
+      } else {
+        pushNormal('hb', 'Hb', hbStr, 'Normal (≥ 11)');
+      }
+    }
+  }
+
+  if (labs.plaquetas) {
+    const pqStr = `${labs.plaquetas.toLocaleString('pt-BR')} /mm³`;
+    if (labs.plaquetas < 150000) {
+      pushAltered('plaquetas', 'Plaquetas', pqStr, labs.plaquetas < 100000 ? 'critical' : 'high', 'Plaquetopenia (< 150 mil)',
+        'AFERIR PA, REPETIR HEMOGRAMA E INVESTIGAR PRE-ECLAMPSIA / SINDROME HELLP SE SINTOMAS',
+        'PLAQUETOPENIA NA GESTACAO');
+    } else {
+      pushNormal('plaquetas', 'Plaquetas', pqStr, 'Normal');
+    }
+  }
+
+  // 4. Glicemia de Jejum + TOTG 75g
+  const gjVal = parseFloat(labs.gj);
+  const t0Val = parseFloat(labs.totg0);
+  const t1Val = parseFloat(labs.totg1);
+  const t2Val = parseFloat(labs.totg2);
+  const hasTotg = !isNaN(t0Val) || !isNaN(t1Val) || !isNaN(t2Val);
+  const hasGj = !isNaN(gjVal);
+
+  if (hasTotg || hasGj) {
+    const dmFranco = (hasGj && gjVal >= 126) || (!isNaN(t0Val) && t0Val >= 126) || (!isNaN(t2Val) && t2Val >= 200);
+    const dmg = (hasGj && gjVal >= 92) || (!isNaN(t0Val) && t0Val >= 92) || (!isNaN(t1Val) && t1Val >= 180) || (!isNaN(t2Val) && t2Val >= 153);
+    const glicDisplay = hasTotg
+      ? `TOTG ${!isNaN(t0Val) ? t0Val : '-'}/${!isNaN(t1Val) ? t1Val : '-'}/${!isNaN(t2Val) ? t2Val : '-'}`
+      : `GJ ${gjVal} mg/dL`;
+
+    if (dmFranco) {
+      pushAltered('glicemia', hasTotg ? 'TOTG / Glicemia' : 'Glicemia Jejum', glicDisplay, 'critical', 'DM Franco na gestação',
+        'INICIAR PERFIL GLICEMICO (HGT), DIETA FRACIONADA E COMPARTILHAR COM PNAR PARA INSULINOTERAPIA',
+        'DIABETES MELLITUS FRANCO DIAGNOSTICADO NA GESTACAO');
+    } else if (dmg) {
+      pushAltered('glicemia', hasTotg ? 'TOTG 75g' : 'Glicemia Jejum', glicDisplay, 'high', 'Compatível com DMG',
+        'ORIENTAR DIETA FRACIONADA, SOLICITAR PERFIL GLICEMICO (HGT) E REGISTRAR CONDUTA NA SUB-ABA DMG',
+        'DIABETES MELLITUS GESTACIONAL (DMG)');
+    } else {
+      if (hasGj) pushNormal('gj', 'Glicemia Jejum', `${gjVal} mg/dL`, 'Normal (< 92)');
+      if (hasTotg) {
+        pushNormal('totg', 'TOTG 75g',
+          `${!isNaN(t0Val) ? t0Val : '-'}/${!isNaN(t1Val) ? t1Val : '-'}/${!isNaN(t2Val) ? t2Val : '-'}`,
+          'Normal');
+      }
+    }
+  }
+
+  // 5. EAS, Proteinúria e Urocultura
+  if (labs.proteinuria) {
+    pushAltered('proteinuria', 'Proteinúria (EAS)', 'Presente', 'critical', 'Suspeita Pré-Eclâmpsia',
+      'AFERIR PA COM CRITERIO, PESQUISAR SINAIS DE ALARME DE PRE-ECLAMPSIA E SOLICITAR EXAMES DE GRAVIDADE',
+      'PROTEINURIA NO EAS - INVESTIGAR PRE ECLAMPSIA');
+  }
+
+  if (labs.eas) {
+    if (labs.eas.startsWith('ALTERADO')) {
+      pushAltered('eas', 'EAS / Urina I', 'Alterado', 'high', 'Leucocitúria / Nitrito',
+        'CONFERIR/SOLICITAR UROCULTURA E AVALIAR ANTIBIOTICOTERAPIA PARA ITU GESTACIONAL',
+        'EAS ALTERADO NA GESTACAO');
+    } else if (labs.eas === 'NORMAL') {
+      pushNormal('eas', 'EAS', 'Normal', 'Normal');
+    } else {
+      pushNormal('eas', 'EAS', 'Pendente', 'Pendente');
+    }
+  }
+
+  if (labs.uroc) {
+    if (labs.uroc === 'POSITIVA') {
+      const uText = labs.urocAgente ? `Positiva (${labs.urocAgente})` : 'Positiva';
+      pushAltered('uroc', 'Urocultura', uText, 'high', 'ITU / Bacteriúria assintomática',
+        'PRESCREVER ANTIBIOTICO CONFORME ANTIBIOGRAMA E IG (CEFALEXINA/NITROFURANTOINA) E REPETIR UROCULTURA DE CONTROLE',
+        'INFECCAO DO TRATO URINARIO / BACTERIURIA NA GESTACAO');
+    } else if (labs.uroc === 'NEGATIVA') {
+      pushNormal('uroc', 'Urocultura', 'Negativa', 'Normal');
+    } else {
+      pushNormal('uroc', 'Urocultura', 'Pendente', 'Pendente');
+    }
+  }
+
+  // 6. TSH na gestação
+  if (labs.tsh) {
+    let tshVal = labs.tshNum;
+    if (tshVal === null || isNaN(tshVal)) {
+      const mT = String(labs.tsh).replace(',', '.').match(/(\d+(?:\.\d+)?)/);
+      if (mT) tshVal = parseFloat(mT[1]);
+    }
+    if (tshVal !== null && !isNaN(tshVal)) {
+      const tshStr = `${Number(tshVal.toFixed(2))} mUI/L`;
+      if (tshVal > 4.0) {
+        pushAltered('tsh', 'TSH', tshStr, 'high', 'Hipotireoidismo gestacional (> 4,0)',
+          'INICIAR/AJUSTAR LEVOTIROXINA, SOLICITAR T4 LIVRE + ANTI-TPO E REPETIR TSH EM 4 SEMANAS',
+          'HIPOTIREOIDISMO NA GESTACAO');
+      } else if (tshVal > 2.5) {
+        pushAltered('tsh', 'TSH', tshStr, 'moderate', 'Limítrofe na gestação (> 2,5)',
+          'SOLICITAR T4 LIVRE + ANTI-TPO E AVALIAR LEVOTIROXINA CONFORME TRIMESTRE',
+          'TSH ACIMA DE 2,5 MUI/L NA GESTACAO');
+      } else if (tshVal < 0.1) {
+        pushAltered('tsh', 'TSH', tshStr, 'moderate', 'Suprimido (< 0,1)',
+          'SOLICITAR T4 LIVRE E AVALIAR TIREOTOXICOSE GESTACIONAL / HIPERTIREOIDISMO',
+          'TSH SUPRIMIDO NA GESTACAO');
+      } else {
+        pushNormal('tsh', 'TSH', tshStr, 'Normal');
+      }
+    }
+  }
+
+  return {
+    altered,
+    normal,
+    allEvaluated,
+    assessmentTags
+  };
+}
+
