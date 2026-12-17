@@ -585,7 +585,7 @@ function parsePecLabText(rawText) {
 
       // Modo multilinha (ex: tela Exames Avaliados do PEC / laudo PDF vertical)
       if (hits.length === 1) {
-        for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 6); j++) {
+        for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 12); j++) {
           const nextLine = normLines[j];
           const trimmedNext = nextLine.trim();
           if (!trimmedNext) continue;
@@ -1064,7 +1064,7 @@ function parsePrenatalInlineAliases(lineNorm) {
     { key: 'gj', re: /\b(?:glicemia\s+(?:de|em)\s+jejum|glicose\s+(?:de|em)\s+jejum|dosagem\s+de\s+glicose|glicemia\s+jejum|glicose\s+jejum|gj)\b/g },
     { key: 'hb', re: /\b(?:hemoglobina(?!\s+(?:glicada|glicosilada|a1c))|hb(?!\s*a1c))\b/g },
     { key: 'ht', re: /\b(?:hematocrito|htc|ht)\b/g },
-    { key: 'plaquetas', re: /\b(?:plaquetas|plaq\.?)\b/g },
+    { key: 'plaquetas', re: /\b(?:plaquetas|plaq\.?|plqt\.?)\b/g },
     { key: 'eas', re: /\b(?:urina\s+tipo\s*(?:i|1)|sumario\s+de\s+urina|parcial\s+de\s+urina|elementos\s+anormais\s+e\s+sedimento|eas)\b/g },
     { key: 'uroc', re: /\b(?:urocultura|cultura\s+de\s+urina|urinocultura)\b/g },
     { key: 'tsh', re: /\b(?:hormonio\s+tireoestimulante(?:\s*\(?tsh\)?)?|dosagem\s+de\s+tsh|tsh)\b/g }
@@ -1368,7 +1368,7 @@ function parsePrenatalPecText(rawText) {
           if (/\bnegativ/.test(seg)) aboRhOnly = 'NEGATIVO';
           else if (/\bpositiv/.test(seg)) aboRhOnly = 'POSITIVO';
           if (allowLookahead) {
-            for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 4); j++) {
+            for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 12); j++) {
               const nl = stripReferenceSection(normLines[j]);
               const otherHits = parsePrenatalInlineAliases(nl);
               if (otherHits.some(oh => oh.key !== 'abo')) break;
@@ -1396,7 +1396,7 @@ function parsePrenatalPecText(rawText) {
         if (hit.key === 'hepb' && /\banti-?\s*hbs\b/.test(localNamePlusSeg)) continue;
         let st = detectSerologyStatus(seg);
         if (!st && allowLookahead) {
-          for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 5); j++) {
+          for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 12); j++) {
             const nl = normLines[j].trim();
             if (!nl || isPureMetadataLine(nl)) continue;
             const nClean = stripReferenceSection(nl);
@@ -1437,7 +1437,7 @@ function parsePrenatalPecText(rawText) {
         };
 
         if (!inspectSifSegment(seg) && allowLookahead) {
-          for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 5); j++) {
+          for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 12); j++) {
             const nl = normLines[j].trim();
             if (!nl || isPureMetadataLine(nl)) continue;
             const nClean = stripReferenceSection(nl);
@@ -1462,7 +1462,7 @@ function parsePrenatalPecText(rawText) {
       if (hit.key === 'coombs') {
         let st = detectSerologyStatus(seg);
         if (!st && allowLookahead) {
-          for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 5); j++) {
+          for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 12); j++) {
             const nl = normLines[j].trim();
             if (!nl || isPureMetadataLine(nl)) continue;
             const nClean = stripReferenceSection(nl);
@@ -1490,7 +1490,7 @@ function parsePrenatalPecText(rawText) {
         if (/\b(?:media\s+estimada|gme|pos-?\s*prandial|urin|eas|totg|curva|1h|2h|60\s*min|120\s*min)\b/.test(localNamePlusSeg)) continue;
         let vObj = extractPrenatalNumber(seg, 25, 600, 0, false);
         if (!vObj && allowLookahead) {
-          for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 5); j++) {
+          for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 12); j++) {
             const nl = normLines[j].trim();
             if (!nl || isPureMetadataLine(nl)) continue;
             const nClean = stripReferenceSection(nl);
@@ -1509,7 +1509,7 @@ function parsePrenatalPecText(rawText) {
       if (hit.key === 'hb') {
         let vObj = extractPrenatalNumber(seg, 4.0, 22.0, 1, false);
         if (!vObj && allowLookahead) {
-          for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 5); j++) {
+          for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 12); j++) {
             const nl = normLines[j].trim();
             if (!nl || isPureMetadataLine(nl)) continue;
             const nClean = stripReferenceSection(nl);
@@ -1528,7 +1528,7 @@ function parsePrenatalPecText(rawText) {
       if (hit.key === 'ht') {
         let vObj = extractPrenatalNumber(seg, 15, 65, 1, false);
         if (!vObj && allowLookahead) {
-          for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 5); j++) {
+          for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 12); j++) {
             const nl = normLines[j].trim();
             if (!nl || isPureMetadataLine(nl)) continue;
             const nClean = stripReferenceSection(nl);
@@ -1558,7 +1558,7 @@ function parsePrenatalPecText(rawText) {
         };
         let pVal = parsePlaq(seg);
         if (!pVal && allowLookahead) {
-          for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 5); j++) {
+          for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 12); j++) {
             const nl = normLines[j].trim();
             if (!nl || isPureMetadataLine(nl)) continue;
             if (parsePrenatalInlineAliases(stripReferenceSection(nl)).some(oh => oh.key !== 'plaquetas')) break;
@@ -1591,7 +1591,7 @@ function parsePrenatalPecText(rawText) {
       if (hit.key === 'tsh') {
         let vObj = extractPrenatalNumber(seg, 0.005, 150, 2, false);
         if (!vObj && allowLookahead) {
-          for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 5); j++) {
+          for (let j = i + 1; j <= Math.min(normLines.length - 1, i + 12); j++) {
             const nl = normLines[j].trim();
             if (!nl || isPureMetadataLine(nl)) continue;
             const nClean = stripReferenceSection(nl);
