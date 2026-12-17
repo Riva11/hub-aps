@@ -47,6 +47,8 @@ const state = {
     }
   },
   glarginaPlanText: '',
+  dm2ParsedLabs: {},
+  dm2DisabledAlerts: new Set(),
   cvEvalText: '',
   cvPlanText: '',
   acrEvalText: '',

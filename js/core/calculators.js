@@ -212,6 +212,7 @@ function insertTFGToDM2() {
   const dm2Cr = document.getElementById('dm2-cr');
   if (dm2Cr) {
     dm2Cr.value = state.lastTFGShort;
+    if (typeof refreshDM2LabSummary === 'function') refreshDM2LabSummary({ silent: true });
     if (typeof onTabContentChanged === 'function') onTabContentChanged('dm2');
   }
   closeCalcModal();

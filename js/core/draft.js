@@ -46,6 +46,9 @@ function captureTabSnapshot(tab) {
     soapManualEdited: state.soapManualEdited[tab] ? Array.from(state.soapManualEdited[tab]) : []
   };
 
+  if (tab === 'dm2') {
+    snap.dm2DisabledAlerts = Array.from(state.dm2DisabledAlerts || []);
+  }
   if (tab === 'puericultura') {
     snap.pueriAgeExact = state.pueriAgeExact;
     snap.pueriMarcosStatus = Object.assign({}, state.pueriMarcosStatus || {});
@@ -122,6 +125,14 @@ function restoreTabSnapshot(tab, snap) {
     syncChipContainer('dm2-chk-geral', 'dm2', 'geral');
     syncChipContainer('dm2-chk-rastreio', 'dm2', 'rastreio');
     syncChipContainer('dm2-chk-pes', 'dm2', 'pes');
+    state.dm2DisabledAlerts = new Set(Array.isArray(snap.dm2DisabledAlerts) ? snap.dm2DisabledAlerts : []);
+    const pecPaste = document.getElementById('dm2-pec-paste')?.value || '';
+    if (pecPaste.trim() && typeof parsePecLabText === 'function') {
+      state.dm2ParsedLabs = parsePecLabText(pecPaste).labs || {};
+    } else {
+      state.dm2ParsedLabs = {};
+    }
+    if (typeof refreshDM2LabSummary === 'function') refreshDM2LabSummary();
     if (typeof calcIMC === 'function') calcIMC('dm2');
     if (typeof calcGlargina === 'function') calcGlargina();
   }

@@ -48,33 +48,57 @@ window.HUB_TABS.dm2 = `
   <!-- Exames, Dados Clínicos e Exame dos Pés -->
   <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
     <h3 class="text-sm font-bold text-[#0f5132] uppercase tracking-wide">Dados Clínicos, Exames e Exame dos Pés</h3>
+
+    <!-- Organizador Rápido de Exames Colados do PEC (100% local) -->
+    <div class="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-3.5 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-extrabold text-[#0f5132] uppercase tracking-wide">Colar Exames do PEC</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-[#0f5132] border border-emerald-200">100% local • LGPD</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="pasteDM2PecFromClipboard()" class="px-2.5 py-1 rounded-lg bg-[#0f5132] hover:bg-[#146c43] text-white text-[11px] font-bold transition-colors">
+            Colar do PEC
+          </button>
+          <button type="button" onclick="parseDM2PecExams({ fillFields: true })" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-100 text-[#0f5132] border border-emerald-300 text-[11px] font-bold transition-colors">
+            Organizar
+          </button>
+          <button type="button" onclick="clearDM2PecPaste()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 text-[11px] font-semibold transition-colors">
+            Limpar
+          </button>
+        </div>
+      </div>
+      <textarea id="dm2-pec-paste" rows="3" onpaste="scheduleDM2PecParse()" placeholder="Cole aqui direto da tela Exames Avaliados do PEC ou laudo do laboratório (Ctrl+V organiza na hora e envia só as alterações ao Plano P)..." class="w-full rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#0f5132]"></textarea>
+      <div id="dm2-lab-summary" class="hidden rounded-xl border border-slate-200 bg-white p-3 space-y-2.5"></div>
+    </div>
+
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1">Glicemia Jejum (mg/dL)</label>
-        <input id="dm2-gj" type="text" placeholder="Ex: 118" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#0f5132]" />
+        <input id="dm2-gj" type="text" oninput="refreshDM2LabSummary()" placeholder="Ex: 118" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#0f5132] transition-colors" />
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1">HbA1c (%)</label>
-        <input id="dm2-hba1c" type="text" placeholder="Ex: 7.4" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#0f5132]" />
+        <input id="dm2-hba1c" type="text" oninput="refreshDM2LabSummary()" placeholder="Ex: 7.4" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#0f5132] transition-colors" />
       </div>
       <div>
         <div class="flex items-center justify-between gap-1 mb-1">
           <label class="block text-xs font-semibold text-slate-600">Creatinina / TFG</label>
           <button type="button" onclick="openCalcModal('tfg', 'dm2')" title="Abrir calculadora CKD-EPI 2021 e inserir resultado aqui" class="px-1.5 py-0.5 rounded-md bg-emerald-50 hover:bg-[#0f5132] hover:text-white text-[#0f5132] border border-emerald-200 text-[10px] font-extrabold transition-colors">Calc. TFG</button>
         </div>
-        <input id="dm2-cr" type="text" placeholder="Ex: 0.9 / >90" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#0f5132]" />
+        <input id="dm2-cr" type="text" oninput="refreshDM2LabSummary()" placeholder="Ex: 0.9 / >90" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#0f5132] transition-colors" />
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1">RAC (Albuminúria)</label>
-        <input id="dm2-rac" type="text" placeholder="Ex: <30 mg/g" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#0f5132]" />
+        <input id="dm2-rac" type="text" oninput="refreshDM2LabSummary()" placeholder="Ex: <30 mg/g" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#0f5132] transition-colors" />
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1">Peso (kg)</label>
-        <input id="dm2-peso" type="number" step="0.1" oninput="calcIMC('dm2')" placeholder="Ex: 78.5" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#0f5132]" />
+        <input id="dm2-peso" type="number" step="0.1" oninput="calcIMC('dm2')" placeholder="Ex: 78.5" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#0f5132] transition-colors" />
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1">Altura (cm ou m)</label>
-        <input id="dm2-altura" type="number" step="0.01" oninput="calcIMC('dm2')" placeholder="Ex: 170 ou 1.70" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#0f5132]" />
+        <input id="dm2-altura" type="number" step="0.01" oninput="calcIMC('dm2')" placeholder="Ex: 170 ou 1.70" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#0f5132] transition-colors" />
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1">IMC (auto)</label>
@@ -82,7 +106,7 @@ window.HUB_TABS.dm2 = `
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1">PA (mmHg)</label>
-        <input id="dm2-pa" type="text" placeholder="Ex: 130x80" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#0f5132]" />
+        <input id="dm2-pa" type="text" oninput="refreshDM2LabSummary()" placeholder="Ex: 130x80" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#0f5132] transition-colors" />
       </div>
     </div>
 
@@ -226,4 +250,315 @@ function applyDM2Preset(key) {
   syncAllMedRowStyles('dm2');
   onTabContentChanged('dm2');
   showToast('Modelo DM2 aplicado!');
+}
+
+let dm2PasteTimer = null;
+
+function scheduleDM2PecParse() {
+  if (dm2PasteTimer) clearTimeout(dm2PasteTimer);
+  dm2PasteTimer = setTimeout(() => {
+    parseDM2PecExams({ fillFields: true });
+  }, 40);
+}
+
+async function pasteDM2PecFromClipboard() {
+  const ta = document.getElementById('dm2-pec-paste');
+  if (!ta) return;
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+      const text = await navigator.clipboard.readText();
+      if (!text || !text.trim()) {
+        showToast('Área de transferência vazia. Copie os exames do PEC primeiro.');
+        ta.focus();
+        return;
+      }
+      ta.value = text;
+      parseDM2PecExams({ fillFields: true });
+    } else {
+      ta.focus();
+      showToast('Cole com Ctrl+V dentro da caixa de texto.');
+    }
+  } catch (e) {
+    ta.focus();
+    showToast('Permissão de colagem bloqueada — clique na caixa e aperte Ctrl+V.');
+  }
+}
+
+function highlightDM2AutoField(el) {
+  if (!el) return;
+  el.classList.add('ring-2', 'ring-emerald-500', 'bg-emerald-50/40');
+  setTimeout(() => {
+    el.classList.remove('ring-2', 'ring-emerald-500', 'bg-emerald-50/40');
+  }, 1300);
+}
+
+function parseDM2SingleInputValue(raw, min, max, decimals, allowComparator) {
+  const txt = String(raw || '').trim();
+  if (!txt) return null;
+  const normalized = txt.replace(',', '.');
+  const m = normalized.match(/^(<=|>=|<|>|≤|≥)?\s*(\d+(?:\.\d+)?)/);
+  if (!m) return null;
+  const val = parseFloat(m[2]);
+  if (isNaN(val) || val < min || val > max) return null;
+  const comp = allowComparator ? (m[1] || '').replace('≤', '<=').replace('≥', '>=') : '';
+  const numStr = decimals === 0 ? Math.round(val).toString() : Number(val.toFixed(decimals)).toString();
+  return {
+    value: val,
+    comparator: comp,
+    display: `${comp}${numStr}`
+  };
+}
+
+function parseDM2PecExams(opts = {}) {
+  const { silent = false, fillFields = true } = opts;
+  const ta = document.getElementById('dm2-pec-paste');
+  const raw = ta ? ta.value : '';
+
+  if (!raw || !raw.trim()) {
+    state.dm2ParsedLabs = {};
+    refreshDM2LabSummary({ silent: true });
+    if (!silent) showToast('Cole os exames do PEC ou laudo na caixa antes de organizar.');
+    return;
+  }
+
+  if (typeof parsePecLabText !== 'function') return;
+  const { labs, vitals } = parsePecLabText(raw);
+  state.dm2ParsedLabs = labs || {};
+  state.dm2DisabledAlerts.clear();
+
+  let filledCount = 0;
+  if (fillFields) {
+    const gjEl = document.getElementById('dm2-gj');
+    if (gjEl && labs.gj) {
+      gjEl.value = labs.gj.display;
+      highlightDM2AutoField(gjEl);
+      filledCount++;
+    }
+    const a1cEl = document.getElementById('dm2-hba1c');
+    if (a1cEl && labs.hba1c) {
+      a1cEl.value = labs.hba1c.display;
+      highlightDM2AutoField(a1cEl);
+      filledCount++;
+    }
+    const crEl = document.getElementById('dm2-cr');
+    if (crEl && (labs.cr || labs.tfg)) {
+      if (labs.cr && labs.tfg) crEl.value = `${labs.cr.display} / TFG ${labs.tfg.display}`;
+      else if (labs.cr) crEl.value = labs.cr.display;
+      else crEl.value = `TFG ${labs.tfg.display}`;
+      highlightDM2AutoField(crEl);
+      filledCount++;
+    }
+    const racEl = document.getElementById('dm2-rac');
+    if (racEl && labs.rac) {
+      racEl.value = labs.rac.display;
+      highlightDM2AutoField(racEl);
+      filledCount++;
+    }
+    const paEl = document.getElementById('dm2-pa');
+    if (paEl && vitals.pa) {
+      paEl.value = vitals.pa;
+      highlightDM2AutoField(paEl);
+      filledCount++;
+    }
+    const pesoEl = document.getElementById('dm2-peso');
+    if (pesoEl && vitals.peso) {
+      pesoEl.value = vitals.peso;
+      highlightDM2AutoField(pesoEl);
+      filledCount++;
+    }
+    const altEl = document.getElementById('dm2-altura');
+    if (altEl && vitals.altura) {
+      altEl.value = vitals.altura;
+      highlightDM2AutoField(altEl);
+      filledCount++;
+    }
+    if ((vitals.peso || vitals.altura) && typeof calcIMC === 'function') {
+      calcIMC('dm2');
+    }
+  }
+
+  const analysis = refreshDM2LabSummary({ silent: true });
+  if (!silent && typeof onTabContentChanged === 'function') {
+    onTabContentChanged('dm2');
+  }
+
+  if (!silent) {
+    const total = analysis ? analysis.allEvaluated.length : Object.keys(labs).length;
+    const altCount = analysis ? analysis.activeAltered.length : 0;
+    if (total === 0 && filledCount === 0) {
+      showToast('Nenhum exame estruturado reconhecido no texto colado.');
+    } else if (altCount > 0) {
+      showToast(`${total} exame(s) organizados! ${altCount} alteração(ões) enviada(s) ao Plano (P).`);
+    } else {
+      showToast(`${total} exame(s) organizados — todos dentro das metas!`);
+    }
+  }
+}
+
+function getDM2MergedLabsAndVitals() {
+  const merged = Object.assign({}, state.dm2ParsedLabs || {});
+
+  const gjEl = document.getElementById('dm2-gj');
+  if (gjEl) {
+    const valStr = gjEl.value.trim();
+    if (valStr) {
+      const parsed = parseDM2SingleInputValue(valStr, 25, 900, 0, false);
+      if (parsed) merged.gj = Object.assign(parsed, { unit: 'mg/dL', label: 'Glicemia Jejum' });
+    } else {
+      delete merged.gj;
+    }
+  }
+
+  const a1cEl = document.getElementById('dm2-hba1c');
+  if (a1cEl) {
+    const valStr = a1cEl.value.trim();
+    if (valStr) {
+      const parsed = parseDM2SingleInputValue(valStr, 3.0, 22.0, 1, false);
+      if (parsed) merged.hba1c = Object.assign(parsed, { unit: '%', label: 'HbA1c' });
+    } else {
+      delete merged.hba1c;
+    }
+  }
+
+  const crEl = document.getElementById('dm2-cr');
+  if (crEl) {
+    const valStr = crEl.value.trim();
+    if (valStr && typeof parseDM2CrField === 'function') {
+      const { cr, tfg } = parseDM2CrField(valStr);
+      if (cr) merged.cr = cr;
+      else delete merged.cr;
+      if (tfg) merged.tfg = tfg;
+      else delete merged.tfg;
+    } else {
+      delete merged.cr;
+      delete merged.tfg;
+    }
+  }
+
+  const racEl = document.getElementById('dm2-rac');
+  if (racEl) {
+    const valStr = racEl.value.trim();
+    if (valStr) {
+      const parsed = parseDM2SingleInputValue(valStr, 0.1, 10000, 1, true);
+      if (parsed) merged.rac = Object.assign(parsed, { unit: 'mg/g', label: 'RAC' });
+    } else {
+      delete merged.rac;
+    }
+  }
+
+  const vitals = {};
+  const paEl = document.getElementById('dm2-pa');
+  if (paEl && paEl.value.trim()) {
+    const mPa = paEl.value.trim().match(/^(\d{2,3})\s*[xX\/]\s*(\d{2,3})/);
+    if (mPa) {
+      const pas = parseInt(mPa[1], 10);
+      const pad = parseInt(mPa[2], 10);
+      if (pas >= 70 && pas <= 260 && pad >= 40 && pad <= 160 && pas > pad) {
+        vitals.pas = pas;
+        vitals.pad = pad;
+      }
+    }
+  }
+
+  return { labs: merged, vitals };
+}
+
+function getDM2ActiveLabAnalysis() {
+  if (typeof evaluateDM2Labs !== 'function') return null;
+  const { labs, vitals } = getDM2MergedLabsAndVitals();
+  const res = evaluateDM2Labs(labs, vitals);
+  const disabled = state.dm2DisabledAlerts || new Set();
+  const activeAltered = res.altered.filter(item => !disabled.has(item.key));
+  return Object.assign({}, res, { labs, vitals, activeAltered });
+}
+
+function refreshDM2LabSummary() {
+  const box = document.getElementById('dm2-lab-summary');
+  if (!box) return null;
+
+  const analysis = getDM2ActiveLabAnalysis();
+  if (!analysis || analysis.allEvaluated.length === 0) {
+    box.classList.add('hidden');
+    box.innerHTML = '';
+    return analysis;
+  }
+
+  const disabled = state.dm2DisabledAlerts || new Set();
+  box.classList.remove('hidden');
+
+  const alteredHTML = analysis.altered.length
+    ? `
+      <div class="space-y-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] font-extrabold text-red-800 uppercase tracking-wide">
+            Principais Alterações (${analysis.activeAltered.length} incluída(s) no Plano P)
+          </span>
+          <span class="text-[10px] text-slate-500">Clique em qualquer chip para incluir/remover do Plano (P)</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          ${analysis.altered.map(item => {
+            const isOff = disabled.has(item.key);
+            const cls = isOff
+              ? 'bg-slate-100 border-slate-300 text-slate-500 line-through opacity-75 hover:opacity-100'
+              : item.severity === 'critical'
+                ? 'bg-red-50 border-red-300 text-red-900 hover:bg-red-100'
+                : 'bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100';
+            return `
+              <button type="button" data-lab-alert="${escapeHtml(item.key)}" onclick="toggleDM2LabAlert('${escapeHtml(item.key)}')" title="${escapeHtml(item.planAction)}" class="px-2.5 py-1 rounded-xl border text-[11px] font-bold transition-colors text-left ${cls}">
+                ${isOff ? '○' : '●'} ${escapeHtml(item.label)}: ${escapeHtml(item.valueText)} <span class="font-semibold opacity-85">(${escapeHtml(item.statusText)})</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `
+    : '';
+
+  const normalHTML = analysis.normal.length
+    ? `
+      <div class="space-y-1">
+        <span class="text-[11px] font-bold text-emerald-800 uppercase tracking-wide">
+          Na Meta / Normais (${analysis.normal.length}) — apenas conferência visual
+        </span>
+        <div class="flex flex-wrap gap-1.5">
+          ${analysis.normal.map(item => `
+            <span class="px-2 py-0.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-900 text-[11px] font-semibold">
+              ✓ ${escapeHtml(item.label)}: ${escapeHtml(item.valueText)}
+            </span>
+          `).join('')}
+        </div>
+      </div>
+    `
+    : '';
+
+  const includeO = !!document.getElementById('dm2-soap-include-labs-o')?.checked;
+
+  box.innerHTML = `
+    ${alteredHTML}
+    ${normalHTML}
+    <label class="inline-flex items-center gap-2 text-[11px] font-semibold text-slate-600 cursor-pointer pt-2 border-t border-slate-200/80 w-full">
+      <input id="dm2-soap-include-labs-o" type="checkbox" ${includeO ? 'checked' : ''} onchange="onTabContentChanged('dm2')" class="rounded text-[#0f5132] w-3.5 h-3.5" />
+      Repetir resultados no O (desmarcado por padrão — o PEC já tem aba própria de exames)
+    </label>
+  `;
+
+  return analysis;
+}
+
+function toggleDM2LabAlert(key) {
+  if (!key) return;
+  if (state.dm2DisabledAlerts.has(key)) state.dm2DisabledAlerts.delete(key);
+  else state.dm2DisabledAlerts.add(key);
+  refreshDM2LabSummary();
+  if (typeof onTabContentChanged === 'function') onTabContentChanged('dm2');
+}
+
+function clearDM2PecPaste() {
+  const ta = document.getElementById('dm2-pec-paste');
+  if (ta) ta.value = '';
+  state.dm2ParsedLabs = {};
+  state.dm2DisabledAlerts.clear();
+  refreshDM2LabSummary();
+  if (typeof onTabContentChanged === 'function') onTabContentChanged('dm2');
+  showToast('Área de colagem do PEC limpa.');
 }

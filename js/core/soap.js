@@ -98,6 +98,8 @@ function generateSOAP(tab, opts = {}) {
     const imc = document.getElementById('dm2-imc').value.trim();
     const pa = document.getElementById('dm2-pa').value.trim();
     const notas = document.getElementById('dm2-notas').value.trim();
+    const analysis = typeof getDM2ActiveLabAnalysis === 'function' ? getDM2ActiveLabAnalysis() : null;
+    const includeLabsInO = !!document.getElementById('dm2-soap-include-labs-o')?.checked;
 
     S.push('CONSULTA DE SEGUIMENTO DE DIABETES MELLITUS TIPO 2');
     if (geral.length) S.push(geral.join(', '));
@@ -107,15 +109,73 @@ function generateSOAP(tab, opts = {}) {
     if (pa) O.push(`PA ${pa} MMHG`);
     if (peso) O.push(`PESO ${peso} KG`);
     if (imc) O.push(`IMC ${imc}`);
-    if (gj) O.push(`GLICEMIA DE JEJUM ${gj} MG/DL`);
-    if (hba1c) O.push(`HBA1C ${hba1c}%`);
-    if (cr) O.push(`CREATININA E TFG ${cr}`);
-    if (rac) O.push(`RAC ${rac}`);
+
+    const hasAnyLabs = !!(gj || hba1c || cr || rac || (analysis && analysis.allEvaluated.length > 0));
+    if (hasAnyLabs) {
+      if (includeLabsInO) {
+        if (analysis && analysis.allEvaluated.length > 0) {
+          O.push(`EXAMES LABORATORIAIS: ${analysis.allEvaluated.map(e => `${e.label} ${e.valueText}`).join(', ')}`);
+        } else {
+          if (gj) O.push(`GLICEMIA DE JEJUM ${gj} MG/DL`);
+          if (hba1c) O.push(`HBA1C ${hba1c}%`);
+          if (cr) O.push(`CREATININA E TFG ${cr}`);
+          if (rac) O.push(`RAC ${rac}`);
+        }
+      } else {
+        O.push('EXAMES LABORATORIAIS AVALIADOS REGISTRADOS EM ABA PROPRIA DO PEC');
+      }
+    }
+
     if (pes.length) O.push(`EXAME DOS PES: ${pes.join(', ')}`);
     if (rastreio.length) O.push(`RASTREIO ANUAL: ${rastreio.join(', ')}`);
     if (!O.length) O.push('PACIENTE EM BOM ESTADO GERAL SEM ALTERACOES AGUDAS AO EXAME');
 
-    A.push('DIABETES MELLITUS TIPO 2 EM ACOMPANHAMENTO NA APS');
+    if (analysis && analysis.glycemicStatus === 'DESCOMPENSADO_GRAVE') {
+      A.push('DIABETES MELLITUS TIPO 2 DESCOMPENSADO COM NECESSIDADE DE INTENSIFICACAO TERAPEUTICA');
+    } else if (analysis && analysis.glycemicStatus === 'DESCOMPENSADO') {
+      A.push('DIABETES MELLITUS TIPO 2 DESCOMPENSADO EM AJUSTE TERAPEUTICO');
+    } else if (analysis && analysis.glycemicStatus === 'ACIMA_META') {
+      A.push('DIABETES MELLITUS TIPO 2 ACIMA DA META GLICEMICA');
+    } else if (analysis && analysis.glycemicStatus === 'HIPOGLICEMIA') {
+      A.push('DIABETES MELLITUS TIPO 2 COM HIPOGLICEMIA A ESCLARECER');
+    } else if (analysis && analysis.glycemicStatus === 'NA_META') {
+      A.push('DIABETES MELLITUS TIPO 2 EM META GLICEMICA');
+    } else {
+      A.push('DIABETES MELLITUS TIPO 2 EM ACOMPANHAMENTO NA APS');
+    }
+
+    if (analysis && analysis.activeAltered.length > 0) {
+      const activeKeys = new Set(analysis.activeAltered.map(a => a.key));
+      const aTags = [];
+      if (activeKeys.has('tfg')) {
+        (analysis.assessmentTags || []).filter(t => t.startsWith('DOENCA RENAL')).forEach(t => aTags.push(t));
+      } else if (activeKeys.has('cr')) {
+        aTags.push('CREATININA ELEVADA');
+      }
+      if (activeKeys.has('rac')) {
+        (analysis.assessmentTags || []).filter(t => t.includes('ALBUMINURIA')).forEach(t => aTags.push(t));
+      }
+      if (activeKeys.has('ldl') || activeKeys.has('tg') || activeKeys.has('hdl') || activeKeys.has('ct')) {
+        aTags.push('DISLIPIDEMIA ASSOCIADA');
+      }
+      if (activeKeys.has('k')) {
+        (analysis.assessmentTags || []).filter(t => t.includes('CALEMIA')).forEach(t => aTags.push(t));
+      }
+      if (activeKeys.has('tsh')) {
+        (analysis.assessmentTags || []).filter(t => t.startsWith('TSH')).forEach(t => aTags.push(t));
+      }
+      if (activeKeys.has('b12')) aTags.push('DEFICIENCIA DE VITAMINA B12');
+      if (activeKeys.has('transaminases') || activeKeys.has('tgo') || activeKeys.has('tgp')) aTags.push('TRANSAMINASES ELEVADAS');
+      if (activeKeys.has('hb')) aTags.push('ANEMIA A ESCLARECER');
+      aTags.forEach(t => A.push(t));
+    }
+
+    if (analysis && analysis.activeAltered.length > 0) {
+      const altStr = analysis.activeAltered.map(a => `${a.label} ${a.valueText} (${a.planAction})`).join('; ');
+      P.push(`PRINCIPAIS ALTERACOES DE EXAMES E CONDUTA: ${altStr}`);
+    } else if (analysis && analysis.allEvaluated.length > 0) {
+      P.push('EXAMES LABORATORIAIS DENTRO DAS METAS - MANTER CONDUTA ATUAL');
+    }
 
     if (meds.length) P.push(`RENOVO E AJUSTO PRESCRICAO DE MEDICACOES DE USO CONTINUO: ${meds.join(', ')}`);
     else P.push('RENOVO RECEITA DE MEDICACOES DE USO CONTINUO CONFORME PRESCRICAO VIGENTE');
@@ -663,6 +723,13 @@ function clearTab(tab, showMsg = true) {
   if (tab === 'dm2') {
     document.getElementById('glargina-output').classList.add('hidden');
     state.glarginaPlanText = '';
+    state.dm2ParsedLabs = {};
+    state.dm2DisabledAlerts.clear();
+    const labSum = document.getElementById('dm2-lab-summary');
+    if (labSum) {
+      labSum.classList.add('hidden');
+      labSum.innerHTML = '';
+    }
   }
   if (tab === 'has') {
     document.getElementById('has-pa-badge').classList.add('hidden');
