@@ -53,6 +53,19 @@ window.HUB_TABS.prenatal = `
   <!-- SUB-ABA 1: CONSULTA DE ROTINA DO PRÉ-NATAL -->
   <div id="pn-subtab-rotina" class="space-y-5">
 
+  <!-- Modelos Rápidos de 1 Clique Pré-Natal -->
+  <div class="bg-pink-50/70 rounded-2xl border border-pink-200 p-3.5 sm:p-4 shadow-xs space-y-2">
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-xs font-extrabold text-pink-800 uppercase tracking-wide">Modelos Rápidos (1 clique)</span>
+      <span class="text-[11px] text-pink-800/80 hidden sm:inline">Pré-preenche rotina e atualiza o SOAP</span>
+    </div>
+    <div class="flex flex-wrap gap-1.5">
+      <button type="button" onclick="applyPrenatalPreset('primeira')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-pink-700 hover:text-white text-pink-800 border border-pink-200 text-xs font-bold transition-colors">1ª Consulta (Abertura)</button>
+      <button type="button" onclick="applyPrenatalPreset('retorno')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-pink-700 hover:text-white text-pink-800 border border-pink-200 text-xs font-bold transition-colors">Retorno Risco Habitual</button>
+      <button type="button" onclick="applyPrenatalPreset('segundoTri')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-pink-700 hover:text-white text-pink-800 border border-pink-200 text-xs font-bold transition-colors">2º Trimestre (TOTG + dTpa)</button>
+    </div>
+  </div>
+
   <!-- Identificação Obstétrica e Calculadora de IG / DPP -->
   <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -274,7 +287,7 @@ window.HUB_TABS.prenatal = `
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-600 mb-1">Glicemia Jejum (mg/dL)</label>
-          <input id="pn-ex-gj" type="number" oninput="evalPrenatalGlicemia()" placeholder="Ex: 84" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-pink-600" />
+          <input id="pn-ex-gj" type="number" oninput="syncGlicemiaFromRotinaToDMG()" placeholder="Ex: 84" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-pink-600" />
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-600 mb-1">EAS / Urina I</label>
@@ -314,15 +327,15 @@ window.HUB_TABS.prenatal = `
       <div class="grid grid-cols-3 gap-2.5">
         <div>
           <label class="block text-[11px] font-semibold text-slate-700 mb-1">Jejum (mg/dL)</label>
-          <input id="pn-totg-0" type="number" oninput="evalPrenatalGlicemia()" placeholder="< 92" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-pink-600" />
+          <input id="pn-totg-0" type="number" oninput="syncGlicemiaFromRotinaToDMG()" placeholder="< 92" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-pink-600" />
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-700 mb-1">1 hora (mg/dL)</label>
-          <input id="pn-totg-1" type="number" oninput="evalPrenatalGlicemia()" placeholder="< 180" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-pink-600" />
+          <input id="pn-totg-1" type="number" oninput="syncGlicemiaFromRotinaToDMG()" placeholder="< 180" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-pink-600" />
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-700 mb-1">2 horas (mg/dL)</label>
-          <input id="pn-totg-2" type="number" oninput="evalPrenatalGlicemia()" placeholder="< 153" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-pink-600" />
+          <input id="pn-totg-2" type="number" oninput="syncGlicemiaFromRotinaToDMG()" placeholder="< 153" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-pink-600" />
         </div>
       </div>
       <p id="pn-totg-detail" class="hidden text-[11.5px] font-medium text-slate-700"></p>
@@ -469,19 +482,19 @@ window.HUB_TABS.prenatal = `
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         <div>
           <label class="block text-[11px] font-semibold text-slate-600 mb-1">GJ 1º Tri (mg/dL)</label>
-          <input id="dmg-gj1" type="number" oninput="evalDMGDiag()" placeholder="< 92" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-sky-600" />
+          <input id="dmg-gj1" type="number" oninput="syncGlicemiaFromDMGToRotina()" placeholder="< 92" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-sky-600" />
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-600 mb-1">TOTG Jejum</label>
-          <input id="dmg-totg-0" type="number" oninput="evalDMGDiag()" placeholder="< 92" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-sky-600" />
+          <input id="dmg-totg-0" type="number" oninput="syncGlicemiaFromDMGToRotina()" placeholder="< 92" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-sky-600" />
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-600 mb-1">TOTG 1 hora</label>
-          <input id="dmg-totg-1" type="number" oninput="evalDMGDiag()" placeholder="< 180" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-sky-600" />
+          <input id="dmg-totg-1" type="number" oninput="syncGlicemiaFromDMGToRotina()" placeholder="< 180" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-sky-600" />
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-600 mb-1">TOTG 2 horas</label>
-          <input id="dmg-totg-2" type="number" oninput="evalDMGDiag()" placeholder="< 153" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-sky-600" />
+          <input id="dmg-totg-2" type="number" oninput="syncGlicemiaFromDMGToRotina()" placeholder="< 153" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-sky-600" />
         </div>
       </div>
 
@@ -629,6 +642,7 @@ window.HUB_TABS.prenatal = `
 
 // Pré-Natal: IG/DPP, Trimestre, Alertas, Pré-Eclâmpsia/PNAR e Sífilis
 function switchPrenatalSubtab(sub) {
+  state.prenatalSubtab = sub;
   const pRotina = document.getElementById('pn-subtab-rotina');
   const pSifilis = document.getElementById('pn-subtab-sifilis');
   const pDmg = document.getElementById('pn-subtab-dmg');
@@ -781,6 +795,8 @@ function applyPrenatalRiskCondutas() {
       });
     }
   }
+  syncAllMedRowStyles('prenatal');
+  if (typeof onTabContentChanged === 'function') onTabContentChanged('prenatal');
   showToast(state.prenatalPEIndicado || state.prenatalPNARIndicado
     ? 'Condutas de Pré-Eclâmpsia (AAS) / PNAR aplicadas no plano!'
     : 'Risco habitual confirmado — nenhum critério de AAS/PNAR marcado.');
@@ -1109,8 +1125,95 @@ function calcDMGInsulin() {
 
 function sendDMGInsulinToPlan() {
   if (!state.dmgInsulinPlanText) return;
-  const pField = document.getElementById('soap-prenatal-P');
-  const current = pField.value.trim();
-  pField.value = current ? `${current}. ${state.dmgInsulinPlanText}` : state.dmgInsulinPlanText;
-  showToast('Esquema de insulina enviado para o Plano (P) do Pré-Natal!');
+  const added = typeof appendUniqueToSOAPField === 'function'
+    ? appendUniqueToSOAPField('prenatal', 'P', state.dmgInsulinPlanText)
+    : false;
+  showToast(added
+    ? 'Esquema de insulina enviado para o Plano (P) do Pré-Natal!'
+    : 'Esquema de insulina já está no Plano (P).');
+}
+
+let isSyncingPrenatalGlic = false;
+
+function syncGlicemiaFromRotinaToDMG() {
+  if (isSyncingPrenatalGlic) return;
+  isSyncingPrenatalGlic = true;
+  try {
+    [
+      ['pn-ex-gj', 'dmg-gj1'],
+      ['pn-totg-0', 'dmg-totg-0'],
+      ['pn-totg-1', 'dmg-totg-1'],
+      ['pn-totg-2', 'dmg-totg-2']
+    ].forEach(([srcId, dstId]) => {
+      const src = document.getElementById(srcId);
+      const dst = document.getElementById(dstId);
+      if (src && dst && dst.value !== src.value) {
+        dst.value = src.value;
+      }
+    });
+    evalPrenatalGlicemia();
+    evalDMGDiag();
+  } finally {
+    isSyncingPrenatalGlic = false;
+  }
+}
+
+function syncGlicemiaFromDMGToRotina() {
+  if (isSyncingPrenatalGlic) return;
+  isSyncingPrenatalGlic = true;
+  try {
+    [
+      ['dmg-gj1', 'pn-ex-gj'],
+      ['dmg-totg-0', 'pn-totg-0'],
+      ['dmg-totg-1', 'pn-totg-1'],
+      ['dmg-totg-2', 'pn-totg-2']
+    ].forEach(([srcId, dstId]) => {
+      const src = document.getElementById(srcId);
+      const dst = document.getElementById(dstId);
+      if (src && dst && dst.value !== src.value) {
+        dst.value = src.value;
+      }
+    });
+    evalDMGDiag();
+    evalPrenatalGlicemia();
+  } finally {
+    isSyncingPrenatalGlic = false;
+  }
+}
+
+function applyPrenatalPreset(key) {
+  const p = PRENATAL_PRESETS[key];
+  if (!p) return;
+
+  const keepIds = ['prenatal-nome', 'prenatal-gpa', 'prenatal-dum', 'prenatal-ig-usg', 'prenatal-abo'];
+  const kept = {};
+  keepIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) kept[id] = el.value;
+  });
+
+  clearTab('prenatal', false);
+
+  keepIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && kept[id]) el.value = kept[id];
+  });
+  if (kept['prenatal-dum']) calcPrenatalIG();
+  if (p.tri) selectPrenatalTrimestre(p.tri);
+
+  applyChipsPreset('prenatal-chk-queixas', 'prenatal', 'queixas', p.queixas || []);
+  applyChipsPreset('prenatal-chk-comorb', 'prenatal', 'comorb', p.comorb || []);
+  applyChipsPreset('prenatal-chk-drogas', 'prenatal', 'drogas', p.drogas || []);
+  applyChipsPreset('prenatal-chk-exames', 'prenatal', 'exames', p.exames || []);
+  applyChipsPreset('prenatal-chk-vacinas', 'prenatal', 'vacinas', p.vacinas || []);
+  applyChipsPreset('prenatal-chk-condutas', 'prenatal', 'condutas', p.condutas || []);
+
+  (p.medIdxs || []).forEach(idx => {
+    const chk = document.getElementById(`prenatal-med-chk-${idx}`);
+    if (chk) chk.checked = true;
+  });
+
+  syncAllMedRowStyles('prenatal');
+  onTabContentChanged('prenatal');
+  showToast('Modelo Pré-Natal aplicado!');
 }

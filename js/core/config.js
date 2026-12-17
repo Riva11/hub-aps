@@ -56,14 +56,14 @@ function applyLogosFromConfig() {
     const el = document.getElementById(id);
     if (!el) return;
     el.onerror = () => applySvgFallback(el, 'serra');
-    el.src = cfg.logoSerra || 'image_e673e1.png';
+    el.src = cfg.logoSerra || 'assets/logo-serra.png';
   });
 
   susIds.forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
     el.onerror = () => applySvgFallback(el, 'sus');
-    el.src = cfg.logoSus || 'Logo_SUS.svg.webp';
+    el.src = cfg.logoSus || 'assets/logo-sus.png';
   });
 }
 

@@ -162,6 +162,7 @@ function applyNormalEFDemanda() {
       btn.classList.add('active-rose');
     }
   });
+  if (typeof onTabContentChanged === 'function') onTabContentChanged('demanda');
   showToast('Exame físico normal marcado!');
 }
 
@@ -174,24 +175,15 @@ function applyDemandaPreset(key) {
   document.getElementById('demanda-hda').value = p.hda || '';
   document.getElementById('demanda-hd').value = p.hd || '';
 
-  const markChips = (containerId, group, list) => {
-    const cont = document.getElementById(containerId);
-    if (!cont) return;
-    cont.querySelectorAll('.chip-btn').forEach(btn => {
-      if (list.includes(btn.textContent)) {
-        state.checks.demanda[group].add(btn.textContent);
-        btn.classList.add('active-rose');
-      }
-    });
-  };
-
-  markChips('demanda-chk-queixas', 'queixas', p.queixas || []);
-  markChips('demanda-chk-ef', 'ef', p.ef || []);
-  markChips('demanda-chk-condutas', 'condutas', p.condutas || []);
+  applyChipsPreset('demanda-chk-queixas', 'demanda', 'queixas', p.queixas || []);
+  applyChipsPreset('demanda-chk-ef', 'demanda', 'ef', p.ef || []);
+  applyChipsPreset('demanda-chk-condutas', 'demanda', 'condutas', p.condutas || []);
 
   (p.medIdxs || []).forEach(idx => {
     const chk = document.getElementById(`demanda-med-chk-${idx}`);
     if (chk) chk.checked = true;
   });
-  showToast('Modelo rápido aplicado! Ajuste o que precisar e clique em Gerar SOAP.');
+  syncAllMedRowStyles('demanda');
+  onTabContentChanged('demanda');
+  showToast('Modelo rápido aplicado!');
 }

@@ -2,22 +2,57 @@
    8. IMPRESSÃO E VISUALIZAÇÃO PDF A4 (6 DOCUMENTOS OFICIAIS)
    ===================================================================== */
 function printDocument(type, useHomeFields) {
-  const cfg = getConfig();
   const nomeHome = document.getElementById('home-print-nome') ? document.getElementById('home-print-nome').value.trim() : '';
-  const cns = useHomeFields && document.getElementById('home-print-cns') ? document.getElementById('home-print-cns').value.trim() : '';
-  const data = useHomeFields && document.getElementById('home-print-data') ? document.getElementById('home-print-data').value.trim() : new Date().toLocaleDateString('pt-BR');
+  const cnsHome = document.getElementById('home-print-cns') ? document.getElementById('home-print-cns').value.trim() : '';
+  const dataHome = document.getElementById('home-print-data') ? document.getElementById('home-print-data').value.trim() : '';
+  const data = dataHome || new Date().toLocaleDateString('pt-BR');
 
-  let nome = useHomeFields ? nomeHome : '';
+  let nome = nomeHome;
   if (!useHomeFields && (type === 'guia_puericultura' || type === 'guia_ia')) {
-    nome = document.getElementById('pueri-nome').value.trim();
-  }
-  if (!useHomeFields && (type === 'guia_prenatal' || type === 'glicemia_dmg' || type === 'planilha_insulina_dmg')) {
-    nome = document.getElementById('prenatal-nome').value.trim();
-  }
-  if (!useHomeFields && (type === 'guia_prenatal' || type === 'glicemia_dmg')) {
-    nome = document.getElementById('prenatal-nome').value.trim();
+    const pueriNome = document.getElementById('pueri-nome') ? document.getElementById('pueri-nome').value.trim() : '';
+    nome = pueriNome || nomeHome;
+  } else if (!useHomeFields && (type === 'guia_prenatal' || type === 'glicemia_dmg' || type === 'planilha_insulina_dmg')) {
+    const pnNome = document.getElementById('prenatal-nome') ? document.getElementById('prenatal-nome').value.trim() : '';
+    nome = pnNome || nomeHome;
   }
 
+  const pueriAge = useHomeFields
+    ? (parseInt(document.getElementById('home-print-pueri-idade')?.value, 10) || 6)
+    : (state.pueriAgeKey || 6);
+
+  state.lastPrintContext = { type, useHomeFields, pueriAge };
+
+  const prevNome = document.getElementById('preview-print-nome');
+  const prevCns = document.getElementById('preview-print-cns');
+  const prevData = document.getElementById('preview-print-data');
+  if (prevNome) prevNome.value = nome;
+  if (prevCns) prevCns.value = cnsHome;
+  if (prevData) prevData.value = data;
+
+  const fullHTML = buildPrintDocumentHTML(type, { nome, cns: cnsHome, data, pueriAge });
+  document.getElementById('print-area').innerHTML = fullHTML;
+  document.getElementById('print-preview-content').innerHTML = fullHTML;
+  document.getElementById('print-preview-modal').classList.remove('hidden');
+}
+
+function updatePrintPreviewPatient() {
+  const ctx = state.lastPrintContext || {};
+  if (!ctx.type) return;
+  const nome = (document.getElementById('preview-print-nome')?.value || '').trim();
+  const cns = (document.getElementById('preview-print-cns')?.value || '').trim();
+  const data = (document.getElementById('preview-print-data')?.value || '').trim();
+  const fullHTML = buildPrintDocumentHTML(ctx.type, {
+    nome,
+    cns,
+    data,
+    pueriAge: ctx.pueriAge || 6
+  });
+  document.getElementById('print-area').innerHTML = fullHTML;
+  document.getElementById('print-preview-content').innerHTML = fullHTML;
+}
+
+function buildPrintDocumentHTML(type, { nome = '', cns = '', data = '', pueriAge = 6 } = {}) {
+  const cfg = getConfig();
   const logoSerraSrc = getSafePrintLogo('serra');
   const logoSusSrc = getSafePrintLogo('sus');
 
@@ -143,10 +178,7 @@ function printDocument(type, useHomeFields) {
       </div>
     `;
   } else if (type === 'guia_puericultura') {
-    const ageSel = useHomeFields
-      ? parseInt(document.getElementById('home-print-pueri-idade').value, 10) || 6
-      : state.pueriAgeKey;
-    const pData = PUERI_DATA[ageSel] || PUERI_DATA[6];
+    const pData = PUERI_DATA[pueriAge] || PUERI_DATA[6];
     state.lastPrintTitle = `Guia de Puericultura (${pData.title}) — URS Serra Dourada`;
     bodyHTML = `
       <h1 style="text-align:center; font-size:11.5pt; font-weight:800; margin:0 0 8px 0; text-transform:uppercase; color:#0f5132;">Guia de Orientações de Puericultura — ${escapeHtml(pData.title)}</h1>
@@ -346,9 +378,7 @@ function printDocument(type, useHomeFields) {
   }
 
   const fullHTML = headerHTML + bodyHTML + footerHTML;
-  document.getElementById('print-area').innerHTML = fullHTML;
-  document.getElementById('print-preview-content').innerHTML = fullHTML;
-  document.getElementById('print-preview-modal').classList.remove('hidden');
+  return fullHTML;
 }
 
 function triggerPrintNow() {

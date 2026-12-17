@@ -16,7 +16,8 @@ function updateClock() {
   if (dEl) dEl.textContent = dateStr;
 }
 
-function switchTab(tabId) {
+function switchTab(tabId, opts = {}) {
+  const { silentScroll = false, skipSave = false } = opts;
   state.currentTab = tabId;
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
   const target = document.getElementById(`tab-${tabId}`);
@@ -45,7 +46,15 @@ function switchTab(tabId) {
   const jumpBar = document.getElementById('quick-jump-bar');
   if (jumpBar) jumpBar.classList.toggle('hidden', tabId === 'inicio');
 
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  const hdr = document.getElementById('app-header');
+  if (hdr) hdr.classList.remove('header-compact');
+
+  if (typeof syncQuickBarCopyState === 'function') syncQuickBarCopyState(tabId);
+  if (!skipSave && typeof scheduleSaveDraft === 'function') scheduleSaveDraft();
+
+  if (!silentScroll) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 }
 
 function scrollToCurrentSOAP() {
@@ -53,13 +62,100 @@ function scrollToCurrentSOAP() {
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+function initCompactHeader() {
+  const hdr = document.getElementById('app-header');
+  if (!hdr) return;
+  let ticking = false;
+  const updateHeader = () => {
+    ticking = false;
+    const y = window.scrollY || document.documentElement.scrollTop || 0;
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    if (y > 90 && maxScroll > 160) hdr.classList.add('header-compact');
+    else if (y < 15) hdr.classList.remove('header-compact');
+  };
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      window.requestAnimationFrame(updateHeader);
+      ticking = true;
+    }
+  }, { passive: true });
+}
+
+function syncQuickBarCopyState(tab) {
+  const targetTab = tab || state.currentTab;
+  if (!targetTab || targetTab === 'inicio') return;
+  const copiedSet = (state.soapCopied && state.soapCopied[targetTab]) || new Set();
+  ['S', 'O', 'A', 'P'].forEach(letter => {
+    const isCopied = copiedSet.has(letter);
+    const qBtn = document.getElementById(`qj-copy-${letter}`);
+    if (qBtn) {
+      qBtn.textContent = isCopied ? `✓ ${letter}` : letter;
+      qBtn.classList.toggle('qj-copied', isCopied);
+    }
+    const blockBtn = document.getElementById(`soap-copy-btn-${targetTab}-${letter}`);
+    if (blockBtn) {
+      blockBtn.textContent = isCopied ? `✓ Copiado ${letter}` : `Copiar ${letter}`;
+      blockBtn.classList.toggle('bg-[#0f5132]', isCopied);
+      blockBtn.classList.toggle('text-white', isCopied);
+      blockBtn.classList.toggle('bg-slate-100', !isCopied);
+      blockBtn.classList.toggle('text-slate-700', !isCopied);
+    }
+  });
+}
+
 /* =====================================================================
-   4. RENDERIZAÇÃO DE CHECKLISTS, MEDICAÇÕES E TENDER POINTS
+   4. CLIPBOARD MODERNO, CHECKLISTS, MEDICAÇÕES E TENDER POINTS
    ===================================================================== */
 function escapeHtml(str) {
   return (str || '').replace(/[&<>"']/g, m => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[m]));
+}
+
+function copyToClipboard(text, onSuccess, onError) {
+  if (!text) return;
+  const fallbackCopy = () => {
+    const tmp = document.createElement('textarea');
+    tmp.value = text;
+    tmp.setAttribute('readonly', '');
+    tmp.style.position = 'fixed';
+    tmp.style.left = '-9999px';
+    tmp.style.opacity = '0';
+    document.body.appendChild(tmp);
+    tmp.select();
+    tmp.setSelectionRange(0, text.length);
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (e) {
+      ok = false;
+    }
+    document.body.removeChild(tmp);
+    if (ok) {
+      if (typeof onSuccess === 'function') onSuccess();
+    } else if (typeof onError === 'function') {
+      onError();
+    }
+  };
+
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => {
+      if (typeof onSuccess === 'function') onSuccess();
+    }).catch(() => {
+      fallbackCopy();
+    });
+  } else {
+    fallbackCopy();
+  }
+}
+
+function copyTextQuick(text, toastMsg = 'Copiado!') {
+  if (!text) return;
+  copyToClipboard(
+    text,
+    () => showToast(toastMsg),
+    () => showToast('Não foi possível copiar automaticamente. Selecione e use Ctrl+C.')
+  );
 }
 
 function renderChips(containerId, tab, group, items, theme = 'default') {
@@ -84,6 +180,7 @@ function renderChips(containerId, tab, group, items, theme = 'default') {
     btn.type = 'button';
     btn.className = 'chip-btn px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 text-left';
     btn.textContent = item;
+    btn.dataset.activeCls = cls;
     btn.onclick = () => {
       const set = state.checks[tab][group];
       if (set.has(item)) {
@@ -98,9 +195,36 @@ function renderChips(containerId, tab, group, items, theme = 'default') {
       if (tab === 'demanda' && group === 'alarme') updateDemandaAlert();
       if (tab === 'prenatal' && group === 'alarme') updatePrenatalAlert();
       if (tab === 'prenatal' && (group === 'peAlto' || group === 'peMod' || group === 'pnar')) evalPrenatalRisk();
+      if (typeof onTabContentChanged === 'function') onTabContentChanged(tab === 'dmg' ? 'prenatal' : tab);
     };
     container.appendChild(btn);
   });
+}
+
+function applyChipsPreset(containerId, tab, group, list) {
+  const cont = document.getElementById(containerId);
+  if (!cont || !Array.isArray(list)) return;
+  const set = state.checks[tab] && state.checks[tab][group];
+  if (!set) return;
+  cont.querySelectorAll('.chip-btn').forEach(btn => {
+    if (list.includes(btn.textContent)) {
+      set.add(btn.textContent);
+      btn.classList.add(btn.dataset.activeCls || 'active');
+    }
+  });
+}
+
+function updateMedRowStyle(tab, idx) {
+  const row = document.getElementById(`${tab}-med-row-${idx}`);
+  const chk = document.getElementById(`${tab}-med-chk-${idx}`);
+  if (row && chk) {
+    row.classList.toggle('med-row-active', chk.checked);
+  }
+}
+
+function syncAllMedRowStyles(tab) {
+  const meds = MEDS_WITH_DOSE[tab] || [];
+  meds.forEach((_, idx) => updateMedRowStyle(tab, idx));
 }
 
 function renderMedsWithDose(containerId, tab, meds) {
@@ -111,7 +235,8 @@ function renderMedsWithDose(containerId, tab, meds) {
     const medName = typeof medItem === 'string' ? medItem : medItem.name;
     const defaultDose = typeof medItem === 'string' ? '' : (medItem.defaultDose || '');
     const row = document.createElement('div');
-    row.className = 'flex flex-wrap sm:flex-nowrap items-center gap-2 p-2 rounded-xl border border-slate-200 bg-slate-50/70';
+    row.id = `${tab}-med-row-${idx}`;
+    row.className = 'flex flex-wrap sm:flex-nowrap items-center gap-2 p-2 rounded-xl border border-slate-200 bg-slate-50/70 transition-colors';
     row.innerHTML = `
       <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer shrink-0">
         <input type="checkbox" id="${tab}-med-chk-${idx}" data-med="${escapeHtml(medName)}" class="w-4 h-4 rounded text-[#0f5132]" />
@@ -120,6 +245,24 @@ function renderMedsWithDose(containerId, tab, meds) {
       <input type="text" id="${tab}-med-dose-${idx}" value="${escapeHtml(defaultDose)}" placeholder="Posologia / dose" class="flex-1 min-w-[120px] rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs outline-none focus:ring-1 focus:ring-[#0f5132]" />
     `;
     container.appendChild(row);
+
+    const chk = document.getElementById(`${tab}-med-chk-${idx}`);
+    const doseEl = document.getElementById(`${tab}-med-dose-${idx}`);
+    if (chk) {
+      chk.addEventListener('change', () => {
+        updateMedRowStyle(tab, idx);
+        if (typeof onTabContentChanged === 'function') onTabContentChanged(tab);
+      });
+    }
+    if (doseEl) {
+      doseEl.addEventListener('input', () => {
+        if (chk && doseEl.value.trim().length > 0 && !chk.checked) {
+          chk.checked = true;
+          updateMedRowStyle(tab, idx);
+        }
+        if (typeof onTabContentChanged === 'function') onTabContentChanged(tab);
+      });
+    }
   });
 }
 
@@ -158,14 +301,39 @@ function calcIMC(prefix) {
 }
 
 /* =====================================================================
-   TOAST DE FEEDBACK
+   TOAST DE FEEDBACK (COM SUPORTE A BOTÃO DE AÇÃO / DESFAZER)
    ===================================================================== */
 let toastTimer = null;
-function showToast(msg) {
+function showToast(msg, options = {}) {
   const box = document.getElementById('toast-box');
   if (!box) return;
-  box.textContent = msg;
+  const msgEl = document.getElementById('toast-msg');
+  const actionEl = document.getElementById('toast-action');
+  const duration = options.duration || 2400;
+
+  if (msgEl) msgEl.textContent = msg;
+  else box.textContent = msg;
+
+  if (actionEl) {
+    if (options.actionLabel && typeof options.onAction === 'function') {
+      actionEl.textContent = options.actionLabel;
+      actionEl.classList.remove('hidden');
+      actionEl.onclick = () => {
+        clearTimeout(toastTimer);
+        box.classList.add('hidden');
+        actionEl.classList.add('hidden');
+        options.onAction();
+      };
+    } else {
+      actionEl.classList.add('hidden');
+      actionEl.onclick = null;
+    }
+  }
+
   box.classList.remove('hidden');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => box.classList.add('hidden'), 2400);
+  toastTimer = setTimeout(() => {
+    box.classList.add('hidden');
+    if (actionEl) actionEl.classList.add('hidden');
+  }, duration);
 }

@@ -142,3 +142,81 @@ const DEMANDA_PRESETS = {
     condutas: ['Orientados sinais de alarme e retorno imediato / UPA se piora', 'Prescrição de sintomáticos / antibiótico conforme quadro']
   }
 };
+
+const DM2_PRESETS = {
+  controlado: {
+    geral: ['Boa adesão medicamentosa', 'Segue dieta e atividade física', 'Nega sintomas de hiperglicemia', 'Nega episódios de hipoglicemia'],
+    rastreio: ['Fundo de olho em dia', 'Exame dos pés em dia', 'Creatinina/TFG em dia', 'RAC (albuminúria) em dia'],
+    pes: ['Sensibilidade protetora preservada', 'Pulsos pediosos e tibiais presentes', 'Sem lesões ou úlceras'],
+    medIdxs: [0],
+    medDoses: { 0: '850mg VO 2x/dia após refeições' },
+    notas: 'Paciente compensado, sem queixas agudas. Mantida conduta atual e reforçadas MEV.'
+  },
+  descompensado: {
+    geral: ['Adesão irregular às medicações', 'Sedentário / dieta irregular', 'Poliúria / polidipsia / perda ponderal', 'Nega episódios de hipoglicemia'],
+    rastreio: ['Exames anuais pendentes'],
+    pes: ['Sensibilidade protetora preservada', 'Pulsos pediosos e tibiais presentes', 'Sem lesões ou úlceras'],
+    medIdxs: [0, 2],
+    medDoses: { 0: '850mg VO 2 a 3x/dia', 2: '30mg/60mg VO 1x/dia antes do café' },
+    notas: 'Reforçada adesão às MEV e ajuste escalonado de antidiabéticos orais. Solicitados HbA1c, GJ, Cr/TFG, RAC e perfil lipídico.'
+  },
+  insulinizado: {
+    geral: ['Boa adesão medicamentosa', 'Nega sintomas de hiperglicemia', 'Nega episódios de hipoglicemia'],
+    rastreio: ['Fundo de olho em dia', 'Exame dos pés em dia', 'Creatinina/TFG em dia'],
+    pes: ['Sensibilidade protetora preservada', 'Pulsos pediosos e tibiais presentes', 'Sem lesões ou úlceras'],
+    medIdxs: [0, 3],
+    medDoses: { 0: '850mg VO 2x/dia', 3: 'conforme mapa de HGT (manhã / ao deitar)' },
+    notas: 'Em uso de insulina NPH, monitorização de HGT domiciliar e orientações sobre prevenção e manejo de hipoglicemia.'
+  }
+};
+
+const HAS_PRESETS = {
+  rotina: {
+    geral: ['Boa adesão medicamentosa', 'Dieta hipossódica', 'Atividade física regular'],
+    loa: ['Nega sintomas de LOA'],
+    condutas: ['Renovo receita de medicações de uso contínuo', 'Orientadas medidas não farmacológicas (dieta hipossódica e exercício)', 'Agendado retorno para reavaliação da PA'],
+    medIdxs: [0],
+    medDoses: { 0: '1 cp VO 12/12h' }
+  },
+  descompensada: {
+    geral: ['Adesão irregular', 'Sedentário'],
+    loa: ['Nega sintomas de LOA'],
+    condutas: ['Ajuste de dose / esquema anti-hipertensivo', 'Entregue ficha de controle pressórico domiciliar', 'Orientadas medidas não farmacológicas (dieta hipossódica e exercício)', 'Agendado retorno para reavaliação da PA'],
+    medIdxs: [0, 3],
+    medDoses: { 0: '1 cp VO 12/12h', 3: '1 cp VO pela manhã' },
+    notas: 'PA fora da meta em consulta; orientado mapa pressórico domiciliar (MRPA) por 7 dias e retorno precoce para reavaliação.'
+  },
+  anual: {
+    geral: ['Boa adesão medicamentosa', 'Dieta hipossódica'],
+    loa: ['Nega sintomas de LOA'],
+    condutas: ['Renovo receita de medicações de uso contínuo', 'Solicitados exames de rotina anual (Cr, K+, GJ, perfil lipídico, EAS, ECG)', 'Orientadas medidas não farmacológicas (dieta hipossódica e exercício)', 'Agendado retorno para reavaliação da PA'],
+    medIdxs: [0],
+    medDoses: { 0: '1 cp VO 12/12h' }
+  }
+};
+
+const PRENATAL_PRESETS = {
+  primeira: {
+    tri: 1,
+    queixas: ['Assintomática / boa evolução gestacional'],
+    comorb: ['Nega comorbidades prévias'],
+    drogas: ['Nega tabagismo, etilismo e uso de drogas ilícitas'],
+    exames: ['Solicitada rotina laboratorial de 1º Trimestre', 'Solicitada USG obstétrica'],
+    condutas: ['Preenchida Caderneta da Gestante', 'Encaminhada ao Pré-Natal Odontológico', 'Orientados sinais de alarme e trabalho de parto', 'Entregue Guia Educativo da Gestante', 'Agendado retorno conforme idade gestacional'],
+    medIdxs: [0, 1]
+  },
+  retorno: {
+    queixas: ['Assintomática / boa evolução gestacional', 'Movimentação fetal presente', 'Boa adesão às vitaminas e suplementos'],
+    exames: ['Todos os exames da rotina conferidos sem alterações'],
+    condutas: ['Preenchida Caderneta da Gestante', 'Orientada vinculação à Maternidade de Referência', 'Orientados sinais de alarme e trabalho de parto', 'Agendado retorno conforme idade gestacional'],
+    medIdxs: [1]
+  },
+  segundoTri: {
+    tri: 2,
+    queixas: ['Assintomática / boa evolução gestacional', 'Movimentação fetal presente', 'Boa adesão às vitaminas e suplementos'],
+    exames: ['Solicitado TOTG 75g (24–28 semanas)', 'Solicitada USG obstétrica'],
+    vacinas: ['dTpa orientada/encaminhada à sala de vacina', 'Influenza atualizada'],
+    condutas: ['Preenchida Caderneta da Gestante', 'Orientados sinais de alarme e trabalho de parto', 'Agendado retorno conforme idade gestacional'],
+    medIdxs: [1]
+  }
+};

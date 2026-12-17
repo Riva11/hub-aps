@@ -64,5 +64,30 @@ const state = {
   dmgHgtSummaryText: '',
   dmgInsulinPlanText: '',
   currentTab: 'inicio',
-  lastPrintTitle: 'Documento — URS Serra Dourada'
+  lastPrintTitle: 'Documento — URS Serra Dourada',
+  soapCopied: {
+    demanda: new Set(),
+    dm2: new Set(),
+    has: new Set(),
+    sm: new Set(),
+    renovacao: new Set(),
+    fibro: new Set(),
+    puericultura: new Set(),
+    prenatal: new Set()
+  },
+  soapManualEdited: {
+    demanda: new Set(),
+    dm2: new Set(),
+    has: new Set(),
+    sm: new Set(),
+    renovacao: new Set(),
+    fibro: new Set(),
+    puericultura: new Set(),
+    prenatal: new Set()
+  },
+  soapDirty: {},
+  lastCleared: null,
+  calcSourceTab: null,
+  prenatalSubtab: 'rotina',
+  lastPrintContext: { type: null, useHomeFields: false, pueriAge: 6 }
 };

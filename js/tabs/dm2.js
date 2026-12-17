@@ -19,6 +19,19 @@ window.HUB_TABS.dm2 = `
     </button>
   </div>
 
+  <!-- Modelos Rápidos de 1 Clique DM2 -->
+  <div class="bg-emerald-50/70 rounded-2xl border border-emerald-200 p-3.5 sm:p-4 shadow-xs space-y-2">
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-xs font-extrabold text-[#0f5132] uppercase tracking-wide">Modelos Rápidos (1 clique)</span>
+      <span class="text-[11px] text-emerald-800/80 hidden sm:inline">Pré-preenche rotina e atualiza o SOAP</span>
+    </div>
+    <div class="flex flex-wrap gap-1.5">
+      <button type="button" onclick="applyDM2Preset('controlado')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-[#0f5132] hover:text-white text-[#0f5132] border border-emerald-200 text-xs font-bold transition-colors">DM2 Controlado (Rotina)</button>
+      <button type="button" onclick="applyDM2Preset('descompensado')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-[#0f5132] hover:text-white text-[#0f5132] border border-emerald-200 text-xs font-bold transition-colors">DM2 Descompensado (Ajuste)</button>
+      <button type="button" onclick="applyDM2Preset('insulinizado')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-[#0f5132] hover:text-white text-[#0f5132] border border-emerald-200 text-xs font-bold transition-colors">DM2 Insulinizado (NPH)</button>
+    </div>
+  </div>
+
   <!-- Checklists Clínicos DM2 -->
   <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
     <h3 class="text-sm font-bold text-[#0f5132] uppercase tracking-wide">Checklists Clínicos</h3>
@@ -45,7 +58,10 @@ window.HUB_TABS.dm2 = `
         <input id="dm2-hba1c" type="text" placeholder="Ex: 7.4" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#0f5132]" />
       </div>
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Creatinina / TFG</label>
+        <div class="flex items-center justify-between gap-1 mb-1">
+          <label class="block text-xs font-semibold text-slate-600">Creatinina / TFG</label>
+          <button type="button" onclick="openCalcModal('tfg', 'dm2')" title="Abrir calculadora CKD-EPI 2021 e inserir resultado aqui" class="px-1.5 py-0.5 rounded-md bg-emerald-50 hover:bg-[#0f5132] hover:text-white text-[#0f5132] border border-emerald-200 text-[10px] font-extrabold transition-colors">Calc. TFG</button>
+        </div>
         <input id="dm2-cr" type="text" placeholder="Ex: 0.9 / >90" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#0f5132]" />
       </div>
       <div>
@@ -179,8 +195,35 @@ function calcGlargina() {
 
 function sendGlarginaToPlan() {
   if (!state.glarginaPlanText) return;
-  const pField = document.getElementById('soap-dm2-P');
-  const current = pField.value.trim();
-  pField.value = current ? `${current}. ${state.glarginaPlanText}` : state.glarginaPlanText;
-  showToast('Conduta de Glargina enviada para o Plano (P)!');
+  const added = typeof appendUniqueToSOAPField === 'function'
+    ? appendUniqueToSOAPField('dm2', 'P', state.glarginaPlanText)
+    : false;
+  showToast(added ? 'Conduta de Glargina enviada para o Plano (P)!' : 'Conduta de Glargina já está no Plano (P).');
+}
+
+function applyDM2Preset(key) {
+  const p = DM2_PRESETS[key];
+  if (!p) return;
+  clearTab('dm2', false);
+
+  applyChipsPreset('dm2-chk-geral', 'dm2', 'geral', p.geral || []);
+  applyChipsPreset('dm2-chk-rastreio', 'dm2', 'rastreio', p.rastreio || []);
+  applyChipsPreset('dm2-chk-pes', 'dm2', 'pes', p.pes || []);
+
+  (p.medIdxs || []).forEach(idx => {
+    const chk = document.getElementById(`dm2-med-chk-${idx}`);
+    if (chk) chk.checked = true;
+    if (p.medDoses && p.medDoses[idx]) {
+      const dEl = document.getElementById(`dm2-med-dose-${idx}`);
+      if (dEl) dEl.value = p.medDoses[idx];
+    }
+  });
+  if (p.notas) {
+    const notasEl = document.getElementById('dm2-notas');
+    if (notasEl) notasEl.value = p.notas;
+  }
+
+  syncAllMedRowStyles('dm2');
+  onTabContentChanged('dm2');
+  showToast('Modelo DM2 aplicado!');
 }

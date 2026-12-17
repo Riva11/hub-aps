@@ -21,7 +21,7 @@ function renderSOAPBlocks() {
         <div class="${t.color} text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-sm font-extrabold">${t.label} (PEC / e-SUS APS)</h3>
-            <p class="text-[11px] text-white/85">Texto corrido em maiúsculas pronto para cópia individual por letra.</p>
+            <p class="text-[11px] text-white/85">Atualização automática • Atalhos: Ctrl+Enter gerar • Alt+1..9 abas • Alt+C calculadoras</p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" onclick="generateSOAP('${t.id}')" class="px-3 py-1.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 text-xs font-extrabold transition-colors">
@@ -30,7 +30,7 @@ function renderSOAPBlocks() {
             <button type="button" onclick="copyAllSOAP('${t.id}')" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs font-bold transition-colors">
               Copiar Tudo
             </button>
-            <button type="button" onclick="clearTab('${t.id}')" class="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors">
+            <button type="button" onclick="clearTab('${t.id}')" title="Limpar todos os campos da aba (com opção Desfazer)" class="sm:ml-1.5 px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors">
               Limpar Aba
             </button>
           </div>
@@ -42,7 +42,7 @@ function renderSOAPBlocks() {
                 <label class="text-xs font-extrabold text-slate-700">
                   ${letter} — ${letter === 'S' ? 'SUBJETIVO' : letter === 'O' ? 'OBJETIVO' : letter === 'A' ? 'AVALIAÇÃO' : 'PLANO'}
                 </label>
-                <button type="button" onclick="copySOAP('${t.id}', '${letter}', this)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-[#0f5132] hover:text-white text-slate-700 text-xs font-bold transition-colors">
+                <button type="button" id="soap-copy-btn-${t.id}-${letter}" onclick="copySOAP('${t.id}', '${letter}', this)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-[#0f5132] hover:text-white text-slate-700 text-xs font-bold transition-colors">
                   Copiar ${letter}
                 </button>
               </div>
@@ -52,6 +52,18 @@ function renderSOAPBlocks() {
         </div>
       </div>
     `;
+
+    ['S', 'O', 'A', 'P'].forEach(letter => {
+      const ta = document.getElementById(`soap-${t.id}-${letter}`);
+      if (ta) {
+        ta.addEventListener('input', () => {
+          if (state.soapManualEdited[t.id]) state.soapManualEdited[t.id].add(letter);
+          if (state.soapCopied[t.id]) state.soapCopied[t.id].delete(letter);
+          if (typeof syncQuickBarCopyState === 'function') syncQuickBarCopyState(t.id);
+          if (typeof scheduleSaveDraft === 'function') scheduleSaveDraft();
+        });
+      }
+    });
   });
 }
 
@@ -69,7 +81,7 @@ function formatPEC(arr) {
     .toUpperCase();
 }
 
-function generateSOAP(tab) {
+function generateSOAP(tab, opts = {}) {
   const S = [], O = [], A = [], P = [];
 
   if (tab === 'dm2') {
@@ -407,8 +419,8 @@ function generateSOAP(tab) {
     }
 
     if (examesNotas) O.push(`USG E OUTROS EXAMES: ${examesNotas}`);
-    if (dmgGj1) O.push(`GLICEMIA JEJUM 1 TRIMESTRE DMG ${dmgGj1} MG/DL`);
-    if (dmgT0 || dmgT1 || dmgT2) {
+    if (dmgGj1 && dmgGj1 !== exGj) O.push(`GLICEMIA JEJUM 1 TRIMESTRE DMG ${dmgGj1} MG/DL`);
+    if ((dmgT0 || dmgT1 || dmgT2) && (dmgT0 !== t0 || dmgT1 !== t1 || dmgT2 !== t2)) {
       const dmgTotgParts = [dmgT0 ? `JEJUM ${dmgT0}` : '', dmgT1 ? `1H ${dmgT1}` : '', dmgT2 ? `2H ${dmgT2}` : ''].filter(Boolean).join(' / ');
       O.push(`TOTG 75G DMG: ${dmgTotgParts} MG/DL`);
     }
@@ -416,16 +428,16 @@ function generateSOAP(tab) {
     if (vacinas.length) O.push(`VACINACAO: ${vacinas.join(', ')}`);
 
     A.push(`GESTACAO EM ACOMPANHAMENTO DE PRE NATAL ${risco}`);
-    if (state.prenatalDMGEvalText) A.push(state.prenatalDMGEvalText);
-    if (state.dmgDiagEvalText) A.push(state.dmgDiagEvalText);
+    const dmgEvalText = state.dmgDiagEvalText || state.prenatalDMGEvalText;
+    if (dmgEvalText) A.push(dmgEvalText);
     if (state.prenatalPEText) A.push(state.prenatalPEText);
     if (state.prenatalPNARText) A.push(state.prenatalPNARText);
     if (state.prenatalSifEvalText) A.push(state.prenatalSifEvalText);
     if (alarme.length) A.push('PRESENCA DE SINAIS DE ALARME OBSTETRICO COM INDICACAO DE AVALIACAO EM MATERNIDADE');
 
     if (alarme.length) P.push('ENCAMINHAMENTO IMEDIATO PARA AVALIACAO EM MATERNIDADE DE REFERENCIA E URGENCIA OBSTETRICA');
-    if (state.prenatalDMGPlanText) P.push(state.prenatalDMGPlanText);
-    if (state.dmgDiagPlanText) P.push(state.dmgDiagPlanText);
+    const dmgPlanText = state.dmgDiagPlanText || state.prenatalDMGPlanText;
+    if (dmgPlanText) P.push(dmgPlanText);
     if (state.dmgInsulinPlanText) P.push(state.dmgInsulinPlanText);
     if (dmgCondutas.length) P.push(`CONDUTAS DMG: ${dmgCondutas.join(', ')}`);
     if (state.prenatalPNARIndicado) P.push('SOLICITADO ENCAMINHAMENTO E SEGUIMENTO COMPARTILHADO COM PRE NATAL DE ALTO RISCO PNAR');
@@ -438,48 +450,141 @@ function generateSOAP(tab) {
     else P.push('ORIENTADOS SINAIS DE ALARME OBSTETRICO PREENCHIDA CADERNETA DA GESTANTE E AGENDADO RETORNO');
   }
 
-  document.getElementById(`soap-${tab}-S`).value = formatPEC(S);
-  document.getElementById(`soap-${tab}-O`).value = formatPEC(O);
-  document.getElementById(`soap-${tab}-A`).value = formatPEC(A);
-  document.getElementById(`soap-${tab}-P`).value = formatPEC(P);
-  showToast('SOAP gerado com sucesso!');
+  const { silent = false, preserveManual = false } = opts;
+  if (!preserveManual && state.soapManualEdited[tab]) {
+    state.soapManualEdited[tab].clear();
+  }
+
+  const generated = {
+    S: formatPEC(S),
+    O: formatPEC(O),
+    A: formatPEC(A),
+    P: formatPEC(P)
+  };
+
+  ['S', 'O', 'A', 'P'].forEach(letter => {
+    const field = document.getElementById(`soap-${tab}-${letter}`);
+    if (!field) return;
+    if (preserveManual && state.soapManualEdited[tab] && state.soapManualEdited[tab].has(letter)) {
+      return;
+    }
+    if (field.value !== generated[letter]) {
+      field.value = generated[letter];
+      if (state.soapCopied[tab]) state.soapCopied[tab].delete(letter);
+    }
+  });
+
+  state.soapDirty[tab] = false;
+  if (typeof syncQuickBarCopyState === 'function') syncQuickBarCopyState(tab);
+  if (typeof scheduleSaveDraft === 'function') scheduleSaveDraft();
+  if (!silent) showToast('SOAP gerado com sucesso!');
+}
+
+const autoSoapTimers = {};
+function onTabContentChanged(tab) {
+  if (!tab || tab === 'inicio') return;
+  const targetTab = tab === 'dmg' ? 'prenatal' : tab;
+  state.soapDirty[targetTab] = true;
+  if (typeof scheduleSaveDraft === 'function') scheduleSaveDraft();
+  clearTimeout(autoSoapTimers[targetTab]);
+  autoSoapTimers[targetTab] = setTimeout(() => {
+    generateSOAP(targetTab, { silent: true, preserveManual: true });
+  }, 250);
+}
+
+function appendUniqueToSOAPField(tab, letter, text) {
+  const field = document.getElementById(`soap-${tab}-${letter}`);
+  if (!field || !text) return false;
+  const formatted = formatPEC([text]);
+  if (!formatted) return false;
+  const current = field.value.trim();
+  if (current && current.includes(formatted)) {
+    return false;
+  }
+  field.value = current ? `${current}. ${formatted}` : formatted;
+  if (state.soapCopied[tab]) state.soapCopied[tab].delete(letter);
+  if (typeof syncQuickBarCopyState === 'function') syncQuickBarCopyState(tab);
+  if (typeof scheduleSaveDraft === 'function') scheduleSaveDraft();
+  return true;
 }
 
 function copySOAP(tab, letter, btnEl) {
   const textarea = document.getElementById(`soap-${tab}-${letter}`);
+  if (!textarea) return;
+  if (!textarea.value.trim() || state.soapDirty[tab]) {
+    generateSOAP(tab, { silent: true, preserveManual: true });
+  }
   const text = textarea.value.trim();
   if (!text) {
-    showToast(`Campo ${letter} está vazio. Clique em Gerar SOAP primeiro.`);
+    showToast(`Campo ${letter} está vazio. Preencha algum dado antes de copiar.`);
     return;
   }
-  textarea.select();
-  textarea.setSelectionRange(0, 99999);
-  try { document.execCommand('copy'); } catch (e) {}
-  const original = btnEl.textContent;
-  btnEl.textContent = 'Copiado!';
-  btnEl.classList.add('bg-[#0f5132]', 'text-white');
-  setTimeout(() => {
-    btnEl.textContent = original;
-    btnEl.classList.remove('bg-[#0f5132]', 'text-white');
-  }, 1500);
+  copyToClipboard(
+    text,
+    () => {
+      if (state.soapCopied[tab]) state.soapCopied[tab].add(letter);
+      if (typeof syncQuickBarCopyState === 'function') syncQuickBarCopyState(tab);
+      if (btnEl) {
+        btnEl.textContent = `✓ Copiado ${letter}`;
+        btnEl.classList.add('bg-[#0f5132]', 'text-white');
+      }
+      showToast(`${letter} copiado para o PEC!`);
+    },
+    () => showToast(`Falha ao copiar ${letter}. Selecione o texto e use Ctrl+C.`)
+  );
+}
+
+function quickCopySOAP(letter) {
+  const tab = state.currentTab;
+  if (!tab || tab === 'inicio') return;
+  const blockBtn = document.getElementById(`soap-copy-btn-${tab}-${letter}`);
+  copySOAP(tab, letter, blockBtn);
 }
 
 function copyAllSOAP(tab) {
-  const s = document.getElementById(`soap-${tab}-S`).value.trim();
-  const o = document.getElementById(`soap-${tab}-O`).value.trim();
-  const a = document.getElementById(`soap-${tab}-A`).value.trim();
-  const p = document.getElementById(`soap-${tab}-P`).value.trim();
+  if (!tab || tab === 'inicio') return;
+  const sEl = document.getElementById(`soap-${tab}-S`);
+  const oEl = document.getElementById(`soap-${tab}-O`);
+  const aEl = document.getElementById(`soap-${tab}-A`);
+  const pEl = document.getElementById(`soap-${tab}-P`);
+  if (!sEl || !oEl || !aEl || !pEl) return;
+
+  if (state.soapDirty[tab] || (!sEl.value.trim() && !oEl.value.trim() && !aEl.value.trim() && !pEl.value.trim())) {
+    generateSOAP(tab, { silent: true, preserveManual: true });
+  }
+  const s = sEl.value.trim();
+  const o = oEl.value.trim();
+  const a = aEl.value.trim();
+  const p = pEl.value.trim();
   if (!s && !o && !a && !p) {
-    showToast('Clique em Gerar SOAP primeiro.');
+    showToast('Preencha algum dado ou clique em Gerar SOAP primeiro.');
     return;
   }
   const full = `S: ${s}\n\nO: ${o}\n\nA: ${a}\n\nP: ${p}`;
-  copyTextQuick(full, 'SOAP completo copiado!');
+  copyToClipboard(
+    full,
+    () => {
+      if (state.soapCopied[tab]) {
+        ['S', 'O', 'A', 'P'].forEach(l => state.soapCopied[tab].add(l));
+      }
+      if (typeof syncQuickBarCopyState === 'function') syncQuickBarCopyState(tab);
+      showToast('SOAP completo copiado!');
+    },
+    () => showToast('Não foi possível copiar o SOAP automaticamente.')
+  );
 }
 
 function clearTab(tab, showMsg = true) {
   const section = document.getElementById(`tab-${tab}`);
   if (!section) return;
+
+  if (showMsg && typeof captureTabSnapshot === 'function') {
+    state.lastCleared = {
+      tab,
+      snapshot: captureTabSnapshot(tab)
+    };
+  }
+
   section.querySelectorAll('input[type="text"], input[type="number"], input[type="date"], textarea').forEach(el => {
     if (el.id === 'fibro-eva-num') el.value = '5';
     else if (el.id === 'acr-wpi') el.value = '0';
@@ -495,6 +600,9 @@ function clearTab(tab, showMsg = true) {
   if (state.checks[tab]) {
     Object.keys(state.checks[tab]).forEach(g => state.checks[tab][g].clear());
   }
+  if (state.soapCopied[tab]) state.soapCopied[tab].clear();
+  if (state.soapManualEdited[tab]) state.soapManualEdited[tab].clear();
+  state.soapDirty[tab] = false;
 
   if (tab === 'dm2') {
     document.getElementById('glargina-output').classList.add('hidden');
@@ -568,5 +676,17 @@ function clearTab(tab, showMsg = true) {
     });
   }
 
-  if (showMsg) showToast('Aba limpa!');
+  if (typeof syncAllMedRowStyles === 'function') syncAllMedRowStyles(tab);
+  if (typeof syncQuickBarCopyState === 'function') syncQuickBarCopyState(tab);
+  if (typeof scheduleSaveDraft === 'function') scheduleSaveDraft();
+
+  if (showMsg) {
+    showToast('Aba limpa!', {
+      duration: 7000,
+      actionLabel: 'Desfazer',
+      onAction: () => {
+        if (typeof undoLastClear === 'function') undoLastClear();
+      }
+    });
+  }
 }

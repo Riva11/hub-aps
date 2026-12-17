@@ -1,11 +1,46 @@
 /* =====================================================================
    6. MODAL DE CALCULADORAS RÁPIDAS (PEDIATRIA, TFG, IG/DPP)
    ===================================================================== */
-function openCalcModal() {
+let lastPedCalcItems = [];
+
+function openCalcModal(initialTab, sourceTab) {
+  state.calcSourceTab = sourceTab || state.currentTab;
   const refEl = document.getElementById('calc-ig-ref');
   if (refEl && !refEl.value) {
     refEl.value = new Date().toISOString().split('T')[0];
   }
+
+  let targetTab = initialTab;
+  if (!targetTab) {
+    if (state.currentTab === 'puericultura') targetTab = 'ped';
+    else if (state.currentTab === 'prenatal') targetTab = 'ig';
+  }
+  if (targetTab) switchCalcTab(targetTab);
+
+  // Pré-carregar peso da Puericultura
+  const pueriPesoEl = document.getElementById('pueri-peso');
+  const calcPesoEl = document.getElementById('calc-ped-peso');
+  if (pueriPesoEl && calcPesoEl) {
+    const pVal = parseFloat(pueriPesoEl.value);
+    if (pVal > 0 && (!calcPesoEl.value || sourceTab === 'puericultura' || state.currentTab === 'puericultura')) {
+      calcPesoEl.value = pueriPesoEl.value;
+      calcPedDoses();
+    }
+  }
+
+  // Pré-carregar creatinina da aba DM2 quando abrir TFG
+  if (targetTab === 'tfg' || sourceTab === 'dm2') {
+    const dm2CrEl = document.getElementById('dm2-cr');
+    const calcCrEl = document.getElementById('calc-tfg-cr');
+    if (dm2CrEl && calcCrEl && !calcCrEl.value) {
+      const m = (dm2CrEl.value || '').trim().match(/^(\d+(?:[.,]\d+)?)/);
+      if (m) {
+        calcCrEl.value = m[1].replace(',', '.');
+        calcTFG();
+      }
+    }
+  }
+
   document.getElementById('calc-modal').classList.remove('hidden');
 }
 
@@ -26,23 +61,11 @@ function switchCalcTab(tab) {
   });
 }
 
-function copyTextQuick(text, toastMsg = 'Copiado!') {
-  if (!text) return;
-  const tmp = document.createElement('textarea');
-  tmp.value = text;
-  tmp.style.position = 'fixed';
-  tmp.style.opacity = '0';
-  document.body.appendChild(tmp);
-  tmp.select();
-  try { document.execCommand('copy'); } catch (e) {}
-  document.body.removeChild(tmp);
-  showToast(toastMsg);
-}
-
 function calcPedDoses() {
   const peso = parseFloat(document.getElementById('calc-ped-peso').value);
   const box = document.getElementById('calc-ped-results');
   if (!peso || peso <= 0) {
+    lastPedCalcItems = [];
     box.innerHTML = '<div class="col-span-full text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-4 text-center">Digite o peso em kg acima para calcular as doses pediátricas do SUS.</div>';
     return;
   }
@@ -85,18 +108,54 @@ function calcPedDoses() {
     }
   ];
 
-  box.innerHTML = items.map(it => `
+  lastPedCalcItems = items;
+
+  box.innerHTML = items.map((it, idx) => `
     <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-2">
       <div>
         <div class="text-xs font-extrabold text-[#0f5132]">${escapeHtml(it.nome)}</div>
         <div class="text-xs font-bold text-slate-900 mt-0.5">${escapeHtml(it.dose)}</div>
         <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(it.obs)}</div>
       </div>
-      <button type="button" onclick="copyTextQuick('${escapeHtml(it.nome + ': ' + it.dose)}', 'Dose copiada!')" class="self-start px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-[#0f5132] hover:text-white text-[11px] font-bold transition-colors">
-        Copiar
-      </button>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" onclick="copyTextQuick('${escapeHtml(it.nome + ': ' + it.dose)}', 'Dose copiada!')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-[#0f5132] hover:text-white text-[11px] font-bold transition-colors">
+          Copiar
+        </button>
+        <button type="button" onclick="insertPedDoseToTab(${idx})" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 hover:bg-[#0f5132] hover:text-white text-[#0f5132] text-[11px] font-bold transition-colors">
+          + Prescrição
+        </button>
+      </div>
     </div>
   `).join('');
+}
+
+function insertPedDoseToTab(idx) {
+  const it = lastPedCalcItems[idx];
+  if (!it) return;
+  const entry = `${it.nome}: ${it.dose}`;
+  const targetTab = (state.calcSourceTab === 'demanda' || state.currentTab === 'demanda')
+    ? 'demanda'
+    : (state.calcSourceTab === 'puericultura' || state.currentTab === 'puericultura')
+      ? 'puericultura'
+      : null;
+
+  if (!targetTab) {
+    copyTextQuick(entry, 'Dose copiada! Abra Puericultura ou Demanda para inserir direto.');
+    return;
+  }
+
+  const inputId = targetTab === 'puericultura' ? 'pueri-meds-outras' : 'demanda-meds-outras';
+  const input = document.getElementById(inputId);
+  if (!input) return;
+
+  const current = input.value.trim();
+  if (current && current.toLowerCase().includes(it.nome.toLowerCase())) {
+    showToast(`${it.nome} já está na prescrição da aba.`);
+    return;
+  }
+  input.value = current ? `${current}; ${entry}` : entry;
+  if (typeof onTabContentChanged === 'function') onTabContentChanged(targetTab);
+  showToast(`Adicionado em ${targetTab === 'puericultura' ? 'Puericultura' : 'Demanda Espontânea'}!`);
 }
 
 function calcTFG() {
@@ -107,6 +166,7 @@ function calcTFG() {
 
   if (!cr || !idade || cr <= 0 || idade < 18) {
     out.classList.add('hidden');
+    state.lastTFGShort = '';
     return;
   }
 
@@ -137,11 +197,26 @@ function calcTFG() {
     alertTxt = 'Avaliar RAC (albuminúria) para definir DRC. Metformina segura.';
   }
 
+  const stageCode = stage.split(' — ')[0];
+  state.lastTFGShort = `${cr} / ${tfg.toFixed(0)} mL/min (${stageCode})`;
+
   document.getElementById('calc-tfg-val').textContent = `${tfg.toFixed(1)} mL/min/1,73m²`;
   document.getElementById('calc-tfg-stage').textContent = `Estágio ${stage}`;
   document.getElementById('calc-tfg-alert').textContent = alertTxt;
   document.getElementById('calc-tfg-copytext').value = `CREATININA ${cr} MG/DL TFG CKD EPI 2021 ${tfg.toFixed(1)} ML/MIN/1,73M2 (${stage.toUpperCase()})`;
   out.classList.remove('hidden');
+}
+
+function insertTFGToDM2() {
+  if (!state.lastTFGShort) return;
+  const dm2Cr = document.getElementById('dm2-cr');
+  if (dm2Cr) {
+    dm2Cr.value = state.lastTFGShort;
+    if (typeof onTabContentChanged === 'function') onTabContentChanged('dm2');
+  }
+  closeCalcModal();
+  if (state.currentTab !== 'dm2') switchTab('dm2');
+  showToast('TFG inserida na aba DM2!');
 }
 
 function calcIGDPP() {

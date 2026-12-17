@@ -234,9 +234,8 @@ function calcACR() {
 function sendACRToEval() {
   calcACR();
   if (!state.acrEvalText) return;
-  const aField = document.getElementById('soap-fibro-A');
-  aField.value = aField.value.trim() ? `${aField.value.trim()}. ${state.acrEvalText}` : state.acrEvalText;
-  showToast('Critérios ACR 2016 enviados para Avaliação (A)!');
+  const added = appendUniqueToSOAPField('fibro', 'A', state.acrEvalText);
+  showToast(added ? 'Critérios ACR 2016 enviados para Avaliação (A)!' : 'Critérios ACR 2016 já estão na Avaliação (A).');
 }
 
 function renderTenderPoints() {
@@ -283,11 +282,13 @@ function toggleTenderPoint(id, side) {
     }
   }
   renderTenderPoints();
+  if (typeof onTabContentChanged === 'function') onTabContentChanged('fibro');
 }
 
 function clearTenderPoints() {
   state.checks.fibro.tenderPoints.clear();
   renderTenderPoints();
+  if (typeof onTabContentChanged === 'function') onTabContentChanged('fibro');
 }
 
 function updateTenderPointsBadge() {

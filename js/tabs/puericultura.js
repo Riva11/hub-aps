@@ -14,6 +14,9 @@ window.HUB_TABS.puericultura = `
       <p class="text-xs text-slate-600">Consultas programadas (1 a 24 meses), marcos, alimentação, vacinas SUS, suplementação e PDFs A4.</p>
     </div>
     <div class="flex flex-wrap items-center gap-2">
+      <button type="button" onclick="applyPueriNormalPreset()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
+        Consulta Padrão Adequada
+      </button>
       <button onclick="printDocument('guia_puericultura', false)" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center gap-1.5">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2m-12 0h12v4H6v-4z"/></svg>
         Imprimir / Salvar PDF — Guia de Consulta (<span id="btn-pueri-age-lbl">6 meses</span>)
@@ -29,7 +32,12 @@ window.HUB_TABS.puericultura = `
   <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <h3 class="text-sm font-bold text-teal-700 uppercase tracking-wide">Idade da Criança e Antropometria</h3>
-      <span id="pueri-paracetamol-badge" class="hidden text-xs font-bold px-3 py-1 rounded-full bg-teal-100 text-teal-800"></span>
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="pueri-paracetamol-badge" class="hidden text-xs font-bold px-3 py-1 rounded-full bg-teal-100 text-teal-800"></span>
+        <button type="button" onclick="openCalcModal('ped', 'puericultura')" class="px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-600 hover:text-white text-teal-800 border border-teal-200 text-xs font-bold transition-colors">
+          Calc. Doses SUS
+        </button>
+      </div>
     </div>
 
     <!-- Botões rápidos das 8 consultas-chave do MS -->
@@ -77,7 +85,13 @@ window.HUB_TABS.puericultura = `
 
     <!-- Marcos do Desenvolvimento (clicáveis) -->
     <div class="bg-white rounded-xl border border-teal-200 p-4 space-y-2.5">
-      <h4 class="text-xs font-extrabold text-teal-800 uppercase tracking-wide">Marcos do Desenvolvimento Esperados</h4>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h4 class="text-xs font-extrabold text-teal-800 uppercase tracking-wide">Marcos do Desenvolvimento Esperados</h4>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="markAllPueriMarcos('ok')" class="px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-600 hover:text-white text-teal-800 border border-teal-200 text-[11px] font-bold transition-colors">Marcar todos OK</button>
+          <button type="button" onclick="clearPueriMarcos()" class="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-slate-200 text-slate-700 border border-slate-200 text-[11px] font-semibold transition-colors">Limpar</button>
+        </div>
+      </div>
       <div id="pueri-marcos-list" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
     </div>
 
@@ -156,7 +170,10 @@ function renderPueriAgeButtons() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.id = `pueri-age-btn-${m}`;
-    btn.onclick = () => selectPueriAge(m, true);
+    btn.onclick = () => {
+      selectPueriAge(m, true);
+      if (typeof onTabContentChanged === 'function') onTabContentChanged('puericultura');
+    };
     btn.className = `px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${state.pueriAgeKey === m ? 'bg-teal-600 text-white border-teal-600' : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-teal-50'}`;
     btn.textContent = m === 1 ? '1 mês' : `${m} meses`;
     cont.appendChild(btn);
@@ -212,6 +229,7 @@ function selectPueriAge(ageMonths, updateInput = true) {
   mList.innerHTML = '';
   data.marcos.forEach(marco => {
     const row = document.createElement('div');
+    row.dataset.marco = marco;
     row.className = 'flex items-center justify-between gap-2 p-2 rounded-xl border border-slate-200 bg-slate-50';
     const span = document.createElement('span');
     span.className = 'text-xs font-medium text-slate-800';
@@ -221,34 +239,34 @@ function selectPueriAge(ageMonths, updateInput = true) {
 
     const bOk = document.createElement('button');
     bOk.type = 'button';
+    bOk.dataset.role = 'ok';
     bOk.textContent = 'OK';
     bOk.className = 'px-2 py-1 rounded-lg text-[11px] font-bold border border-slate-300 bg-white text-slate-700';
 
     const bAlt = document.createElement('button');
     bAlt.type = 'button';
+    bAlt.dataset.role = 'alerta';
     bAlt.textContent = 'Alerta';
     bAlt.className = 'px-2 py-1 rounded-lg text-[11px] font-bold border border-slate-300 bg-white text-slate-700';
 
     bOk.onclick = () => {
       if (state.pueriMarcosStatus[marco] === 'ok') {
         delete state.pueriMarcosStatus[marco];
-        bOk.className = 'px-2 py-1 rounded-lg text-[11px] font-bold border border-slate-300 bg-white text-slate-700';
       } else {
         state.pueriMarcosStatus[marco] = 'ok';
-        bOk.className = 'px-2 py-1 rounded-lg text-[11px] font-bold border border-teal-600 bg-teal-600 text-white';
-        bAlt.className = 'px-2 py-1 rounded-lg text-[11px] font-bold border border-slate-300 bg-white text-slate-700';
       }
+      syncPueriMarcosUI();
+      if (typeof onTabContentChanged === 'function') onTabContentChanged('puericultura');
     };
 
     bAlt.onclick = () => {
       if (state.pueriMarcosStatus[marco] === 'alerta') {
         delete state.pueriMarcosStatus[marco];
-        bAlt.className = 'px-2 py-1 rounded-lg text-[11px] font-bold border border-slate-300 bg-white text-slate-700';
       } else {
         state.pueriMarcosStatus[marco] = 'alerta';
-        bAlt.className = 'px-2 py-1 rounded-lg text-[11px] font-bold border border-red-600 bg-red-600 text-white';
-        bOk.className = 'px-2 py-1 rounded-lg text-[11px] font-bold border border-slate-300 bg-white text-slate-700';
       }
+      syncPueriMarcosUI();
+      if (typeof onTabContentChanged === 'function') onTabContentChanged('puericultura');
     };
 
     btns.appendChild(bOk);
@@ -259,9 +277,89 @@ function selectPueriAge(ageMonths, updateInput = true) {
   });
 }
 
+function syncPueriMarcosUI() {
+  const mList = document.getElementById('pueri-marcos-list');
+  if (!mList) return;
+  mList.querySelectorAll('[data-marco]').forEach(row => {
+    const marco = row.dataset.marco;
+    const status = state.pueriMarcosStatus[marco];
+    const bOk = row.querySelector('[data-role="ok"]');
+    const bAlt = row.querySelector('[data-role="alerta"]');
+    if (bOk) {
+      bOk.className = status === 'ok'
+        ? 'px-2 py-1 rounded-lg text-[11px] font-bold border border-teal-600 bg-teal-600 text-white'
+        : 'px-2 py-1 rounded-lg text-[11px] font-bold border border-slate-300 bg-white text-slate-700';
+    }
+    if (bAlt) {
+      bAlt.className = status === 'alerta'
+        ? 'px-2 py-1 rounded-lg text-[11px] font-bold border border-red-600 bg-red-600 text-white'
+        : 'px-2 py-1 rounded-lg text-[11px] font-bold border border-slate-300 bg-white text-slate-700';
+    }
+  });
+}
+
+function markAllPueriMarcos(status = 'ok', showFeedback = true) {
+  const data = PUERI_DATA[state.pueriAgeKey];
+  if (!data || !Array.isArray(data.marcos)) return;
+  data.marcos.forEach(m => {
+    state.pueriMarcosStatus[m] = status;
+  });
+  syncPueriMarcosUI();
+  if (typeof onTabContentChanged === 'function') onTabContentChanged('puericultura');
+  if (showFeedback) showToast('Todos os marcos da idade marcados como OK!');
+}
+
+function clearPueriMarcos() {
+  state.pueriMarcosStatus = {};
+  syncPueriMarcosUI();
+  if (typeof onTabContentChanged === 'function') onTabContentChanged('puericultura');
+  showToast('Marcos limpos.');
+}
+
+function applyPueriNormalPreset() {
+  markAllPueriMarcos('ok', false);
+  const age = state.pueriAgeExact;
+  const geralItems = [
+    age < 6 ? 'Aleitamento materno exclusivo (AME)' : 'Aleitamento materno complementado',
+    'Diurese e evacuações preservadas',
+    'Sono adequado para a idade',
+    'Caderneta da Criança conferida e atualizada',
+    'Vacinação em dia (PNI/SUS)',
+    'Desenvolvimento neuropsicomotor adequado para a idade',
+    'Crescimento ponderoestatural adequado nas curvas'
+  ];
+  if (age >= 6 && age <= 12) {
+    geralItems.push('Introdução alimentar em curso adequada');
+  }
+  applyChipsPreset('pueri-chk-geral', 'puericultura', 'geral', geralItems);
+
+  const ferroItems = [];
+  if (age >= 6 && age < 9) ferroItems.push('PNSF: Iniciado 1º ciclo de Sulfato Ferroso (6 a 9 meses — 10–12,5mg Fe/dia)');
+  else if (age >= 9 && age < 12) ferroItems.push('PNSF: Em pausa programada de Sulfato Ferroso (9 a 12 meses)');
+  else if (age >= 12 && age < 15) ferroItems.push('PNSF: Iniciado 2º ciclo de Sulfato Ferroso (12 a 15 meses — 10–12,5mg Fe/dia)');
+  else if (age >= 15) ferroItems.push('PNSF: Ciclos de ferro profilático concluídos');
+  if (ferroItems.length) applyChipsPreset('pueri-chk-ferro', 'puericultura', 'ferro', ferroItems);
+
+  if (age <= 24) {
+    const vitDChk = document.getElementById('puericultura-med-chk-0');
+    const vitDDose = document.getElementById('puericultura-med-dose-0');
+    if (vitDChk) vitDChk.checked = true;
+    if (vitDDose && age >= 12) vitDDose.value = '3 gotas VO 1x/dia (600 UI)';
+  }
+  if ((age >= 6 && age < 9) || (age >= 12 && age < 15)) {
+    const ferroChk = document.getElementById('puericultura-med-chk-1');
+    if (ferroChk) ferroChk.checked = true;
+  }
+
+  syncAllMedRowStyles('puericultura');
+  onTabContentChanged('puericultura');
+  showToast('Consulta padrão adequada marcada!');
+}
+
 function onPueriAgeInput() {
   const val = document.getElementById('pueri-idade-input').value;
   selectPueriAge(val, false);
+  if (typeof onTabContentChanged === 'function') onTabContentChanged('puericultura');
 }
 
 function calcPueriPeso() {

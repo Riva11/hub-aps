@@ -204,6 +204,7 @@ function applyNormalExamePsiquico() {
       }
     });
   });
+  if (typeof onTabContentChanged === 'function') onTabContentChanged('sm');
   showToast('Padrão normal do exame psíquico marcado!');
 }
 
@@ -214,5 +215,8 @@ function clearExamePsiquico(toast = true) {
     if (!cont) return;
     cont.querySelectorAll('.chip-btn').forEach(btn => btn.classList.remove('active-indigo'));
   });
-  if (toast) showToast('Exame psíquico limpo.');
+  if (toast) {
+    if (typeof onTabContentChanged === 'function') onTabContentChanged('sm');
+    showToast('Exame psíquico limpo.');
+  }
 }

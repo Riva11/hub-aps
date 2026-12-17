@@ -13,10 +13,40 @@ const TAB_ORDER = [
   'prenatal'
 ];
 
+const NAV_TAB_ORDER = [
+  'inicio',
+  'demanda',
+  'dm2',
+  'has',
+  'sm',
+  'renovacao',
+  'fibro',
+  'puericultura',
+  'prenatal'
+];
+
 function mountTabs() {
   const container = document.getElementById('tabs-container');
   if (!container || !window.HUB_TABS) return;
   container.innerHTML = TAB_ORDER.map((id) => window.HUB_TABS[id] || '').join('\n');
+}
+
+function bindAutoTabListeners() {
+  const container = document.getElementById('tabs-container');
+  if (!container) return;
+  const handleFieldEvent = (e) => {
+    const target = e.target;
+    if (!target || !target.id) return;
+    if (target.id.startsWith('soap-')) return;
+    const section = target.closest('.tab-panel');
+    if (!section || !section.id || !section.id.startsWith('tab-')) return;
+    const tab = section.id.slice(4);
+    if (tab && tab !== 'inicio' && typeof onTabContentChanged === 'function') {
+      onTabContentChanged(tab);
+    }
+  };
+  container.addEventListener('input', handleFieldEvent);
+  container.addEventListener('change', handleFieldEvent);
 }
 
 document.addEventListener('keydown', function (e) {
@@ -24,6 +54,30 @@ document.addEventListener('keydown', function (e) {
     closeConfigModal();
     closePrintModal();
     closeCalcModal();
+    return;
+  }
+
+  if (e.altKey && !e.ctrlKey && !e.metaKey && e.key >= '1' && e.key <= '9') {
+    const idx = parseInt(e.key, 10) - 1;
+    if (NAV_TAB_ORDER[idx]) {
+      e.preventDefault();
+      switchTab(NAV_TAB_ORDER[idx]);
+    }
+    return;
+  }
+
+  if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyC' || (e.key && e.key.toLowerCase() === 'c'))) {
+    e.preventDefault();
+    openCalcModal();
+    return;
+  }
+
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    if (state.currentTab && state.currentTab !== 'inicio') {
+      e.preventDefault();
+      generateSOAP(state.currentTab, { silent: false, preserveManual: false });
+      scrollToCurrentSOAP();
+    }
   }
 });
 
@@ -116,6 +170,12 @@ function initApp() {
 
   // Blocos SOAP
   renderSOAPBlocks();
+
+  // Auto-SOAP, cabeçalho compacto e restauração de rascunho da sessão
+  bindAutoTabListeners();
+  initCompactHeader();
+  if (typeof restoreSessionDraft === 'function') restoreSessionDraft();
+  syncQuickBarCopyState(state.currentTab);
 }
 
 document.addEventListener('DOMContentLoaded', initApp);

@@ -96,6 +96,50 @@ body {
   border-color: var(--dmg-sky);
 }
 
+/* Destaque visual para medicação marcada */
+.med-row-active {
+  background-color: #ecfdf5 !important;
+  border-color: #0f5132 !important;
+  box-shadow: 0 0 0 1px rgba(15, 81, 50, 0.16);
+}
+
+/* Cabeçalho compacto ao rolar (libera espaço vertical em meia tela) */
+#header-top-row {
+  transition: max-height 0.18s ease, opacity 0.15s ease, padding 0.18s ease;
+  max-height: 120px;
+  overflow: hidden;
+}
+#app-header.header-compact #header-top-row {
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-bottom-width: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+#header-compact-actions {
+  display: none;
+}
+#app-header.header-compact #header-compact-actions {
+  display: inline-flex;
+}
+
+/* Feedback de botão copiado na barra flutuante */
+.qj-copied {
+  background-color: #059669 !important;
+  color: #ffffff !important;
+  border-color: #059669 !important;
+}
+
+/* Espaço extra inferior para a barra flutuante e margem de rolagem para cabeçalho fixo */
+#tabs-container {
+  padding-bottom: 4.5rem;
+}
+[id^="soap-container-"],
+[id^="pn-subnav-"] {
+  scroll-margin-top: 88px;
+}
+
 /* Área de impressão oculta na tela */
 #print-area {
   display: none;

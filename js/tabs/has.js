@@ -19,6 +19,19 @@ window.HUB_TABS.has = `
     </button>
   </div>
 
+  <!-- Modelos Rápidos de 1 Clique HAS -->
+  <div class="bg-blue-50/70 rounded-2xl border border-blue-200 p-3.5 sm:p-4 shadow-xs space-y-2">
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-xs font-extrabold text-[#005ca9] uppercase tracking-wide">Modelos Rápidos (1 clique)</span>
+      <span class="text-[11px] text-blue-800/80 hidden sm:inline">Pré-preenche rotina e atualiza o SOAP</span>
+    </div>
+    <div class="flex flex-wrap gap-1.5">
+      <button type="button" onclick="applyHASPreset('rotina')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-[#005ca9] hover:text-white text-[#005ca9] border border-blue-200 text-xs font-bold transition-colors">HAS Controlada (Rotina)</button>
+      <button type="button" onclick="applyHASPreset('descompensada')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-[#005ca9] hover:text-white text-[#005ca9] border border-blue-200 text-xs font-bold transition-colors">HAS Descompensada (Ajuste)</button>
+      <button type="button" onclick="applyHASPreset('anual')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-[#005ca9] hover:text-white text-[#005ca9] border border-blue-200 text-xs font-bold transition-colors">HAS + Rotina Anual</button>
+    </div>
+  </div>
+
   <!-- Checklists Clínicos HAS -->
   <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
     <h3 class="text-sm font-bold text-[#005ca9] uppercase tracking-wide">Checklists Clínicos</h3>
@@ -301,9 +314,36 @@ function calcRiscoCV() {
 
 function sendCVToSOAP() {
   if (!state.cvEvalText) return;
-  const aField = document.getElementById('soap-has-A');
-  const pField = document.getElementById('soap-has-P');
-  aField.value = aField.value.trim() ? `${aField.value.trim()}. ${state.cvEvalText}` : state.cvEvalText;
-  pField.value = pField.value.trim() ? `${pField.value.trim()}. ${state.cvPlanText}` : state.cvPlanText;
-  showToast('Risco CV enviado para Avaliação (A) e Plano (P)!');
+  const addedA = appendUniqueToSOAPField('has', 'A', state.cvEvalText);
+  const addedP = appendUniqueToSOAPField('has', 'P', state.cvPlanText);
+  showToast((addedA || addedP)
+    ? 'Risco CV enviado para Avaliação (A) e Plano (P)!'
+    : 'Risco CV já está presente na Avaliação e no Plano.');
+}
+
+function applyHASPreset(key) {
+  const p = HAS_PRESETS[key];
+  if (!p) return;
+  clearTab('has', false);
+
+  applyChipsPreset('has-chk-geral', 'has', 'geral', p.geral || []);
+  applyChipsPreset('has-chk-loa', 'has', 'loa', p.loa || []);
+  applyChipsPreset('has-chk-condutas', 'has', 'condutas', p.condutas || []);
+
+  (p.medIdxs || []).forEach(idx => {
+    const chk = document.getElementById(`has-med-chk-${idx}`);
+    if (chk) chk.checked = true;
+    if (p.medDoses && p.medDoses[idx]) {
+      const dEl = document.getElementById(`has-med-dose-${idx}`);
+      if (dEl) dEl.value = p.medDoses[idx];
+    }
+  });
+  if (p.notas) {
+    const notasEl = document.getElementById('has-notas');
+    if (notasEl) notasEl.value = p.notas;
+  }
+
+  syncAllMedRowStyles('has');
+  onTabContentChanged('has');
+  showToast('Modelo HAS aplicado!');
 }
