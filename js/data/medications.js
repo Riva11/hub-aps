@@ -84,5 +84,15 @@ const MEDS_WITH_DOSE = {
     { name: 'Paracetamol 500mg', defaultDose: '1 cp VO 6/6h se dor ou febre' },
     { name: 'Cefalexina 500mg (ITU gestacional)', defaultDose: '1 cp VO 6/6h por 7 dias' },
     { name: 'Metildopa 250mg (HAS gestacional)', defaultDose: '1 cp VO 8/8h ou 12/12h conforme PA' }
+  ],
+  vertigem: [
+    { name: 'Dimenidrinato 50mg (Dramin)', defaultDose: '1 cp VO 8/8h por no máximo 48–72h se vertigem/náusea intensa' },
+    { name: 'Metoclopramida 10mg', defaultDose: '1 cp VO 8/8h por até 48–72h se náuseas ou vômitos' },
+    { name: 'Ondansetrona 4mg / 8mg', defaultDose: '1 cp VO 8/8h se náuseas/vômitos (evitar sedação excessiva)' },
+    { name: 'Meclizina 25mg (Meclin)', defaultDose: '1 cp VO 8/8h ou 12/12h por até 72h na fase aguda' },
+    { name: 'Betaistina 16mg / 24mg', defaultDose: '16mg VO 8/8h ou 24mg 12/12h (considerar em Ménière / recorrência; não indicada na VPPB isolada)' },
+    { name: 'Prednisona 20mg (Neurite vestibular < 72h)', defaultDose: '60mg/dia (3 cp) VO por 5 dias, seguido de desmame (se neurite aguda sem contraindicação)' },
+    { name: 'Sumatriptana 50mg / Naproxeno 500mg', defaultDose: '1 cp VO na crise se enxaqueca vestibular associada a cefaleia' },
+    { name: 'Soro de Reidratação Oral / Hidratação rigorosa', defaultDose: 'Ingesta hídrica 2–2,5 L/dia + elevação gradual ao levantar (hipotensão ortostática)' }
   ]
 };

@@ -220,3 +220,177 @@ const PRENATAL_PRESETS = {
     medIdxs: [1]
   }
 };
+
+const VERTIGEM_SYNDROME_GUIDES = {
+  'SVE-D': {
+    code: 'SVE-D',
+    title: 'Síndrome Vestibular Episódica Desencadeada (SVE-D)',
+    badge: 'Segundos a < 1 min com gatilho',
+    causes: 'Principais causas: VPPB (canal posterior é a mais frequente) e Hipotensão Ortostática.',
+    action: 'Realizar manobra de Dix-Hallpike bilateral (para vertigem) + medir PA deitado e em pé (para pré-síncope).',
+    cls: 'border-cyan-200 bg-cyan-50/70 text-cyan-950'
+  },
+  'SVE-E': {
+    code: 'SVE-E',
+    title: 'Síndrome Vestibular Episódica Espontânea (SVE-E)',
+    badge: 'Minutos a horas sem gatilho posicional',
+    causes: 'Principais causas: Enxaqueca Vestibular, Doença de Ménière, AIT vertebrobasilar ou arritmia/síncope.',
+    action: 'Avaliar cefaleia/fotofobia, zumbido/hipoacusia flutuante e risco cardiovascular (ECG / ABCD2).',
+    cls: 'border-teal-200 bg-teal-50/70 text-teal-950'
+  },
+  SVA: {
+    code: 'SVA',
+    title: 'Síndrome Vestibular Aguda (SVA)',
+    badge: 'Contínua ≥ 24h + náuseas + nistagmo',
+    causes: 'Diagnóstico diferencial crítico: Neurite Vestibular / Labirintite vs. AVC de fossa posterior.',
+    action: 'Obrigatório aplicar protocolo HINTS + HINTS Plus (audição) e testar marcha/ataxia de tronco antes de liberar.',
+    cls: 'border-amber-300 bg-amber-50/80 text-amber-950'
+  },
+  SVC: {
+    code: 'SVC',
+    title: 'Síndrome Vestibular Crônica (SVC)',
+    badge: 'Semanas a meses',
+    causes: 'Principais causas: Tontura Perceptual Postural Persistente (TPPP), iatrogenia medicamentosa, vestibulopatia bilateral.',
+    action: 'Desprescrever supressores vestibulares crônicos, revisar polifarmácia, iniciar reabilitação vestibular e encaminhar se refratário.',
+    cls: 'border-slate-300 bg-slate-50 text-slate-900'
+  }
+};
+
+const VERTIGEM_EPLEY_STEPS = {
+  D: [
+    { step: '1. Posição Inicial (Dix-Hallpike D)', desc: 'Paciente sentado na maca com cabeça rodada 45° à DIREITA; deitar rapidamente mantendo cabeça estendida ~20° além da borda. Aguardar 30–60s até cessar o nistagmo.' },
+    { step: '2. Rotação Contralateral', desc: 'Sem elevar a cabeça, girar 90° lentamente para a ESQUERDA (ficando 45° à esquerda). Manter por 30–60s.' },
+    { step: '3. Decúbito Lateral Esquerdo', desc: 'Paciente gira corpo e cabeça mais 90° para decúbito lateral ESQUERDO (nariz apontando ~45° para baixo, rumo ao chão). Manter por 30–60s.' },
+    { step: '4. Sentar Lentamente', desc: 'Mantendo o queixo inclinado para o ombro esquerdo, auxiliar o paciente a sentar-se na borda da maca e repousar cabeça neutra por 1–2 min (cuidado com queda súbita).' }
+  ],
+  E: [
+    { step: '1. Posição Inicial (Dix-Hallpike E)', desc: 'Paciente sentado na maca com cabeça rodada 45° à ESQUERDA; deitar rapidamente mantendo cabeça estendida ~20° além da borda. Aguardar 30–60s até cessar o nistagmo.' },
+    { step: '2. Rotação Contralateral', desc: 'Sem elevar a cabeça, girar 90° lentamente para a DIREITA (ficando 45° à direita). Manter por 30–60s.' },
+    { step: '3. Decúbito Lateral Direito', desc: 'Paciente gira corpo e cabeça mais 90° para decúbito lateral DIREITO (nariz apontando ~45° para baixo, rumo ao chão). Manter por 30–60s.' },
+    { step: '4. Sentar Lentamente', desc: 'Mantendo o queixo inclinado para o ombro direito, auxiliar o paciente a sentar-se na borda da maca e repousar cabeça neutra por 1–2 min (cuidado com queda súbita).' }
+  ]
+};
+
+const VERTIGEM_PRESETS = {
+  vppb: {
+    sindrome: 'SVE-D',
+    duracao: 'Segundos (< 1 minuto)',
+    sintomas: [
+      'Vertigem rotatória (sensação de o ambiente ou o corpo girar)',
+      'Tontura posicional breve (< 1 min) ao deitar ou virar na cama',
+      'Náuseas / vômitos associados'
+    ],
+    gatilhos: [
+      'Desencadeada por mudança de posição da cabeça (deitar/levantar/olhar para cima)'
+    ],
+    alarme: [
+      'Nega sinais de alarme neurológicos centrais ou cardiovasculares'
+    ],
+    dixResult: 'pos-d',
+    epleyRealizada: 'Sim — realizada com melhora imediata',
+    epleyResp: 'Boa tolerância ao reposicionamento canalicular; orientado repouso relativo breve após manobra.',
+    normalEF: true,
+    efExtra: 'Dix-Hallpike à direita positivo com latência de ~3s, nistagmo geotrópico torsional para cima, duração < 60s e fatigável.',
+    hd: 'Vertigem Posicional Paroxística Benigna (VPPB) de canal posterior — CID H81.1',
+    condutas: [
+      'Realizada manobra de reposicionamento canalicular (Epley) em consultório',
+      'Orientados exercícios de habituação vestibular domiciliar (Brandt-Daroff)',
+      'Entregue Guia Educativo de Vertigem e Prevenção de Quedas (PDF/A4)',
+      'Evitar supressores vestibulares contínuos > 72h para não atrasar compensação central',
+      'Orientados sinais de alarme para retorno imediato e reavaliação em 7 a 14 dias'
+    ],
+    medIdxs: [2]
+  },
+  neurite: {
+    sindrome: 'SVA',
+    duracao: 'Contínua (≥ 24 horas)',
+    sintomas: [
+      'Vertigem rotatória (sensação de o ambiente ou o corpo girar)',
+      'Náuseas / vômitos associados'
+    ],
+    gatilhos: [
+      'Espontânea / contínua (sem fator posicional necessário)',
+      'Infecção viral / IVAS recente (últimas 2–4 semanas)',
+      'Início súbito / abrupto (segundos a minutos)'
+    ],
+    alarme: [
+      'Nega sinais de alarme neurológicos centrais ou cardiovasculares'
+    ],
+    hints: {
+      hi: 'alterado',
+      nist: 'unidirecional',
+      skew: 'ausente',
+      audicao: 'preservada'
+    },
+    normalEF: true,
+    efExtra: 'Protocolo HINTS periférico: Head Impulse alterado (sacada corretiva unilateral), nistagmo horizontal unidirecional, Test of Skew ausente e audição preservada.',
+    hd: 'Neurite Vestibular Aguda (Síndrome Vestibular Aguda Periférica) — CID H81.2',
+    condutas: [
+      'Orientados exercícios de habituação vestibular domiciliar (Brandt-Daroff)',
+      'Entregue Guia Educativo de Vertigem e Prevenção de Quedas (PDF/A4)',
+      'Orientada prevenção de quedas e evitar dirigir/subir escadas enquanto sintomático',
+      'Evitar supressores vestibulares contínuos > 72h para não atrasar compensação central',
+      'Orientados sinais de alarme para retorno imediato e reavaliação em 7 a 14 dias'
+    ],
+    medIdxs: [0, 5]
+  },
+  enxaqueca: {
+    sindrome: 'SVE-E',
+    duracao: 'Minutos a horas',
+    sintomas: [
+      'Vertigem rotatória (sensação de o ambiente ou o corpo girar)',
+      'Náuseas / vômitos associados',
+      'Cefaleia / fotofobia / fonofobia associada'
+    ],
+    gatilhos: [
+      'Espontânea / contínua (sem fator posicional necessário)',
+      'Crises recorrentes prévias semelhantes (história de enxaqueca ou vertigem prévia)'
+    ],
+    alarme: [
+      'Nega sinais de alarme neurológicos centrais ou cardiovasculares'
+    ],
+    normalEF: true,
+    efExtra: 'Exame neurológico completo sem déficits focais, pares cranianos e provas cerebelares preservadas.',
+    hd: 'Enxaqueca Vestibular / Migrânea Vestibular — CID G43.1',
+    condutas: [
+      'Entregue Guia Educativo de Vertigem e Prevenção de Quedas (PDF/A4)',
+      'Evitar supressores vestibulares contínuos > 72h para não atrasar compensação central',
+      'Hidratação oral, levantamento lento em etapas e medidas comportamentais',
+      'Solicitado parecer / encaminhamento para Otorrinolaringologia ou Neurologia',
+      'Orientados sinais de alarme para retorno imediato e reavaliação em 7 a 14 dias'
+    ],
+    medIdxs: [2, 6]
+  },
+  ortostatica: {
+    sindrome: 'SVE-D',
+    duracao: 'Segundos a minutos ao levantar',
+    sintomas: [
+      'Pré-síncope / escurecimento visual ao levantar',
+      'Instabilidade postural / desequilíbrio sem giro'
+    ],
+    gatilhos: [
+      'Ao assumir ortostase (passar de deitado/sentado para em pé)',
+      'Uso ou ajuste recente de anti-hipertensivos / diuréticos / psicotrópicos'
+    ],
+    alarme: [
+      'Nega sinais de alarme neurológicos centrais ou cardiovasculares'
+    ],
+    orto: {
+      pasDeit: '130',
+      padDeit: '80',
+      pasPe: '102',
+      padPe: '66'
+    },
+    normalEF: true,
+    efExtra: 'Queda pressórica ortostática significativa ao assumir ortostase com reprodução de tontura pré-sincopal; exame neurológico sem déficits focais.',
+    hd: 'Hipotensão Ortostática (revisar anti-hipertensivos e hidratação) — CID I95.1',
+    condutas: [
+      'Suspensão ou ajuste de medicações desencadeantes (anti-hipertensivo/sedativo)',
+      'Hidratação oral, levantamento lento em etapas e medidas comportamentais',
+      'Orientada prevenção de quedas e evitar dirigir/subir escadas enquanto sintomático',
+      'Orientados sinais de alarme para retorno imediato e reavaliação em 7 a 14 dias'
+    ],
+    medIdxs: [7]
+  }
+};
+

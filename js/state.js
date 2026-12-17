@@ -37,6 +37,13 @@ const state = {
     dmg: {
       adesao: new Set(),
       condutas: new Set()
+    },
+    vertigem: {
+      sintomas: new Set(),
+      gatilhos: new Set(),
+      alarme: new Set(),
+      ef: new Set(),
+      condutas: new Set()
     }
   },
   glarginaPlanText: '',
@@ -63,6 +70,13 @@ const state = {
   dmgDiagPlanText: '',
   dmgHgtSummaryText: '',
   dmgInsulinPlanText: '',
+  vertigemSindrome: '',
+  vertigemHintsSummary: '',
+  vertigemHintsCentral: false,
+  vertigemDixSummary: '',
+  vertigemDixCentral: false,
+  vertigemOrtoSummary: '',
+  vertigemOrtoPositiva: false,
   currentTab: 'inicio',
   lastPrintTitle: 'Documento — URS Serra Dourada',
   soapCopied: {
@@ -73,7 +87,8 @@ const state = {
     renovacao: new Set(),
     fibro: new Set(),
     puericultura: new Set(),
-    prenatal: new Set()
+    prenatal: new Set(),
+    vertigem: new Set()
   },
   soapManualEdited: {
     demanda: new Set(),
@@ -83,7 +98,8 @@ const state = {
     renovacao: new Set(),
     fibro: new Set(),
     puericultura: new Set(),
-    prenatal: new Set()
+    prenatal: new Set(),
+    vertigem: new Set()
   },
   soapDirty: {},
   lastCleared: null,

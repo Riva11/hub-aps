@@ -12,6 +12,7 @@
   --demanda-rose: #e11d48;
   --prenatal-pink: #be185d;
   --dmg-sky: #0369a1;
+  --vertigem-cyan: #0e7490;
   --bg-app: #f4f6f8;
 }
 
@@ -94,6 +95,11 @@ body {
   background-color: var(--dmg-sky);
   color: #ffffff;
   border-color: var(--dmg-sky);
+}
+.chip-btn.active-cyan {
+  background-color: var(--vertigem-cyan);
+  color: #ffffff;
+  border-color: var(--vertigem-cyan);
 }
 
 /* Destaque visual para medicação marcada */

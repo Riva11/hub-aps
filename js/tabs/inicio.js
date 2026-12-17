@@ -87,6 +87,12 @@ window.HUB_TABS.inicio = `
       <h3 class="text-sm sm:text-base font-bold text-slate-900">Pré-Natal</h3>
       <p class="text-xs text-slate-600 mt-1">IG/DPP, exames/TOTG, sub-abas de Sífilis e DM Gestacional, PDFs A4 e SOAP unificado.</p>
     </button>
+
+    <button onclick="switchTab('vertigem')" class="text-left bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:shadow-md hover:border-cyan-600 transition-all group">
+      <div class="w-9 h-9 rounded-xl bg-cyan-100 text-cyan-700 flex items-center justify-center font-extrabold text-xs mb-2.5 group-hover:bg-cyan-700 group-hover:text-white transition-colors">VRT</div>
+      <h3 class="text-sm sm:text-base font-bold text-slate-900">Vertigem na APS</h3>
+      <p class="text-xs text-slate-600 mt-1">TiTrATE, bandeiras vermelhas, HINTS Plus, Dix-Hallpike + Epley, ortostase e guia A4.</p>
+    </button>
   </div>
 
   <!-- Seção de Impressos Rápidos A4 -->
@@ -154,6 +160,10 @@ window.HUB_TABS.inicio = `
       <button onclick="printDocument('planilha_insulina_dmg', true)" class="px-4 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs sm:text-sm font-bold transition-colors flex items-center gap-2">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2m-12 0h12v4H6v-4z"/></svg>
         Planilha Investigação Insulina Gestante (PDF/A4)
+      </button>
+      <button onclick="printDocument('guia_vertigem', true)" class="px-4 py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-xs sm:text-sm font-bold transition-colors flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2m-12 0h12v4H6v-4z"/></svg>
+        Guia de Vertigem e Brandt-Daroff (PDF/A4)
       </button>
     </div>
   </div>

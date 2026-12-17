@@ -10,7 +10,8 @@ function renderSOAPBlocks() {
     { id: 'renovacao', label: 'SOAP — Renovação Contínua', color: 'bg-amber-700' },
     { id: 'fibro', label: 'SOAP — Fibromialgia e Dor Crônica', color: 'bg-violet-700' },
     { id: 'puericultura', label: 'SOAP — Puericultura', color: 'bg-teal-700' },
-    { id: 'prenatal', label: 'SOAP Unificado — Pré-Natal (Rotina + Exames + Sífilis + DMG)', color: 'bg-pink-700' }
+    { id: 'prenatal', label: 'SOAP Unificado — Pré-Natal (Rotina + Exames + Sífilis + DMG)', color: 'bg-pink-700' },
+    { id: 'vertigem', label: 'SOAP — Vertigem e Tontura na APS', color: 'bg-cyan-700' }
   ];
 
   tabs.forEach(t => {
@@ -448,6 +449,61 @@ function generateSOAP(tab, opts = {}) {
     if (meds.length) P.push(`PRESCRICAO E SUPLEMENTACAO: ${meds.join(', ')}`);
     if (condutas.length) P.push(condutas.join(', '));
     else P.push('ORIENTADOS SINAIS DE ALARME OBSTETRICO PREENCHIDA CADERNETA DA GESTANTE E AGENDADO RETORNO');
+  } else if (tab === 'vertigem') {
+    const sintomas = Array.from(state.checks.vertigem.sintomas);
+    const gatilhos = Array.from(state.checks.vertigem.gatilhos);
+    const alarme = Array.from(state.checks.vertigem.alarme);
+    const ef = Array.from(state.checks.vertigem.ef);
+    const condutas = Array.from(state.checks.vertigem.condutas);
+    const meds = getSelectedMedsWithDose('vertigem', 'vertigem-meds-outras');
+    const duracao = document.getElementById('vertigem-duracao')?.value.trim() || '';
+    const hda = document.getElementById('vertigem-hda')?.value.trim() || '';
+    const efExtra = document.getElementById('vertigem-ef-extra')?.value.trim() || '';
+    const hd = document.getElementById('vertigem-hd')?.value.trim() || '';
+    const notas = document.getElementById('vertigem-notas')?.value.trim() || '';
+    const epleyRealizada = document.getElementById('vert-epley-realizada')?.value.trim() || '';
+    const epleyResp = document.getElementById('vert-epley-resp')?.value.trim() || '';
+
+    S.push(state.vertigemSindrome
+      ? `QUADRO DE TONTURA / VERTIGEM CLASSIFICACAO TITRATE ${state.vertigemSindrome}`
+      : 'ATENDIMENTO POR QUEIXA DE TONTURA / VERTIGEM');
+    if (duracao) S.push(`DURACAO DAS CRISES: ${duracao}`);
+    if (sintomas.length) S.push(`SINTOMAS RELATADOS: ${sintomas.join(', ')}`);
+    if (gatilhos.length) S.push(`GATILHOS E ASSOCIADOS: ${gatilhos.join(', ')}`);
+    if (hda) S.push(hda);
+    if (alarme.length) S.push(`SINAIS DE ALARME: ${alarme.join(', ')}`);
+
+    if (ef.length) O.push(`EXAME NEUROLOGICO E OTOSCOPIA: ${ef.join(', ')}`);
+    if (efExtra) O.push(efExtra);
+    if (state.vertigemHintsSummary) O.push(state.vertigemHintsSummary);
+    if (state.vertigemDixSummary) O.push(state.vertigemDixSummary);
+    if (epleyRealizada) O.push(`MANOBRA DE EPLEY: ${epleyRealizada}${epleyResp ? ' - ' + epleyResp : ''}`);
+    if (state.vertigemOrtoSummary) O.push(state.vertigemOrtoSummary);
+    if (!O.length) O.push('EXAME FISICO E NEUROLOGICO REALIZADO EM CONSULTORIO');
+
+    const positiveRF = alarme.filter(t => !t.startsWith('Nega'));
+    if (hd) A.push(hd);
+    else if (state.vertigemSindrome) A.push(`SINDROME VESTIBULAR (${state.vertigemSindrome}) EM INVESTIGACAO NA APS`);
+    else A.push('TONTURA / VERTIGEM EM AVALIACAO CLINICA NA APS');
+
+    if (state.vertigemHintsCentral || state.vertigemDixCentral || positiveRF.length) {
+      A.push('SINAIS DE ALERTA PARA SINDROME VESTIBULAR CENTRAL / AVC DE FOSSA POSTERIOR');
+    } else if (state.vertigemDixSummary.includes('POSITIVO')) {
+      A.push('ACHADOS COMPATIVEIS COM VPPB DE CANAL POSTERIOR');
+    }
+    if (state.vertigemOrtoPositiva && !hd.toUpperCase().includes('ORTOSTAT')) {
+      A.push('HIPOTENSAO ORTOSTATICA DOCUMENTADA AO EXAME');
+    }
+
+    if (state.vertigemHintsCentral || state.vertigemDixCentral || positiveRF.length) {
+      P.push('ENCAMINHAMENTO IMEDIATO A UPA / EMERGENCIA (SAMU 192) PARA AVALIACAO NEUROLOGICA E NEUROIMAGEM');
+    }
+    if (meds.length) P.push(`PRESCRICAO E MANEJO: ${meds.join(', ')}`);
+    if (condutas.length) P.push(condutas.join(', '));
+    if (notas) P.push(notas);
+    if (!meds.length && !condutas.length && !notas && !positiveRF.length && !state.vertigemHintsCentral && !state.vertigemDixCentral) {
+      P.push('ORIENTADOS SINAIS DE ALARME, PREVENCAO DE QUEDAS E RETORNO SE PIORA OU PERSISTENCIA');
+    }
   }
 
   const { silent = false, preserveManual = false } = opts;
@@ -595,7 +651,7 @@ function clearTab(tab, showMsg = true) {
     el.checked = (el.id === 'acr-3meses');
   });
   section.querySelectorAll('.chip-btn').forEach(btn => {
-    btn.classList.remove('active', 'active-danger', 'active-violet', 'active-teal', 'active-indigo', 'active-rose', 'active-pink', 'active-sky');
+    btn.classList.remove('active', 'active-danger', 'active-violet', 'active-teal', 'active-indigo', 'active-rose', 'active-pink', 'active-sky', 'active-cyan');
   });
   if (state.checks[tab]) {
     Object.keys(state.checks[tab]).forEach(g => state.checks[tab][g].clear());
@@ -664,6 +720,24 @@ function clearTab(tab, showMsg = true) {
     evalPrenatalGlicemia();
     evalDMGDiag();
     evalDMGHGT();
+  }
+  if (tab === 'vertigem') {
+    ['vertigem-duracao', 'vert-hints-hi', 'vert-hints-nist', 'vert-hints-skew', 'vert-hints-audicao', 'vert-dix-result', 'vert-epley-realizada'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    state.vertigemSindrome = '';
+    state.vertigemHintsSummary = '';
+    state.vertigemHintsCentral = false;
+    state.vertigemDixSummary = '';
+    state.vertigemDixCentral = false;
+    state.vertigemOrtoSummary = '';
+    state.vertigemOrtoPositiva = false;
+    if (typeof selectVertigemSindrome === 'function') selectVertigemSindrome('', true);
+    if (typeof evalVertigemHints === 'function') evalVertigemHints(true);
+    if (typeof evalVertigemDix === 'function') evalVertigemDix(true);
+    if (typeof calcVertigemOrtostatica === 'function') calcVertigemOrtostatica(true);
+    if (typeof updateVertigemAlert === 'function') updateVertigemAlert();
   }
 
   // Restaurar doses padrão nas medicações que possuem defaultDose

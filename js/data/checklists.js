@@ -356,5 +356,57 @@ const CHECKLIST_DATA = {
       'Orientados sinais de hipoglicemia (< 70 mg/dL) e sinais de alarme obstétrico',
       'Agendado retorno em 7 a 14 dias para reavaliação do mapa glicêmico'
     ]
+  },
+  vertigem: {
+    sintomas: [
+      'Vertigem rotatória (sensação de o ambiente ou o corpo girar)',
+      'Tontura posicional breve (< 1 min) ao deitar ou virar na cama',
+      'Instabilidade postural / desequilíbrio sem giro',
+      'Pré-síncope / escurecimento visual ao levantar',
+      'Náuseas / vômitos associados',
+      'Zumbido ou plenitude auricular',
+      'Cefaleia / fotofobia / fonofobia associada',
+      'Hipoacusia ou perda auditiva súbita unilateral'
+    ],
+    gatilhos: [
+      'Desencadeada por mudança de posição da cabeça (deitar/levantar/olhar para cima)',
+      'Espontânea / contínua (sem fator posicional necessário)',
+      'Ao assumir ortostase (passar de deitado/sentado para em pé)',
+      'Infecção viral / IVAS recente (últimas 2–4 semanas)',
+      'Crises recorrentes prévias semelhantes (história de enxaqueca ou vertigem prévia)',
+      'Início súbito / abrupto (segundos a minutos)',
+      'Uso ou ajuste recente de anti-hipertensivos / diuréticos / psicotrópicos'
+    ],
+    alarme: [
+      'Diplopia, disartria, disfagia ou disfonia',
+      'Ataxia troncular grave (incapaz de ficar em pé/andar sem apoio)',
+      'Déficit motor, sensitivo ou dismetria focal (index-naso/calcanhar-joelho alterado)',
+      'Cefaleia súbita intensa ou dor cervical/occipital aguda (risco dissecção)',
+      'Perda auditiva súbita unilateral associada (AVC AICA / HINTS Plus)',
+      'HINTS sugestivo de causa CENTRAL (HI normal, nistagmo bidirecional/vertical ou Skew +)',
+      'Síncope verdadeira, dor torácica, palpitações ou arritmia',
+      'Nega sinais de alarme neurológicos centrais ou cardiovasculares'
+    ],
+    ef: [
+      'Lúcido, orientado, Glasgow 15, fala e linguagem preservadas',
+      'Pares cranianos II–XII íntegros, pupilas isocóricas e fotorreagentes',
+      'Força muscular grau 5 global e sensibilidade simétrica',
+      'Provas cerebelares (index-naso e diadococinesia) normais sem dismetria',
+      'Marcha preservada, sem ataxia troncular e Romberg negativo',
+      'Otoscopia bilateral normal (MT íntegra, sem hiperemia ou vesículas)',
+      'Ausculta cardíaca rítmica, sem sopros ou sinais de instabilidade hemodinâmica'
+    ],
+    condutas: [
+      'Realizada manobra de reposicionamento canalicular (Epley) em consultório',
+      'Orientados exercícios de habituação vestibular domiciliar (Brandt-Daroff)',
+      'Entregue Guia Educativo de Vertigem e Prevenção de Quedas (PDF/A4)',
+      'Orientada prevenção de quedas e evitar dirigir/subir escadas enquanto sintomático',
+      'Suspensão ou ajuste de medicações desencadeantes (anti-hipertensivo/sedativo)',
+      'Evitar supressores vestibulares contínuos > 72h para não atrasar compensação central',
+      'Hidratação oral, levantamento lento em etapas e medidas comportamentais',
+      'Encaminhamento IMEDIATO à UPA / Emergência (suspeita de síndrome vestibular central)',
+      'Solicitado parecer / encaminhamento para Otorrinolaringologia ou Neurologia',
+      'Orientados sinais de alarme para retorno imediato e reavaliação em 7 a 14 dias'
+    ]
   }
 };

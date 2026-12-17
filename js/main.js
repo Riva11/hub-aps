@@ -10,7 +10,8 @@ const TAB_ORDER = [
   'fibro',
   'puericultura',
   'demanda',
-  'prenatal'
+  'prenatal',
+  'vertigem'
 ];
 
 const NAV_TAB_ORDER = [
@@ -22,7 +23,8 @@ const NAV_TAB_ORDER = [
   'renovacao',
   'fibro',
   'puericultura',
-  'prenatal'
+  'prenatal',
+  'vertigem'
 ];
 
 function mountTabs() {
@@ -57,8 +59,8 @@ document.addEventListener('keydown', function (e) {
     return;
   }
 
-  if (e.altKey && !e.ctrlKey && !e.metaKey && e.key >= '1' && e.key <= '9') {
-    const idx = parseInt(e.key, 10) - 1;
+  if (e.altKey && !e.ctrlKey && !e.metaKey && ((e.key >= '1' && e.key <= '9') || e.key === '0')) {
+    const idx = e.key === '0' ? 9 : parseInt(e.key, 10) - 1;
     if (NAV_TAB_ORDER[idx]) {
       e.preventDefault();
       switchTab(NAV_TAB_ORDER[idx]);
@@ -167,6 +169,17 @@ function initApp() {
   renderMedsWithDose('pueri-meds-list', 'puericultura', MEDS_WITH_DOSE.puericultura);
   renderMedsWithDose('demanda-meds-list', 'demanda', MEDS_WITH_DOSE.demanda);
   renderMedsWithDose('prenatal-meds-list', 'prenatal', MEDS_WITH_DOSE.prenatal);
+
+  // Vertigem na APS
+  renderChips('vertigem-chk-sintomas', 'vertigem', 'sintomas', CHECKLIST_DATA.vertigem.sintomas, 'cyan');
+  renderChips('vertigem-chk-gatilhos', 'vertigem', 'gatilhos', CHECKLIST_DATA.vertigem.gatilhos, 'cyan');
+  renderChips('vertigem-chk-alarme', 'vertigem', 'alarme', CHECKLIST_DATA.vertigem.alarme, 'danger');
+  renderChips('vertigem-chk-ef', 'vertigem', 'ef', CHECKLIST_DATA.vertigem.ef, 'cyan');
+  renderChips('vertigem-chk-condutas', 'vertigem', 'condutas', CHECKLIST_DATA.vertigem.condutas, 'cyan');
+  renderMedsWithDose('vertigem-meds-list', 'vertigem', MEDS_WITH_DOSE.vertigem);
+  evalVertigemHints(true);
+  evalVertigemDix(true);
+  updateVertigemAlert();
 
   // Blocos SOAP
   renderSOAPBlocks();

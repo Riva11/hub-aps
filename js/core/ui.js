@@ -32,7 +32,8 @@ function switchTab(tabId, opts = {}) {
     renovacao: 'bg-amber-600 text-white',
     fibro: 'bg-violet-700 text-white',
     puericultura: 'bg-teal-600 text-white',
-    prenatal: 'bg-pink-700 text-white'
+    prenatal: 'bg-pink-700 text-white',
+    vertigem: 'bg-cyan-700 text-white'
   };
 
   document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -171,7 +172,8 @@ function renderChips(containerId, tab, group, items, theme = 'default') {
     indigo: 'active-indigo',
     rose: 'active-rose',
     pink: 'active-pink',
-    sky: 'active-sky'
+    sky: 'active-sky',
+    cyan: 'active-cyan'
   };
   const cls = activeClassMap[theme] || 'active';
 
@@ -185,7 +187,7 @@ function renderChips(containerId, tab, group, items, theme = 'default') {
       const set = state.checks[tab][group];
       if (set.has(item)) {
         set.delete(item);
-        btn.classList.remove('active', 'active-danger', 'active-violet', 'active-teal', 'active-indigo', 'active-rose', 'active-pink', 'active-sky');
+        btn.classList.remove('active', 'active-danger', 'active-violet', 'active-teal', 'active-indigo', 'active-rose', 'active-pink', 'active-sky', 'active-cyan');
       } else {
         set.add(item);
         btn.classList.add(cls);
@@ -195,6 +197,7 @@ function renderChips(containerId, tab, group, items, theme = 'default') {
       if (tab === 'demanda' && group === 'alarme') updateDemandaAlert();
       if (tab === 'prenatal' && group === 'alarme') updatePrenatalAlert();
       if (tab === 'prenatal' && (group === 'peAlto' || group === 'peMod' || group === 'pnar')) evalPrenatalRisk();
+      if (tab === 'vertigem' && group === 'alarme') updateVertigemAlert();
       if (typeof onTabContentChanged === 'function') onTabContentChanged(tab === 'dmg' ? 'prenatal' : tab);
     };
     container.appendChild(btn);

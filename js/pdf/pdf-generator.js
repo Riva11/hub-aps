@@ -14,6 +14,9 @@ function printDocument(type, useHomeFields) {
   } else if (!useHomeFields && (type === 'guia_prenatal' || type === 'glicemia_dmg' || type === 'planilha_insulina_dmg')) {
     const pnNome = document.getElementById('prenatal-nome') ? document.getElementById('prenatal-nome').value.trim() : '';
     nome = pnNome || nomeHome;
+  } else if (!useHomeFields && type === 'guia_vertigem') {
+    const vertNome = document.getElementById('vertigem-nome') ? document.getElementById('vertigem-nome').value.trim() : '';
+    nome = vertNome || nomeHome;
   }
 
   const pueriAge = useHomeFields
@@ -373,6 +376,45 @@ function buildPrintDocumentHTML(type, { nome = '', cns = '', data = '', pueriAge
         <div style="margin-top:2px;">
           <strong>Esquema prescrito / Retorno:</strong> _______________________________________________________________________________
         </div>
+      </div>
+    `;
+  } else if (type === 'guia_vertigem') {
+    state.lastPrintTitle = 'Guia de Vertigem e Exercícios de Brandt-Daroff — URS Serra Dourada';
+    bodyHTML = `
+      <h1 style="text-align:center; font-size:11.5pt; font-weight:800; margin:0 0 8px 0; text-transform:uppercase; color:#0e7490;">Guia Educativo — Vertigem, Tontura e Exercícios de Brandt-Daroff</h1>
+      ${patientHTML}
+      <div class="print-box">
+        <div class="print-box-title" style="color:#0e7490;">1. Entendendo a Tontura / VPPB ("Cristais do Labirinto")</div>
+        <ul class="print-list">
+          <li><strong>O que causa a vertigem posicional (VPPB)?</strong> Pequenos cristais de cálcio dentro do ouvido interno deslocam-se para os canais do equilíbrio, gerando crises rápidas de tontura giratória ao deitar, levantar ou virar na cama.</li>
+          <li><strong>Tratamento principal:</strong> manobra de reposicionamento realizada pelo médico no consultório (Manobra de Epley) e exercícios vestibulares domiciliares quando orientados.</li>
+        </ul>
+      </div>
+      <div class="print-box">
+        <div class="print-box-title" style="color:#0e7490;">2. Exercícios de Brandt-Daroff (Fazer somente se orientado pelo médico)</div>
+        <p style="margin:0 0 4px 0; font-size:8pt; color:#334155;"><em>Realizar na beira da cama, 1 a 2 vezes ao dia (5 repetições para cada lado), até ficar 2 dias seguidos sem tontura:</em></p>
+        <ul class="print-list">
+          <li><strong>Passo 1 (Sentado):</strong> Sente-se na borda da cama mantendo as pernas para fora e a cabeça reta.</li>
+          <li><strong>Passo 2 (Deitar de lado):</strong> Deite-se rapidamente sobre um dos lados, girando a cabeça 45° para cima (olhando em direção ao teto). Permaneça por <strong>30 segundos</strong> ou até a tontura passar.</li>
+          <li><strong>Passo 3 (Voltar a sentar):</strong> Sente-se novamente e aguarde <strong>30 segundos</strong> com a cabeça reta.</li>
+          <li><strong>Passo 4 (Outro lado):</strong> Repita o mesmo movimento deitando-se para o lado oposto com o rosto voltado 45° para cima por <strong>30 segundos</strong>, e retorne à posição sentada.</li>
+        </ul>
+      </div>
+      <div class="print-box">
+        <div class="print-box-title" style="color:#0e7490;">3. Prevenção de Quedas e Uso Seguro de Medicações</div>
+        <ul class="print-list">
+          <li><strong>Levante-se em etapas:</strong> ao acordar ou sair da cama, sente-se primeiro na beira por 1 a 2 minutos antes de ficar em pé.</li>
+          <li><strong>Segurança:</strong> evite dirigir, operar máquinas, subir em escadas/banquetas ou caminhar em locais escuros enquanto persistirem as crises.</li>
+          <li><strong>Cuidado com remédios para tontura:</strong> medicações como dimenidrinato ("Dramin") ou meclizina devem ser usadas apenas por <strong>2 a 3 dias</strong> na crise intensa; o uso prolongado atrapalha a recuperação natural do labirinto.</li>
+        </ul>
+      </div>
+      <div class="print-box" style="border-color:#dc2626;">
+        <div class="print-box-title" style="color:#dc2626;">4. Sinais de Alarme — Procurar a UPA / Emergência (SAMU 192) Imediatamente</div>
+        <ul class="print-list">
+          <li><strong>Alterações neurológicas novas:</strong> visão dupla, fala enrolada/arrastada, dificuldade para engolir, fraqueza ou formigamento no rosto, braço ou perna.</li>
+          <li><strong>Desequilíbrio grave:</strong> incapacidade súbita de ficar em pé ou caminhar sem apoio, ou falta de coordenação nos braços.</li>
+          <li><strong>Dor súbita intensa</strong> na cabeça/nuca, <strong>perda auditiva súbita</strong> em um ouvido, desmaio, dor no peito ou palpitações.</li>
+        </ul>
       </div>
     `;
   }

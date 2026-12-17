@@ -2,7 +2,7 @@
    RASCUNHO AUTOMÁTICO EM SESSIONSTORAGE E DESFAZER LIMPEZA
    ===================================================================== */
 const DRAFT_STORAGE_KEY = 'hub_aps_session_draft_v1';
-const CLINICAL_TABS = ['demanda', 'dm2', 'has', 'sm', 'renovacao', 'fibro', 'puericultura', 'prenatal'];
+const CLINICAL_TABS = ['demanda', 'dm2', 'has', 'sm', 'renovacao', 'fibro', 'puericultura', 'prenatal', 'vertigem'];
 
 let draftSaveTimer = null;
 
@@ -54,6 +54,9 @@ function captureTabSnapshot(tab) {
     snap.prenatalTri = state.prenatalTri;
     snap.prenatalSubtab = state.prenatalSubtab || 'rotina';
   }
+  if (tab === 'vertigem') {
+    snap.vertigemSindrome = state.vertigemSindrome || '';
+  }
 
   return snap;
 }
@@ -84,7 +87,7 @@ function restoreTabSnapshot(tab, snap) {
 
   // Restaurar chips da aba
   section.querySelectorAll('.chip-btn').forEach(btn => {
-    btn.classList.remove('active', 'active-danger', 'active-violet', 'active-teal', 'active-indigo', 'active-rose', 'active-pink', 'active-sky');
+    btn.classList.remove('active', 'active-danger', 'active-violet', 'active-teal', 'active-indigo', 'active-rose', 'active-pink', 'active-sky', 'active-cyan');
   });
 
   const applyChipMap = (groupKey, itemsList, containerSelector) => {
@@ -197,6 +200,13 @@ function restoreTabSnapshot(tab, snap) {
     if (typeof evalDMGHGT === 'function') evalDMGHGT();
     if (typeof calcDMGInsulin === 'function') calcDMGInsulin();
   }
+  if (tab === 'vertigem') {
+    if (typeof selectVertigemSindrome === 'function') selectVertigemSindrome(snap.vertigemSindrome || '', true);
+    if (typeof evalVertigemHints === 'function') evalVertigemHints(true);
+    if (typeof evalVertigemDix === 'function') evalVertigemDix(true);
+    if (typeof calcVertigemOrtostatica === 'function') calcVertigemOrtostatica(true);
+    if (typeof updateVertigemAlert === 'function') updateVertigemAlert();
+  }
 
   if (typeof syncAllMedRowStyles === 'function') syncAllMedRowStyles(tab);
 
@@ -220,6 +230,7 @@ function isTabSnapshotMeaningful(tab, snap) {
   if (Object.keys(snap.pueriMarcosStatus || {}).length > 0) return true;
   if (tab === 'puericultura' && snap.pueriAgeExact !== 6) return true;
   if (tab === 'prenatal' && snap.prenatalSubtab && snap.prenatalSubtab !== 'rotina') return true;
+  if (tab === 'vertigem' && snap.vertigemSindrome) return true;
 
   for (const [id, checked] of Object.entries(snap.checks || {})) {
     if (id === 'acr-3meses') {
