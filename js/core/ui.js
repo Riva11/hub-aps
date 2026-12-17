@@ -192,6 +192,30 @@ function renderChips(containerId, tab, group, items, theme = 'default') {
         set.add(item);
         btn.classList.add(cls);
       }
+      if (tab === 'renovacao' && group === 'comorb') {
+        if (item === 'Saúde Mental' && !set.has('Saúde Mental')) {
+          state.checks.renovacao.smDiag.clear();
+          const smCont = document.getElementById('ren-chk-sm-diag');
+          if (smCont) {
+            smCont.querySelectorAll('.chip-btn').forEach(b => {
+              b.classList.remove('active', 'active-danger', 'active-violet', 'active-teal', 'active-indigo', 'active-rose', 'active-pink', 'active-sky', 'active-cyan');
+            });
+          }
+        }
+        if (typeof updateRenovacaoSmVisibility === 'function') updateRenovacaoSmVisibility();
+      }
+      if (tab === 'renovacao' && group === 'meds' && containerId === 'ren-meds-sm' && set.has(item)) {
+        if (!state.checks.renovacao.comorb.has('Saúde Mental')) {
+          state.checks.renovacao.comorb.add('Saúde Mental');
+          const comCont = document.getElementById('ren-chk-comorb');
+          if (comCont) {
+            comCont.querySelectorAll('.chip-btn').forEach(b => {
+              if (b.textContent === 'Saúde Mental') b.classList.add(b.dataset.activeCls || 'active');
+            });
+          }
+        }
+        if (typeof updateRenovacaoSmVisibility === 'function') updateRenovacaoSmVisibility();
+      }
       if (tab === 'sm' && group === 'urgencia') updateSMAlert();
       if (tab === 'fibro' && group === 'redflags') updateFibroAlert();
       if (tab === 'demanda' && group === 'alarme') updateDemandaAlert();

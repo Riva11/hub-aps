@@ -111,6 +111,7 @@ const CHECKLIST_DATA = {
       'Saúde Mental',
       'Outras'
     ],
+    smDiag: ['Ansiedade', 'Depressão', 'TAB', 'Esquizofrenia'],
     medsCV: ['Losartana 50mg', 'Enalapril 10/20mg', 'Hidroclorotiazida 25mg', 'Anlodipino 5mg', 'Atenolol 50mg', 'Sinvastatina 20/40mg', 'AAS 100mg'],
     medsEndo: ['Metformina 500/850mg', 'Glibenclamida 5mg', 'Gliclazida 30/60mg', 'Insulina NPH', 'Insulina Regular', 'Levotiroxina'],
     medsSM: ['Fluoxetina 20mg', 'Sertralina 50mg', 'Amitriptilina 25mg', 'Nortriptilina 25mg', 'Clonazepam 2mg', 'Diazepam 5/10mg', 'Carbamazepina 200mg'],

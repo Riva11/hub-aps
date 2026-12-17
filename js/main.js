@@ -115,6 +115,7 @@ function initApp() {
   // Renovação
   renderChips('ren-chk-seguro', 'renovacao', 'seguro', CHECKLIST_DATA.renovacao.seguro);
   renderChips('ren-chk-comorb', 'renovacao', 'comorb', CHECKLIST_DATA.renovacao.comorb);
+  renderChips('ren-chk-sm-diag', 'renovacao', 'smDiag', CHECKLIST_DATA.renovacao.smDiag, 'indigo');
   renderChips('ren-meds-cv', 'renovacao', 'meds', CHECKLIST_DATA.renovacao.medsCV);
   renderChips('ren-meds-endo', 'renovacao', 'meds', CHECKLIST_DATA.renovacao.medsEndo);
   renderChips('ren-meds-sm', 'renovacao', 'meds', CHECKLIST_DATA.renovacao.medsSM);

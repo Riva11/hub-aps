@@ -252,6 +252,7 @@ function generateSOAP(tab, opts = {}) {
   if (tab === 'renovacao') {
     const seguro = Array.from(state.checks.renovacao.seguro);
     const comorb = Array.from(state.checks.renovacao.comorb);
+    const smDiag = Array.from(state.checks.renovacao.smDiag || []);
     const medsSel = Array.from(state.checks.renovacao.meds);
     const tipo = document.getElementById('ren-tipo').value;
     const validade = document.getElementById('ren-validade').value;
@@ -259,15 +260,22 @@ function generateSOAP(tab, opts = {}) {
     const hgt = document.getElementById('ren-hgt').value.trim();
     const posologia = document.getElementById('ren-posologia').value.trim();
 
+    const comorbList = comorb.map(c => (c === 'Saúde Mental' && smDiag.length)
+      ? `Saúde Mental (${smDiag.join(', ')})`
+      : c);
+    if (!comorb.includes('Saúde Mental') && smDiag.length) {
+      comorbList.push(`Saúde Mental (${smDiag.join(', ')})`);
+    }
+
     S.push('SOLICITA RENOVACAO DE RECEITA DE MEDICACOES DE USO CONTINUO');
-    if (comorb.length) S.push(`COMORBIDADES: ${comorb.join(', ')}`);
+    if (comorbList.length) S.push(`COMORBIDADES: ${comorbList.join(', ')}`);
     if (seguro.length) S.push(seguro.join(', '));
 
     if (pa) O.push(`PA ${pa} MMHG`);
     if (hgt) O.push(`GLICEMIA CAPILAR ${hgt} MG/DL`);
     if (!O.length) O.push('PACIENTE CLINICAMENTE ESTAVEL EM BOM ESTADO GERAL');
 
-    A.push(`RENOVACAO DE RECEITA DE USO CONTINUO${comorb.length ? ' PARA ' + comorb.join(', ') : ''}`);
+    A.push(`RENOVACAO DE RECEITA DE USO CONTINUO${comorbList.length ? ' PARA ' + comorbList.join(', ') : ''}`);
 
     const listaMeds = [...medsSel, posologia].filter(Boolean).join(', ');
     P.push(`RENOVADA ${tipo} COM VALIDADE PARA ${validade}${listaMeds ? ': ' + listaMeds : ''}`);
@@ -771,6 +779,9 @@ function clearTab(tab, showMsg = true) {
     ['phq2-q1', 'phq2-q2', 'gad2-q1', 'gad2-q2'].forEach(id => document.getElementById(id).value = '0');
     calcSMTriagem();
     updateSMAlert();
+  }
+  if (tab === 'renovacao' && typeof updateRenovacaoSmVisibility === 'function') {
+    updateRenovacaoSmVisibility();
   }
   if (tab === 'fibro') {
     syncEVA('num');

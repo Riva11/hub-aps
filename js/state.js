@@ -15,7 +15,7 @@ const state = {
     dm2: { geral: new Set(), rastreio: new Set(), pes: new Set() },
     has: { geral: new Set(), loa: new Set(), condutas: new Set() },
     sm: { sintomas: new Set(), urgencia: new Set(), condutas: new Set(), examePsiquico: new Set() },
-    renovacao: { seguro: new Set(), comorb: new Set(), meds: new Set() },
+    renovacao: { seguro: new Set(), comorb: new Set(), smDiag: new Set(), meds: new Set() },
     fibro: { sintomas: new Set(), redflags: new Set(), condutas: new Set(), tenderPoints: new Set() },
     puericultura: { geral: new Set(), ferro: new Set() },
     demanda: { queixas: new Set(), alarme: new Set(), ef: new Set(), condutas: new Set() },

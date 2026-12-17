@@ -158,9 +158,11 @@ function restoreTabSnapshot(tab, snap) {
   if (tab === 'renovacao') {
     syncChipContainer('ren-chk-seguro', 'renovacao', 'seguro');
     syncChipContainer('ren-chk-comorb', 'renovacao', 'comorb');
+    syncChipContainer('ren-chk-sm-diag', 'renovacao', 'smDiag');
     ['ren-meds-cv', 'ren-meds-endo', 'ren-meds-sm', 'ren-meds-outros'].forEach(cid => {
       syncChipContainer(cid, 'renovacao', 'meds');
     });
+    if (typeof updateRenovacaoSmVisibility === 'function') updateRenovacaoSmVisibility();
   }
   if (tab === 'fibro') {
     syncChipContainer('fibro-chk-sintomas', 'fibro', 'sintomas');

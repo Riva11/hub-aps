@@ -24,6 +24,10 @@ window.HUB_TABS.renovacao = `
       <p class="text-xs font-semibold text-slate-600 mb-2">Comorbidades Principais</p>
       <div id="ren-chk-comorb" class="flex flex-wrap gap-2"></div>
     </div>
+    <div id="ren-sm-diag-box" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 space-y-2">
+      <p class="text-xs font-bold text-indigo-800">Saúde Mental — Especificar Diagnóstico:</p>
+      <div id="ren-chk-sm-diag" class="flex flex-wrap gap-2"></div>
+    </div>
   </div>
 
   <!-- Parâmetros da Receita e Sinais Vitais -->
@@ -90,3 +94,10 @@ window.HUB_TABS.renovacao = `
   <div id="soap-container-renovacao"></div>
 </section>
 `;
+
+function updateRenovacaoSmVisibility() {
+  const box = document.getElementById('ren-sm-diag-box');
+  if (!box) return;
+  const hasSm = state.checks.renovacao.comorb.has('Saúde Mental') || state.checks.renovacao.smDiag.size > 0;
+  box.classList.toggle('hidden', !hasSm);
+}
