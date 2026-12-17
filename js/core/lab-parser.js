@@ -317,6 +317,87 @@ const PEC_EXAM_DEFS = [
     ]
   },
   {
+    key: 'vitd',
+    label: 'Vitamina D (25-OH)',
+    unit: 'ng/mL',
+    min: 3,
+    max: 250,
+    decimals: 1,
+    allowComparator: true,
+    allowThousands: false,
+    priority: 2,
+    patterns: [
+      /\bdosagem\s+de\s+25\s*-?\s*hidroxivitamina\s*d\b/g,
+      /\b25\s*-?\s*hidroxivitamina\s*d\b/g,
+      /\b25\s*-?\s*oh\s*-?\s*vitamina\s*d\b/g,
+      /\bvitamina\s+d(?:\s*\(?25\s*-?\s*oh\)?)?\b/g,
+      /\bvit\.?\s*d\b/g
+    ]
+  },
+  {
+    key: 'ferritina',
+    label: 'Ferritina',
+    unit: 'ng/mL',
+    min: 1,
+    max: 5000,
+    decimals: 1,
+    allowComparator: true,
+    allowThousands: true,
+    priority: 2,
+    patterns: [
+      /\bdosagem\s+de\s+ferritina\b/g,
+      /\bferritina\b/g
+    ]
+  },
+  {
+    key: 'ferro',
+    label: 'Ferro Sérico',
+    unit: 'µg/dL',
+    min: 5,
+    max: 500,
+    decimals: 0,
+    allowComparator: false,
+    allowThousands: false,
+    priority: 2,
+    patterns: [
+      /\bdosagem\s+de\s+ferro\s+serico\b/g,
+      /\bferro\s+serico\b/g
+    ]
+  },
+  {
+    key: 'folato',
+    label: 'Ácido Fólico / Folato',
+    unit: 'ng/mL',
+    min: 0.5,
+    max: 100,
+    decimals: 1,
+    allowComparator: true,
+    allowThousands: false,
+    priority: 2,
+    patterns: [
+      /\bdosagem\s+de\s+folato\b/g,
+      /\bacido\s+folico\b/g,
+      /\bfolato\b/g
+    ]
+  },
+  {
+    key: 't4l',
+    label: 'T4 Livre',
+    unit: 'ng/dL',
+    min: 0.1,
+    max: 15,
+    decimals: 2,
+    allowComparator: false,
+    allowThousands: false,
+    priority: 2,
+    patterns: [
+      /\bdosagem\s+de\s+tiroxina\s+livre(?:\s*\(?t4\s*livre\)?)?\b/g,
+      /\btiroxina\s+livre\b/g,
+      /\bt4\s+livre\b/g,
+      /\bt4l\b/g
+    ]
+  },
+  {
     key: 'tgo',
     label: 'TGO/AST',
     unit: 'U/L',
@@ -931,6 +1012,75 @@ function evaluateDM2Labs(labsInput, vitalsInput) {
         'CONSIDERAR REPOSICAO DE VITAMINA B12 EM USO CONTINUO DE METFORMINA');
     } else {
       pushNormal('b12', 'Vitamina B12', vt, 'Adequada');
+    }
+  }
+
+  if (labs.t4l) {
+    const v = labs.t4l.value;
+    const vt = `${labs.t4l.display} ng/dL`;
+    if (v < 0.7) {
+      assessmentTags.push('T4 LIVRE REDUZIDO');
+      pushAltered('t4l', 'T4 Livre', vt, 'moderate', 'Baixo (< 0,7)',
+        'AVALIAR HIPOTIREOIDISMO EM CONJUNTO COM TSH E AJUSTAR LEVOTIROXINA');
+    } else if (v > 1.8) {
+      assessmentTags.push('T4 LIVRE ELEVADO');
+      pushAltered('t4l', 'T4 Livre', vt, 'moderate', 'Elevado (> 1,8)',
+        'AVALIAR HIPERTIREOIDISMO / SUPERDOSAGEM DE LEVOTIROXINA');
+    } else {
+      pushNormal('t4l', 'T4 Livre', vt, 'Normal');
+    }
+  }
+
+  if (labs.vitd) {
+    const v = labs.vitd.value;
+    const vt = `${labs.vitd.display} ng/mL`;
+    if (v < 20) {
+      assessmentTags.push('DEFICIENCIA DE VITAMINA D');
+      pushAltered('vitd', 'Vitamina D', vt, 'moderate', 'Deficiência (< 20)',
+        'REPOR VITAMINA D (COLECALCIFEROL) CONFORME PROTOCOLO E ORIENTAR EXPOSICAO SOLAR');
+    } else if (v < 30) {
+      pushAltered('vitd', 'Vitamina D', vt, 'moderate', 'Insuficiência (20–29)',
+        'AVALIAR SUPLEMENTACAO DE VITAMINA D SE FATOR DE RISCO OSTEOMETABOLICO');
+    } else {
+      pushNormal('vitd', 'Vitamina D', vt, 'Adequada');
+    }
+  }
+
+  if (labs.ferritina) {
+    const v = labs.ferritina.value;
+    const vt = `${labs.ferritina.display} ng/mL`;
+    if (v < 30) {
+      assessmentTags.push('DEFICIENCIA DE ESTOQUES DE FERRO');
+      pushAltered('ferritina', 'Ferritina', vt, 'moderate', 'Baixa (< 30)',
+        'INVESTIGAR FERROPENIA / PERDAS SANGUINEAS E AVALIAR REPOSICAO DE FERRO');
+    } else if (v > 300) {
+      pushAltered('ferritina', 'Ferritina', vt, 'moderate', 'Elevada (> 300)',
+        'AVALIAR ESTEATOSE HEPATICA / INFLAMACAO / SOBRECARGA DE FERRO (SATURACAO DE TRANSFERRINA)');
+    } else {
+      pushNormal('ferritina', 'Ferritina', vt, 'Normal');
+    }
+  }
+
+  if (labs.ferro) {
+    const v = labs.ferro.value;
+    const vt = `${labs.ferro.display} µg/dL`;
+    if (v < 50) {
+      pushAltered('ferro', 'Ferro Sérico', vt, 'moderate', 'Baixo (< 50)',
+        'CORRELACIONAR COM FERRITINA E HEMOGRAMA PARA INVESTIGACAO DE FERROPENIA');
+    } else {
+      pushNormal('ferro', 'Ferro Sérico', vt, 'Normal');
+    }
+  }
+
+  if (labs.folato) {
+    const v = labs.folato.value;
+    const vt = `${labs.folato.display} ng/mL`;
+    if (v < 4) {
+      assessmentTags.push('DEFICIENCIA DE ACIDO FOLICO');
+      pushAltered('folato', 'Folato', vt, 'moderate', 'Deficiência (< 4)',
+        'INICIAR REPOSICAO DE ACIDO FOLICO E AVALIAR CAUSA DIETETICA / ABSORTIVA');
+    } else {
+      pushNormal('folato', 'Folato', vt, 'Adequado');
     }
   }
 

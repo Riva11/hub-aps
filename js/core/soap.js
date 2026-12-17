@@ -47,6 +47,7 @@ function renderSOAPBlocks() {
                   Copiar ${letter}
                 </button>
               </div>
+              ${letter === 'A' ? `<div id="soap-codes-${t.id}" class="flex flex-wrap items-center gap-1 mb-1.5"></div>` : ''}
               <textarea id="soap-${t.id}-${letter}" rows="3" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3 py-2 text-xs font-medium uppercase leading-relaxed text-slate-800 outline-none focus:ring-2 focus:ring-[#0f5132]"></textarea>
             </div>
           `).join('')}
@@ -194,6 +195,8 @@ function generateSOAP(tab, opts = {}) {
     const peso = document.getElementById('has-peso').value.trim();
     const imc = document.getElementById('has-imc').value.trim();
     const notas = document.getElementById('has-notas').value.trim();
+    const hasAnalysis = typeof getHASActiveLabAnalysis === 'function' ? getHASActiveLabAnalysis() : null;
+    const includeHasLabsInO = !!document.getElementById('has-soap-include-labs-o')?.checked;
 
     S.push('CONSULTA DE SEGUIMENTO DE HIPERTENSAO ARTERIAL SISTEMICA');
     if (geral.length) S.push(geral.join(', '));
@@ -204,12 +207,31 @@ function generateSOAP(tab, opts = {}) {
     if (fc) O.push(`FC ${fc} BPM`);
     if (peso) O.push(`PESO ${peso} KG`);
     if (imc) O.push(`IMC ${imc}`);
+    if (hasAnalysis && hasAnalysis.allEvaluated.length > 0) {
+      if (includeHasLabsInO) {
+        O.push(`EXAMES LABORATORIAIS: ${hasAnalysis.allEvaluated.map(e => `${e.label} ${e.valueText}`).join(', ')}`);
+      } else {
+        O.push('EXAMES LABORATORIAIS AVALIADOS REGISTRADOS EM ABA PROPRIA DO PEC');
+      }
+    }
     if (notas) O.push(notas);
     if (!O.length) O.push('PACIENTE EM BOM ESTADO GERAL EUPNEICO SEM EDEMA');
 
     A.push('HIPERTENSAO ARTERIAL SISTEMICA EM ACOMPANHAMENTO NA APS');
     if (state.cvEvalText) A.push(state.cvEvalText);
+    if (hasAnalysis && hasAnalysis.activeAltered.length > 0) {
+      const seenA = new Set();
+      (hasAnalysis.assessmentTags || []).forEach(t => {
+        if (!seenA.has(t)) { seenA.add(t); A.push(t); }
+      });
+    }
 
+    if (hasAnalysis && hasAnalysis.activeAltered.length > 0) {
+      const altStr = hasAnalysis.activeAltered.map(a => `${a.label} ${a.valueText} (${a.planAction})`).join('; ');
+      P.push(`PRINCIPAIS ALTERACOES DE EXAMES E CONDUTA: ${altStr}`);
+    } else if (hasAnalysis && hasAnalysis.allEvaluated.length > 0) {
+      P.push('EXAMES LABORATORIAIS DENTRO DAS METAS - MANTER CONDUTA ATUAL');
+    }
     if (meds.length) P.push(`RENOVO PRESCRICAO ANTI HIPERTENSIVA DE USO CONTINUO: ${meds.join(', ')}`);
     else if (!condutas.some(c => c.toLowerCase().includes('renovo'))) P.push('RENOVO RECEITA DE MEDICACOES ANTI HIPERTENSIVAS DE USO CONTINUO');
     if (condutas.length) P.push(condutas.join(', '));
@@ -630,6 +652,7 @@ function generateSOAP(tab, opts = {}) {
   });
 
   state.soapDirty[tab] = false;
+  if (typeof renderSuggestedCodes === 'function') renderSuggestedCodes(tab);
   if (typeof syncQuickBarCopyState === 'function') syncQuickBarCopyState(tab);
   if (typeof scheduleSaveDraft === 'function') scheduleSaveDraft();
   if (!silent) showToast('SOAP gerado com sucesso!');
@@ -681,6 +704,9 @@ function copySOAP(tab, letter, btnEl) {
         state.soapCopied[tab].clear();
         state.soapCopied[tab].add(letter);
       }
+      if (letter === 'P' && typeof recordSoapHistoryFromTab === 'function') {
+        recordSoapHistoryFromTab(tab);
+      }
       if (typeof syncQuickBarCopyState === 'function') syncQuickBarCopyState(tab);
       showToast(`${letter} copiado para o PEC!`);
     },
@@ -693,6 +719,24 @@ function quickCopySOAP(letter) {
   if (!tab || tab === 'inicio') return;
   const blockBtn = document.getElementById(`soap-copy-btn-${tab}-${letter}`);
   copySOAP(tab, letter, blockBtn);
+}
+
+function getNextSOAPLetter(tab) {
+  const order = ['S', 'O', 'A', 'P'];
+  const copiedSet = (state.soapCopied && state.soapCopied[tab]) || new Set();
+  for (let i = order.length - 1; i >= 0; i--) {
+    if (copiedSet.has(order[i])) {
+      return order[(i + 1) % order.length];
+    }
+  }
+  return 'S';
+}
+
+function quickCopyNextSOAP() {
+  const tab = state.currentTab;
+  if (!tab || tab === 'inicio') return;
+  const nextLetter = getNextSOAPLetter(tab);
+  quickCopySOAP(nextLetter);
 }
 
 function copyAllSOAP(tab) {
@@ -721,6 +765,7 @@ function copyAllSOAP(tab) {
       if (state.soapCopied[tab]) {
         ['S', 'O', 'A', 'P'].forEach(l => state.soapCopied[tab].add(l));
       }
+      if (typeof recordSoapHistoryFromTab === 'function') recordSoapHistoryFromTab(tab);
       if (typeof syncQuickBarCopyState === 'function') syncQuickBarCopyState(tab);
       showToast('SOAP completo copiado!');
     },
@@ -732,6 +777,9 @@ function clearTab(tab, showMsg = true) {
   const section = document.getElementById(`tab-${tab}`);
   if (!section) return;
 
+  if (showMsg && typeof recordSoapHistoryFromTab === 'function') {
+    recordSoapHistoryFromTab(tab);
+  }
   if (showMsg && typeof captureTabSnapshot === 'function') {
     state.lastCleared = {
       tab,
@@ -774,6 +822,13 @@ function clearTab(tab, showMsg = true) {
     document.getElementById('cv-output').classList.add('hidden');
     state.cvEvalText = '';
     state.cvPlanText = '';
+    state.hasParsedLabs = {};
+    if (state.hasDisabledAlerts) state.hasDisabledAlerts.clear();
+    const hasLabSum = document.getElementById('has-lab-summary');
+    if (hasLabSum) {
+      hasLabSum.classList.add('hidden');
+      hasLabSum.innerHTML = '';
+    }
   }
   if (tab === 'sm') {
     ['phq2-q1', 'phq2-q2', 'gad2-q1', 'gad2-q2'].forEach(id => document.getElementById(id).value = '0');
@@ -878,4 +933,170 @@ function clearTab(tab, showMsg = true) {
       }
     });
   }
+}
+
+/* =====================================================================
+   8. SUGESTÕES DE CIAP-2 / CID-10 (CÓPIA EM 1 CLIQUE NO BLOCO A)
+   ===================================================================== */
+function getSuggestedCodesForTab(tab) {
+  const codes = [];
+  const add = (ciap, cid, label) => {
+    if (!codes.some(c => c.ciap === ciap && c.cid === cid)) {
+      codes.push({ ciap, cid, label });
+    }
+  };
+
+  if (tab === 'dm2') {
+    add('T90', 'E11', 'DM2');
+    const a = typeof getDM2ActiveLabAnalysis === 'function' ? getDM2ActiveLabAnalysis() : null;
+    if (a && a.activeAltered.some(x => x.key === 'ldl' || x.key === 'tg' || x.key === 'ct')) add('T93', 'E78', 'Dislipidemia');
+    if (a && a.activeAltered.some(x => x.key === 'tfg' || x.key === 'rac')) add('U99', 'N18', 'DRC');
+  } else if (tab === 'has') {
+    add('K86', 'I10', 'HAS');
+    const a = typeof getHASActiveLabAnalysis === 'function' ? getHASActiveLabAnalysis() : null;
+    if (a && a.activeAltered.some(x => x.key === 'ldl' || x.key === 'tg' || x.key === 'ct')) add('T93', 'E78', 'Dislipidemia');
+  } else if (tab === 'sm') {
+    const s = state.checks.sm.sintomas;
+    if (s.has('Ansiedade / preocupação excessiva')) add('P74', 'F41', 'Ansiedade');
+    if (s.has('Humor deprimido') || s.has('Anedonia')) add('P76', 'F32', 'Depressão');
+    if (!codes.length) {
+      add('P74', 'F41', 'Ansiedade');
+      add('P76', 'F32', 'Depressão');
+    }
+  } else if (tab === 'renovacao') {
+    add('A50', 'Z76.0', 'Renovação');
+    const comorb = state.checks.renovacao.comorb;
+    const smDiag = state.checks.renovacao.smDiag || new Set();
+    if (comorb.has('HAS')) add('K86', 'I10', 'HAS');
+    if (comorb.has('DM2')) add('T90', 'E11', 'DM2');
+    if (comorb.has('Hipotireoidismo')) add('T86', 'E03', 'Hipotireo.');
+    if (smDiag.has('Ansiedade')) add('P74', 'F41', 'Ansiedade');
+    if (smDiag.has('Depressão')) add('P76', 'F32', 'Depressão');
+    if (smDiag.has('TAB')) add('P73', 'F31', 'TAB');
+    if (smDiag.has('Esquizofrenia')) add('P72', 'F20', 'Esquizofrenia');
+  } else if (tab === 'fibro') {
+    add('L18', 'M79.7', 'Fibromialgia');
+  } else if (tab === 'puericultura') {
+    add('A98', 'Z00.1', 'Puericultura');
+  } else if (tab === 'prenatal') {
+    add('W78', 'Z34', 'Pré-Natal');
+    if (state.dmgDiagEvalText || state.prenatalDMGEvalText) add('W85', 'O24.4', 'DMG');
+    if (state.prenatalSifEvalText) add('X70', 'O98.1', 'Sífilis Gest.');
+  } else if (tab === 'vertigem') {
+    if (state.vertigemDixSummary && state.vertigemDixSummary.includes('POSITIVO')) add('H82', 'H81.1', 'VPPB');
+    else add('N17', 'R42', 'Vertigem/Tontura');
+  } else if (tab === 'demanda') {
+    const q = state.checks.demanda.queixas;
+    if (q.has('IVAS / Síndrome Gripal')) add('R74', 'J06.9', 'IVAS');
+    if (q.has('ITU / Disúria')) add('U71', 'N39.0', 'ITU');
+    if (q.has('Lombalgia / Dor Osteomuscular Aguda')) add('L03', 'M54.5', 'Lombalgia');
+    if (q.has('GECA / Diarreia e Vômitos')) add('D73', 'A09', 'GECA');
+    if (q.has('Suspeita de Dengue / Arbovirose')) add('A77', 'A90', 'Dengue');
+  }
+  return codes;
+}
+
+function renderSuggestedCodes(tab) {
+  const box = document.getElementById(`soap-codes-${tab}`);
+  if (!box) return;
+  const codes = getSuggestedCodesForTab(tab);
+  if (!codes.length) {
+    box.innerHTML = '';
+    return;
+  }
+  box.innerHTML = `<span class="text-[10px] font-bold text-slate-500 uppercase mr-1">CIAP/CID:</span>` + codes.map(c => `
+    <button type="button" onclick="copyTextQuick('${c.ciap}', 'CIAP ${c.ciap} copiado!')" title="Clique para copiar CIAP-2 (${c.ciap})" class="px-1.5 py-0.5 rounded-md bg-emerald-50 hover:bg-[#0f5132] hover:text-white text-[#0f5132] border border-emerald-200 text-[10px] font-extrabold transition-colors">
+      ${c.ciap}
+    </button>
+    <button type="button" onclick="copyTextQuick('${c.cid}', 'CID ${c.cid} copiado!')" title="Clique para copiar CID-10 (${c.cid}) — ${c.label}" class="px-1.5 py-0.5 rounded-md bg-slate-100 hover:bg-slate-700 hover:text-white text-slate-700 border border-slate-200 text-[10px] font-bold transition-colors mr-1">
+      ${c.cid} (${c.label})
+    </button>
+  `).join('');
+}
+
+/* =====================================================================
+   9. HISTÓRICO RÁPIDO DOS ÚLTIMOS 5 SOAPS DO TURNO (SESSIONSTORAGE)
+   ===================================================================== */
+const SOAP_HISTORY_KEY = 'hub_aps_soap_history_v1';
+
+function getSoapHistory() {
+  try {
+    return JSON.parse(sessionStorage.getItem(SOAP_HISTORY_KEY) || '[]');
+  } catch (e) {
+    return [];
+  }
+}
+
+function recordSoapHistoryFromTab(tab) {
+  if (!tab || tab === 'inicio') return;
+  const s = document.getElementById(`soap-${tab}-S`)?.value.trim() || '';
+  const o = document.getElementById(`soap-${tab}-O`)?.value.trim() || '';
+  const a = document.getElementById(`soap-${tab}-A`)?.value.trim() || '';
+  const p = document.getElementById(`soap-${tab}-P`)?.value.trim() || '';
+  if (!s && !o && !a && !p) return;
+
+  const list = getSoapHistory();
+  const sig = `${tab}|${s}|${o}|${a}|${p}`;
+  if (list.length && list[0].sig === sig) return;
+
+  const now = new Date();
+  const hora = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const tabLabels = {
+    demanda: 'Demanda', dm2: 'DM2', has: 'HAS', sm: 'Saúde Mental',
+    renovacao: 'Renovação', fibro: 'Fibromialgia', puericultura: 'Puericultura',
+    prenatal: 'Pré-Natal', vertigem: 'Vertigem'
+  };
+  list.unshift({ id: Date.now(), tab, label: tabLabels[tab] || tab, hora, s, o, a, p, sig });
+  try {
+    sessionStorage.setItem(SOAP_HISTORY_KEY, JSON.stringify(list.slice(0, 5)));
+  } catch (e) {}
+}
+
+function openSoapHistoryModal() {
+  const modal = document.getElementById('soap-history-modal');
+  const container = document.getElementById('soap-history-list');
+  if (!modal || !container) return;
+  const list = getSoapHistory();
+  if (!list.length) {
+    container.innerHTML = `<div class="text-center py-8 text-xs text-slate-500">Nenhum SOAP registrado neste turno ainda.<br/>Os SOAPs são salvos automaticamente ao copiar o <strong>P</strong>, clicar em <strong>Copiar Tudo</strong> ou <strong>Limpar Aba</strong>.</div>`;
+  } else {
+    container.innerHTML = list.map((item, idx) => `
+      <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-slate-800">${escapeHtml(item.label)} • ${escapeHtml(item.hora)}</span>
+          <div class="flex flex-wrap gap-1">
+            <button type="button" onclick="copyHistoryField(${idx}, 's')" class="px-2 py-0.5 rounded-md bg-white border border-slate-300 hover:bg-[#0f5132] hover:text-white text-[11px] font-bold">S</button>
+            <button type="button" onclick="copyHistoryField(${idx}, 'o')" class="px-2 py-0.5 rounded-md bg-white border border-slate-300 hover:bg-[#0f5132] hover:text-white text-[11px] font-bold">O</button>
+            <button type="button" onclick="copyHistoryField(${idx}, 'a')" class="px-2 py-0.5 rounded-md bg-white border border-slate-300 hover:bg-[#0f5132] hover:text-white text-[11px] font-bold">A</button>
+            <button type="button" onclick="copyHistoryField(${idx}, 'p')" class="px-2 py-0.5 rounded-md bg-white border border-slate-300 hover:bg-[#0f5132] hover:text-white text-[11px] font-bold">P</button>
+            <button type="button" onclick="copyHistoryField(${idx}, 'all')" class="px-2 py-0.5 rounded-md bg-emerald-100 border border-emerald-300 hover:bg-[#0f5132] hover:text-white text-[#0f5132] text-[11px] font-bold">Tudo</button>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-600 line-clamp-2 uppercase"><strong>A:</strong> ${escapeHtml(item.a || '-')} | <strong>P:</strong> ${escapeHtml(item.p || '-')}</p>
+      </div>
+    `).join('');
+  }
+  modal.classList.remove('hidden');
+}
+
+function closeSoapHistoryModal() {
+  const modal = document.getElementById('soap-history-modal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function copyHistoryField(idx, field) {
+  const list = getSoapHistory();
+  const item = list[idx];
+  if (!item) return;
+  const text = field === 'all'
+    ? `S: ${item.s}\n\nO: ${item.o}\n\nA: ${item.a}\n\nP: ${item.p}`
+    : (item[field] || '');
+  if (!text) return;
+  copyTextQuick(text, field === 'all' ? 'SOAP do histórico copiado!' : `${field.toUpperCase()} do histórico copiado!`);
+}
+
+function clearSoapHistory() {
+  try { sessionStorage.removeItem(SOAP_HISTORY_KEY); } catch (e) {}
+  openSoapHistoryModal();
+  showToast('Histórico do turno limpo.');
 }

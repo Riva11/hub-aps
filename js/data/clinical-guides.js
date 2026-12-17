@@ -220,6 +220,52 @@ const PRENATAL_PRESETS = {
   }
 };
 
+const RENOVACAO_PRESETS = {
+  hasDm2: {
+    seguro: ['Paciente clinicamente estável', 'Nega efeitos adversos', 'Receita anterior conferida', 'Adesão adequada'],
+    comorb: ['HAS', 'DM2'],
+    tipo: 'RECEITA SIMPLES',
+    validade: '90 DIAS',
+    meds: ['Losartana 50mg', 'Metformina 500/850mg']
+  },
+  smC1: {
+    seguro: ['Paciente clinicamente estável', 'Nega efeitos adversos', 'Receita anterior conferida', 'Adesão adequada'],
+    comorb: ['Saúde Mental'],
+    smDiag: ['Ansiedade'],
+    tipo: 'RECEITA DE CONTROLE ESPECIAL C1',
+    validade: '60 DIAS',
+    meds: ['Sertralina 50mg']
+  },
+  hipotireo: {
+    seguro: ['Paciente clinicamente estável', 'Nega efeitos adversos', 'Receita anterior conferida', 'Exames de controle verificados'],
+    comorb: ['Hipotireoidismo'],
+    tipo: 'RECEITA SIMPLES',
+    validade: '90 DIAS',
+    meds: ['Levotiroxina']
+  }
+};
+
+const SM_PRESETS = {
+  ansiedadeEstavel: {
+    sintomas: ['Ansiedade / preocupação excessiva', 'Boa adesão medicamentosa'],
+    condutas: ['Psicoeducação realizada', 'Orientada higiene do sono', 'Orientada atividade física regular', 'Renovo receita de psicofármacos de uso contínuo', 'Acompanhamento longitudinal na UBS'],
+    medIdxs: [1],
+    medDoses: { 1: '50mg VO pela manhã' }
+  },
+  depressaoSeguimento: {
+    sintomas: ['Humor deprimido', 'Insônia', 'Boa adesão medicamentosa'],
+    condutas: ['Psicoeducação realizada', 'Orientada higiene do sono', 'Renovo receita de psicofármacos de uso contínuo', 'Acompanhamento longitudinal na UBS'],
+    medIdxs: [0],
+    medDoses: { 0: '20mg VO pela manhã' }
+  },
+  inicioIsrs: {
+    sintomas: ['Humor deprimido', 'Ansiedade / preocupação excessiva', 'Insônia', 'Prejuízo funcional'],
+    condutas: ['Psicoeducação realizada', 'Orientada higiene do sono', 'Orientada atividade física regular', 'Acompanhamento longitudinal na UBS', 'Encaminhamento para psicologia'],
+    medIdxs: [1],
+    medDoses: { 1: '25mg VO 7 dias, após 50mg VO pela manhã' }
+  }
+};
+
 const VERTIGEM_SYNDROME_GUIDES = {
   'SVE-D': {
     code: 'SVE-D',

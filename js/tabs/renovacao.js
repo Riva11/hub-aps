@@ -13,6 +13,19 @@ window.HUB_TABS.renovacao = `
     <p class="text-xs text-slate-600">Conferência segura de receitas contínuas, seleção rápida de medicações do SUS e SOAP.</p>
   </div>
 
+  <!-- Modelos Rápidos de 1 Clique Renovação -->
+  <div class="bg-amber-50/70 rounded-2xl border border-amber-200 p-3.5 sm:p-4 shadow-xs space-y-2">
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-xs font-extrabold text-amber-800 uppercase tracking-wide">Modelos Rápidos (1 clique)</span>
+      <span class="text-[11px] text-amber-800/80 hidden sm:inline">Pré-preenche critérios, tipo e medicações</span>
+    </div>
+    <div class="flex flex-wrap gap-1.5">
+      <button type="button" onclick="applyRenovacaoPreset('hasDm2')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-700 hover:text-white text-amber-800 border border-amber-200 text-xs font-bold transition-colors">HAS + DM2 Estável (90d)</button>
+      <button type="button" onclick="applyRenovacaoPreset('smC1')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-700 hover:text-white text-amber-800 border border-amber-200 text-xs font-bold transition-colors">Saúde Mental C1 (60d)</button>
+      <button type="button" onclick="applyRenovacaoPreset('hipotireo')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-700 hover:text-white text-amber-800 border border-amber-200 text-xs font-bold transition-colors">Hipotireoidismo (90d)</button>
+    </div>
+  </div>
+
   <!-- Checklist de Renovação Segura e Comorbidades -->
   <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
     <h3 class="text-sm font-bold text-amber-700 uppercase tracking-wide">Checklist de Renovação Segura e Comorbidades</h3>
@@ -100,4 +113,32 @@ function updateRenovacaoSmVisibility() {
   if (!box) return;
   const hasSm = state.checks.renovacao.comorb.has('Saúde Mental') || state.checks.renovacao.smDiag.size > 0;
   box.classList.toggle('hidden', !hasSm);
+}
+
+function applyRenovacaoPreset(key) {
+  const p = RENOVACAO_PRESETS[key];
+  if (!p) return;
+  clearTab('renovacao', false);
+
+  applyChipsPreset('ren-chk-seguro', 'renovacao', 'seguro', p.seguro || []);
+  applyChipsPreset('ren-chk-comorb', 'renovacao', 'comorb', p.comorb || []);
+  if (p.smDiag && p.smDiag.length) {
+    applyChipsPreset('ren-chk-sm-diag', 'renovacao', 'smDiag', p.smDiag);
+  }
+  ['ren-meds-cv', 'ren-meds-endo', 'ren-meds-sm', 'ren-meds-outros'].forEach(cid => {
+    applyChipsPreset(cid, 'renovacao', 'meds', p.meds || []);
+  });
+
+  if (p.tipo) {
+    const tEl = document.getElementById('ren-tipo');
+    if (tEl) tEl.value = p.tipo;
+  }
+  if (p.validade) {
+    const vEl = document.getElementById('ren-validade');
+    if (vEl) vEl.value = p.validade;
+  }
+
+  updateRenovacaoSmVisibility();
+  onTabContentChanged('renovacao');
+  showToast('Modelo de Renovação aplicado!');
 }

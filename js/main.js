@@ -74,6 +74,20 @@ document.addEventListener('keydown', function (e) {
     return;
   }
 
+  if (e.altKey && !e.ctrlKey && !e.metaKey && state.currentTab && state.currentTab !== 'inicio') {
+    const k = (e.key || '').toLowerCase();
+    if (k === 's' || k === 'o' || k === 'a' || k === 'p') {
+      e.preventDefault();
+      quickCopySOAP(k.toUpperCase());
+      return;
+    }
+    if (k === 'n') {
+      e.preventDefault();
+      if (typeof quickCopyNextSOAP === 'function') quickCopyNextSOAP();
+      return;
+    }
+  }
+
   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
     if (state.currentTab && state.currentTab !== 'inicio') {
       e.preventDefault();

@@ -319,11 +319,30 @@
       ↓ SOAP
     </button>
     <span class="text-slate-300 text-xs">|</span>
-    <button type="button" id="qj-copy-S" onclick="quickCopySOAP('S')" title="Gerar e copiar Subjetivo (S)" class="px-2 py-1 rounded-full text-[11px] font-extrabold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-[#0f5132] hover:text-white transition-colors">S</button>
-    <button type="button" id="qj-copy-O" onclick="quickCopySOAP('O')" title="Gerar e copiar Objetivo (O)" class="px-2 py-1 rounded-full text-[11px] font-extrabold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-[#0f5132] hover:text-white transition-colors">O</button>
-    <button type="button" id="qj-copy-A" onclick="quickCopySOAP('A')" title="Gerar e copiar Avaliação (A)" class="px-2 py-1 rounded-full text-[11px] font-extrabold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-[#0f5132] hover:text-white transition-colors">A</button>
-    <button type="button" id="qj-copy-P" onclick="quickCopySOAP('P')" title="Gerar e copiar Plano (P)" class="px-2 py-1 rounded-full text-[11px] font-extrabold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-[#0f5132] hover:text-white transition-colors">P</button>
+    <button type="button" id="qj-copy-S" onclick="quickCopySOAP('S')" title="Gerar e copiar Subjetivo (Alt+S)" class="px-2 py-1 rounded-full text-[11px] font-extrabold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-[#0f5132] hover:text-white transition-colors">S</button>
+    <button type="button" id="qj-copy-O" onclick="quickCopySOAP('O')" title="Gerar e copiar Objetivo (Alt+O)" class="px-2 py-1 rounded-full text-[11px] font-extrabold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-[#0f5132] hover:text-white transition-colors">O</button>
+    <button type="button" id="qj-copy-A" onclick="quickCopySOAP('A')" title="Gerar e copiar Avaliação (Alt+A)" class="px-2 py-1 rounded-full text-[11px] font-extrabold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-[#0f5132] hover:text-white transition-colors">A</button>
+    <button type="button" id="qj-copy-P" onclick="quickCopySOAP('P')" title="Gerar e copiar Plano (Alt+P)" class="px-2 py-1 rounded-full text-[11px] font-extrabold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-[#0f5132] hover:text-white transition-colors">P</button>
+    <button type="button" id="qj-copy-next" onclick="quickCopyNextSOAP()" title="Copiar próximo campo na sequência S → O → A → P (Alt+N)" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-600 hover:bg-[#0f5132] text-white transition-colors">Próx: S</button>
     <button type="button" onclick="copyAllSOAP(state.currentTab)" title="Gerar e copiar SOAP completo" class="px-2 py-1 rounded-full text-[11px] font-bold border border-emerald-200 bg-emerald-50 text-[#0f5132] hover:bg-[#0f5132] hover:text-white transition-colors">Tudo</button>
+    <button type="button" id="qj-history-btn" onclick="openSoapHistoryModal()" title="Últimos 5 SOAPs do turno (apagado ao fechar o navegador)" class="px-2 py-1 rounded-full text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-200 transition-colors">Hist.</button>
+  </div>
+
+  <!-- MODAL: HISTÓRICO RÁPIDO DOS ÚLTIMOS 5 SOAPS DO TURNO (SESSIONSTORAGE) -->
+  <div id="soap-history-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[85vh] flex flex-col">
+      <div class="bg-slate-800 text-white px-5 py-3.5 flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-extrabold">Últimos 5 SOAPs do Turno</h2>
+          <p class="text-[11px] text-slate-300">Salvo apenas nesta sessão (apagado automaticamente ao fechar o navegador • LGPD)</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="clearSoapHistory()" class="px-2.5 py-1 rounded-lg bg-red-600/90 hover:bg-red-600 text-white text-[11px] font-bold transition-colors">Limpar</button>
+          <button type="button" onclick="closeSoapHistoryModal()" class="text-white/80 hover:text-white text-xl leading-none font-bold px-1">&times;</button>
+        </div>
+      </div>
+      <div id="soap-history-list" class="p-4 overflow-y-auto space-y-3"></div>
+    </div>
   </div>
 
   <!-- TOAST DE FEEDBACK -->

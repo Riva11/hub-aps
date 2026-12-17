@@ -102,6 +102,11 @@ function syncQuickBarCopyState(tab) {
       blockBtn.classList.toggle('text-slate-700', !isCopied);
     }
   });
+  const nextBtn = document.getElementById('qj-copy-next');
+  if (nextBtn && typeof getNextSOAPLetter === 'function') {
+    const nxt = getNextSOAPLetter(targetTab);
+    nextBtn.textContent = `Próx: ${nxt}`;
+  }
 }
 
 /* =====================================================================

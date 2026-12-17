@@ -98,6 +98,29 @@ window.HUB_TABS.has = `
       </div>
     </div>
 
+    <!-- Organizador Rápido de Exames Colados do PEC (100% local) -->
+    <div class="rounded-2xl border border-blue-200 bg-blue-50/50 p-3.5 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-extrabold text-[#005ca9] uppercase tracking-wide">Colar Exames do PEC</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-[#005ca9] border border-blue-200">100% local • LGPD</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="pasteHASPecFromClipboard()" class="px-2.5 py-1 rounded-lg bg-[#005ca9] hover:bg-blue-800 text-white text-[11px] font-bold transition-colors">
+            Colar do PEC
+          </button>
+          <button type="button" onclick="parseHASPecExams({ fillFields: true })" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-100 text-[#005ca9] border border-blue-300 text-[11px] font-bold transition-colors">
+            Organizar
+          </button>
+          <button type="button" onclick="clearHASPecPaste()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 text-[11px] font-semibold transition-colors">
+            Limpar
+          </button>
+        </div>
+      </div>
+      <textarea id="has-pec-paste" rows="3" onpaste="scheduleHASPecParse()" placeholder="Cole aqui direto da tela Exames Avaliados do PEC (preenche CT/HDL no Risco CV e envia só as alterações ao Plano P)..." class="w-full rounded-xl border border-blue-200 bg-white px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#005ca9]"></textarea>
+      <div id="has-lab-summary" class="hidden rounded-xl border border-slate-200 bg-white p-3 space-y-2.5"></div>
+    </div>
+
     <div>
       <label class="block text-xs font-semibold text-slate-600 mb-1">Exames Complementares e Anotações Livres</label>
       <textarea id="has-notas" rows="2" placeholder="Ex: ECG sem sobrecarga, K+ 4.2, Cr 0.9, LDL 115..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#005ca9]"></textarea>
@@ -346,4 +369,166 @@ function applyHASPreset(key) {
   syncAllMedRowStyles('has');
   onTabContentChanged('has');
   showToast('Modelo HAS aplicado!');
+}
+
+let hasPasteTimer = null;
+function scheduleHASPecParse() {
+  clearTimeout(hasPasteTimer);
+  hasPasteTimer = setTimeout(() => {
+    parseHASPecExams({ fillFields: true, silentIfEmpty: true });
+  }, 60);
+}
+
+async function pasteHASPecFromClipboard() {
+  const ta = document.getElementById('has-pec-paste');
+  if (!ta) return;
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+      const text = await navigator.clipboard.readText();
+      if (!text || !text.trim()) {
+        showToast('Área de transferência vazia. Copie os exames no PEC primeiro.');
+        ta.focus();
+        return;
+      }
+      ta.value = text;
+      parseHASPecExams({ fillFields: true });
+      return;
+    }
+  } catch (e) {
+    // Fallback para Ctrl+V
+  }
+  ta.focus();
+  showToast('Use Ctrl+V dentro da caixa para colar os exames do PEC.');
+}
+
+function getHASActiveLabAnalysis() {
+  if (typeof evaluateDM2Labs !== 'function') return null;
+  const labs = Object.assign({}, state.hasParsedLabs || {});
+  if (!Object.keys(labs).length) return null;
+  const evalRes = evaluateDM2Labs(labs, {});
+  const disabled = state.hasDisabledAlerts || new Set();
+  const activeAltered = evalRes.altered.filter(item => !disabled.has(item.key));
+  return { ...evalRes, activeAltered };
+}
+
+function renderHASLabSummary(analysis) {
+  const box = document.getElementById('has-lab-summary');
+  if (!box) return;
+  if (!analysis || !analysis.allEvaluated.length) {
+    box.classList.add('hidden');
+    box.innerHTML = '';
+    return;
+  }
+
+  const prevIncludeO = !!document.getElementById('has-soap-include-labs-o')?.checked;
+  const disabled = state.hasDisabledAlerts || new Set();
+  const totalCount = analysis.allEvaluated.length;
+  const altCount = analysis.altered.length;
+  const activeCount = analysis.activeAltered.length;
+
+  const altHtml = altCount > 0 ? `
+    <div class="space-y-1.5">
+      <div class="flex flex-wrap items-center justify-between gap-1">
+        <span class="text-[11px] font-extrabold text-red-700 uppercase">Alterações para o Plano P (${activeCount}/${altCount} ativas)</span>
+        <span class="text-[10px] text-slate-500">Clique no chip para incluir/retirar do SOAP</span>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        ${analysis.altered.map(item => {
+          const isOff = disabled.has(item.key);
+          const tone = isOff
+            ? 'bg-slate-100 text-slate-400 border-slate-200 line-through'
+            : (item.severity === 'critical'
+              ? 'bg-red-100 text-red-900 border-red-300'
+              : item.severity === 'high'
+                ? 'bg-rose-50 text-rose-800 border-rose-300'
+                : 'bg-amber-50 text-amber-900 border-amber-300');
+          return `<button type="button" onclick="toggleHASLabAlert('${item.key}')" title="${escapeHtml(item.planAction)}" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold transition-colors ${tone}">
+            ${isOff ? '○' : '●'} ${escapeHtml(item.label)}: ${escapeHtml(item.valueText)} — ${escapeHtml(item.shortReason)}
+          </button>`;
+        }).join('')}
+      </div>
+    </div>
+  ` : `<div class="text-xs font-bold text-[#005ca9] bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-1.5">✓ Todos os exames identificados estão dentro das metas esperadas.</div>`;
+
+  const normHtml = analysis.normal.length > 0 ? `
+    <div>
+      <span class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Dentro da meta / normais (${analysis.normal.length})</span>
+      <div class="flex flex-wrap gap-1">
+        ${analysis.normal.map(item => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold">✓ ${escapeHtml(item.label)}: ${escapeHtml(item.valueText)}</span>`).join('')}
+      </div>
+    </div>
+  ` : '';
+
+  box.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
+      <span class="text-xs font-extrabold text-slate-800">${totalCount} exame(s) organizado(s) do PEC</span>
+      <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 cursor-pointer select-none">
+        <input id="has-soap-include-labs-o" type="checkbox" ${prevIncludeO ? 'checked' : ''} onchange="onTabContentChanged('has')" class="rounded border-slate-300 text-[#005ca9] focus:ring-[#005ca9]" />
+        Incluir resultados brutos no O
+      </label>
+    </div>
+    ${altHtml}
+    ${normHtml}
+  `;
+  box.classList.remove('hidden');
+}
+
+function toggleHASLabAlert(key) {
+  if (!state.hasDisabledAlerts) state.hasDisabledAlerts = new Set();
+  if (state.hasDisabledAlerts.has(key)) state.hasDisabledAlerts.delete(key);
+  else state.hasDisabledAlerts.add(key);
+  renderHASLabSummary(getHASActiveLabAnalysis());
+  onTabContentChanged('has');
+}
+
+function parseHASPecExams(opts = {}) {
+  const { fillFields = true, silentIfEmpty = false } = opts;
+  const ta = document.getElementById('has-pec-paste');
+  if (!ta || typeof parsePecLabText !== 'function') return;
+  const raw = ta.value.trim();
+  if (!raw) {
+    state.hasParsedLabs = {};
+    renderHASLabSummary(null);
+    if (!silentIfEmpty) showToast('Cole o texto dos exames do PEC antes de organizar.');
+    return;
+  }
+
+  const parsed = parsePecLabText(raw);
+  const labs = parsed.labs || {};
+  state.hasParsedLabs = labs;
+  if (state.hasDisabledAlerts) state.hasDisabledAlerts.clear();
+
+  if (fillFields) {
+    let cvChanged = false;
+    if (labs.ct) {
+      const ctEl = document.getElementById('cv-ct');
+      if (ctEl) { ctEl.value = Math.round(labs.ct.value); cvChanged = true; }
+    }
+    if (labs.hdl) {
+      const hdlEl = document.getElementById('cv-hdl');
+      if (hdlEl) { hdlEl.value = Math.round(labs.hdl.value); cvChanged = true; }
+    }
+    if (cvChanged && typeof calcRiscoCV === 'function') calcRiscoCV();
+  }
+
+  const analysis = getHASActiveLabAnalysis();
+  renderHASLabSummary(analysis);
+  onTabContentChanged('has');
+
+  const count = analysis ? analysis.allEvaluated.length : 0;
+  const altCount = analysis ? analysis.altered.length : 0;
+  if (count > 0) {
+    showToast(`${count} exame(s) organizado(s) na aba HAS (${altCount} alteração(ões) no Plano P).`);
+  } else {
+    showToast('Nenhum exame reconhecido no texto colado.');
+  }
+}
+
+function clearHASPecPaste() {
+  const ta = document.getElementById('has-pec-paste');
+  if (ta) ta.value = '';
+  state.hasParsedLabs = {};
+  if (state.hasDisabledAlerts) state.hasDisabledAlerts.clear();
+  renderHASLabSummary(null);
+  onTabContentChanged('has');
 }

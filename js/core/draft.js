@@ -58,6 +58,9 @@ function captureTabSnapshot(tab) {
     snap.prenatalSubtab = state.prenatalSubtab || 'rotina';
     snap.prenatalDisabledAlerts = Array.from(state.prenatalDisabledAlerts || []);
   }
+  if (tab === 'has') {
+    snap.hasDisabledAlerts = Array.from(state.hasDisabledAlerts || []);
+  }
   if (tab === 'vertigem') {
     snap.vertigemSindrome = state.vertigemSindrome || '';
   }
@@ -144,6 +147,18 @@ function restoreTabSnapshot(tab, snap) {
     if (typeof calcPAMedia === 'function') calcPAMedia();
     if (typeof calcIMC === 'function') calcIMC('has');
     if (typeof calcRiscoCV === 'function') calcRiscoCV();
+    if (typeof parseHASPecExams === 'function') {
+      const hasPaste = document.getElementById('has-pec-paste');
+      if (hasPaste && hasPaste.value.trim()) {
+        parseHASPecExams({ fillFields: false, silentIfEmpty: true });
+      }
+      if (Array.isArray(snap.hasDisabledAlerts)) {
+        state.hasDisabledAlerts = new Set(snap.hasDisabledAlerts);
+        if (typeof renderHASLabSummary === 'function' && typeof getHASActiveLabAnalysis === 'function') {
+          renderHASLabSummary(getHASActiveLabAnalysis());
+        }
+      }
+    }
   }
   if (tab === 'sm') {
     syncChipContainer('sm-chk-sintomas', 'sm', 'sintomas');

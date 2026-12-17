@@ -13,6 +13,19 @@ window.HUB_TABS.sm = `
     <p class="text-xs text-slate-600">Avaliação clínica, triagem PHQ-2/GAD-2, segurança psiquiátrica, psicofármacos do SUS e SOAP.</p>
   </div>
 
+  <!-- Modelos Rápidos de 1 Clique Saúde Mental -->
+  <div class="bg-indigo-50/70 rounded-2xl border border-indigo-200 p-3.5 sm:p-4 shadow-xs space-y-2">
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-xs font-extrabold text-indigo-800 uppercase tracking-wide">Modelos Rápidos (1 clique)</span>
+      <span class="text-[11px] text-indigo-800/80 hidden sm:inline">Pré-preenche sintomas, conduta e psicofármaco</span>
+    </div>
+    <div class="flex flex-wrap gap-1.5">
+      <button type="button" onclick="applySMPreset('ansiedadeEstavel')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-700 hover:text-white text-indigo-800 border border-indigo-200 text-xs font-bold transition-colors">Ansiedade Estável (Seguimento)</button>
+      <button type="button" onclick="applySMPreset('depressaoSeguimento')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-700 hover:text-white text-indigo-800 border border-indigo-200 text-xs font-bold transition-colors">Depressão (Seguimento)</button>
+      <button type="button" onclick="applySMPreset('inicioIsrs')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-700 hover:text-white text-indigo-800 border border-indigo-200 text-xs font-bold transition-colors">Início de ISRS + Psicoeducação</button>
+    </div>
+  </div>
+
   <!-- Banner de Alerta de Urgência Psiquiátrica -->
   <div id="sm-alert-banner" class="hidden bg-red-600 text-white rounded-2xl p-4 shadow-md flex items-start gap-3">
     <svg class="w-6 h-6 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -219,4 +232,28 @@ function clearExamePsiquico(toast = true) {
     if (typeof onTabContentChanged === 'function') onTabContentChanged('sm');
     showToast('Exame psíquico limpo.');
   }
+}
+
+function applySMPreset(key) {
+  const p = SM_PRESETS[key];
+  if (!p) return;
+  clearTab('sm', false);
+
+  applyChipsPreset('sm-chk-sintomas', 'sm', 'sintomas', p.sintomas || []);
+  applyChipsPreset('sm-chk-condutas', 'sm', 'condutas', p.condutas || []);
+
+  (p.medIdxs || []).forEach(idx => {
+    const chk = document.getElementById(`sm-med-chk-${idx}`);
+    if (chk) chk.checked = true;
+    if (p.medDoses && p.medDoses[idx]) {
+      const dEl = document.getElementById(`sm-med-dose-${idx}`);
+      if (dEl) dEl.value = p.medDoses[idx];
+    }
+  });
+
+  syncAllMedRowStyles('sm');
+  calcSMTriagem();
+  updateSMAlert();
+  onTabContentChanged('sm');
+  showToast('Modelo de Saúde Mental aplicado!');
 }
