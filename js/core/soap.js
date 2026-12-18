@@ -83,19 +83,6 @@ function formatPEC(arr) {
     .toUpperCase();
 }
 
-function formatPECMultiline(lines) {
-  return lines
-    .filter(Boolean)
-    .map(line => String(line)
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[\*\•\u2022—]/g, ' ')
-      .replace(/[ \t]+/g, ' ')
-      .trim()
-      .toUpperCase())
-    .join('\n');
-}
-
 function generateSOAP(tab, opts = {}) {
   const S = [], O = [], A = [], P = [];
 
@@ -471,70 +458,17 @@ function generateSOAP(tab, opts = {}) {
     const dmgCondutas = Array.from(state.checks.dmg.condutas);
     const dmgNotas = document.getElementById('dmg-notas').value.trim();
 
-    const dumRaw = document.getElementById('prenatal-dum')?.value || '';
-    const dumBr = dumRaw ? dumRaw.split('-').reverse().join('/') : '';
-    const igDumPart = state.prenatalIGText
-      ? `POR DUM DE ${dumBr || '___'} (${state.prenatalIGText})`
-      : 'POR DUM DE ___';
-    const igUsgPart = igUsg ? `POR USG DE ${igUsg}` : 'POR USG DE ___ COM ___';
-
-    const toxoShort = !exToxo
-      ? 'IMUNE / SUSCETIVEL'
-      : exToxo.includes('IMUNE')
-        ? 'IMUNE (IGG+ / IGM-)'
-        : exToxo.includes('SUSCETIVEL')
-          ? 'SUSCETIVEL (IGG- / IGM-)'
-          : exToxo.includes('IGM POSITIVO')
-            ? 'IGM POSITIVO (AGUDA / INICIAR ESPIRAMICINA)'
-            : exToxo;
-
-    const previasPeDmg = previas.filter(p => /pr[eé]-?ecl[aâ]mpsia|diabetes gestacional/i.test(p));
-    const previasOutras = previas.filter(p => !/pr[eé]-?ecl[aâ]mpsia|diabetes gestacional/i.test(p));
-    const gestAntStr = previasOutras.length
-      ? previasOutras.join(', ')
-      : 'GESTACAO, PARTO E PUERPERIO SEM/COM INTERCORRENCIAS, AMAMENTOU/NAO AMAMENTOU';
-    const peDmgAntStr = previasPeDmg.length
-      ? previasPeDmg.join(', ')
-      : (previas.some(p => /primigesta|sem intercorr/i.test(p)) ? 'NEGA' : '___');
-
-    const planejadaList = social.filter(s => /planejada/i.test(s));
-    const socialOutros = social.filter(s => !/planejada/i.test(s));
-    const planejadaStr = planejadaList.length ? planejadaList.join(', ') : '___';
-
-    const medsOutras = document.getElementById('prenatal-meds-outras')?.value.trim() || '';
-    const prevCheck = exames.filter(e => /citopatol/i.test(e));
-    const perfilParts = [...socialOutros, ...drogas];
-    const perfilStr = perfilParts.length
-      ? perfilParts.join(', ')
-      : 'CASADA/SOLTEIRA, MORA COM ___, TRABALHA COM ___, NEGA TABAGISMO, ETILISMO E USO DE DROGAS';
-
-    const sintomasParts = [];
-    if (queixas.length) sintomasParts.push(queixas.join(', '));
-    if (dmgAdesao.length) sintomasParts.push(`DMG: ${dmgAdesao.join(', ')}`);
-    if (alarme.length) sintomasParts.push(`SINAIS DE ALARME: ${alarme.join(', ')}`);
-    if (sNotas) sintomasParts.push(sNotas);
-    if (dmgNotas) sintomasParts.push(dmgNotas);
-    const sintomasStr = sintomasParts.length
-      ? sintomasParts.join('. ')
-      : 'PERGUNTAR SOBRE MOVIMENTACAO FETAL, CONTRACOES, PERDA DE LIQUIDO, CORRIMENTO, SANGRAMENTO VAGINAL, DISPAREUNIA, NAUSEAS E VOMITOS, SINTOMAS URINARIOS, EDEMA, DISPNEIA, DIURESE E EVACUACOES';
-
-    S.push(`IG: ${igDumPart} | ${igUsgPart}`);
-    S.push(`DPP: ${state.prenatalDPPText || '___'}`);
-    S.push(`GPCA (DATA): ${gpa || '___'}`);
-    S.push(`TIPO SANGUINEO: ${abo || '___'}`);
-    S.push(`TOXO: ${toxoShort}`);
-    S.push(`GESTACOES ANTERIORES: ${gestAntStr}`);
-    S.push(`PRE-ECLAMPSIA OU DMG EM GESTACOES ANTERIORES: ${peDmgAntStr}`);
-    S.push(`GESTACAO PLANEJADA/ACEITA: ${planejadaStr}`);
-    S.push(`COMORBIDADES/ISTS PREVIAS: ${comorb.length ? comorb.join(', ') : '___'}`);
-    S.push(`MEDICAMENTOS EM USO: ${medsOutras || '___'}`);
-    S.push(`SUPLEMENTACAO/PROFILAXIA: ${meds.length ? meds.join(', ') : '___'}`);
-    S.push('ALERGIA MEDICAMENTOSA: ___');
-    S.push(`PREVENTIVO: ${prevCheck.length ? prevCheck.join(', ') : '___'}`);
-    S.push(`SITUACAO VACINAL: ${vacinas.length ? vacinas.join(', ') : '___'}`);
-    S.push(`PERFIL PSICOSSOCIAL: ${perfilStr}`);
-    S.push('ATIVIDADE FISICA, ALIMENTACAO, SONO, INGESTA HIDRICA: ___');
-    S.push(`SINTOMAS E QUEIXAS: ${sintomasStr}`);
+    S.push(`CONSULTA DE PRE NATAL ${gpa ? gpa + ' ' : ''}${state.prenatalIGText ? 'IG DUM ' + state.prenatalIGText : ''}${igUsg ? ' IG USG ' + igUsg : ''}`);
+    if (state.prenatalDPPText) S.push(`DPP ${state.prenatalDPPText}`);
+    if (queixas.length) S.push(`EVOLUCAO E QUEIXAS: ${queixas.join(', ')}`);
+    if (comorb.length) S.push(`ANTECEDENTES PESSOAIS: ${comorb.join(', ')}`);
+    if (previas.length) S.push(`GESTACOES PREVIAS: ${previas.join(', ')}`);
+    if (drogas.length) S.push(`HABITOS E SUBSTANCIAS: ${drogas.join(', ')}`);
+    if (social.length) S.push(`CONTEXTO SOCIAL: ${social.join(', ')}`);
+    if (dmgAdesao.length) S.push(`ACOMPANHAMENTO DMG: ${dmgAdesao.join(', ')}`);
+    if (sNotas) S.push(sNotas);
+    if (dmgNotas) S.push(dmgNotas);
+    if (alarme.length) S.push(`SINAIS DE ALARME OBSTETRICO: ${alarme.join(', ')}`);
 
     O.push('EXAME FISICO OBSTETRICO REGISTRADO EM CAMPO PROPRIO DO PEC');
     if (abo) O.push(`TIPAGEM SANGUINEA ${abo}`);
@@ -717,7 +651,7 @@ function generateSOAP(tab, opts = {}) {
   }
 
   const generated = {
-    S: tab === 'prenatal' ? formatPECMultiline(S) : formatPEC(S),
+    S: formatPEC(S),
     O: formatPEC(O),
     A: formatPEC(A),
     P: formatPEC(P)
