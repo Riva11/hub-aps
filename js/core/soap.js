@@ -559,6 +559,16 @@ function generateSOAP(tab, opts = {}) {
     } else if (pnAnalysis && pnAnalysis.allEvaluated.length > 0 && pnAnalysis.activeAltered.length === 0 && !dmgPlanText && !state.prenatalSifPlanText) {
       P.push('EXAMES E SOROLOGIAS DE PRE NATAL SEM ALTERACOES - MANTIDO SEGUIMENTO HABITUAL');
     }
+    const hasToxoInExtra = pnExtraAltered.some(a => a.key === 'toxo');
+    if (exToxo && exToxo.includes('SUSCETIVEL') && !hasToxoInExtra) {
+      P.push('ORIENTADAS MEDIDAS DE PROFILAXIA CONTRA TOXOPLASMOSE (HIGIENIZAR FRUTAS E VERDURAS, EVITAR CARNE CRUA OU MALPASSADA E CONTATO COM FEZES DE GATO) E REPETICAO TRIMESTRAL DA SOROLOGIA');
+    }
+    const usgSt = state.prenatalUsgStatus || {};
+    const usgSol = [];
+    if (usgSt.t1 === 'SOLICITADO') usgSol.push('USG OBSTETRICA 1 TRIMESTRE (8-13S6D)');
+    if (usgSt.t2 === 'SOLICITADO') usgSol.push('USG MORFOLOGICA 2 TRIMESTRE (20-24S)');
+    if (usgSt.t3 === 'SOLICITADO') usgSol.push('USG OBSTETRICA 3 TRIMESTRE (32-36S)');
+    if (usgSol.length) P.push(`SOLICITADA ${usgSol.join(', ')} PELO SUS`);
     if (dmgPlanText) P.push(dmgPlanText);
     if (state.dmgInsulinPlanText) P.push(state.dmgInsulinPlanText);
     if (dmgCondutas.length) P.push(`CONDUTAS DMG: ${dmgCondutas.join(', ')}`);
@@ -857,6 +867,11 @@ function clearTab(tab, showMsg = true) {
     document.getElementById('prenatal-ig-badge').classList.add('hidden');
     document.getElementById('prenatal-abo').value = '';
     document.getElementById('prenatal-risco').value = 'RISCO HABITUAL';
+    state.prenatalUsgStatus = { t1: '', t2: '', t3: '' };
+    state.prenatalWeeks = null;
+    if (typeof syncPrenatalUsgUI === 'function') syncPrenatalUsgUI();
+    if (typeof updatePrenatalUsgHighlight === 'function') updatePrenatalUsgHighlight();
+    if (typeof syncPrenatalToxoQuickUI === 'function') syncPrenatalToxoQuickUI();
     document.getElementById('prenatal-sif-estagio').value = '';
     document.getElementById('prenatal-sif-tr').value = '';
     ['pn-ex-hiv', 'pn-ex-sifilis', 'pn-ex-hepb', 'pn-ex-hepc', 'pn-ex-toxo', 'pn-ex-coombs', 'pn-ex-eas', 'pn-ex-uroc'].forEach(id => {

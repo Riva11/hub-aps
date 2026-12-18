@@ -57,6 +57,7 @@ function captureTabSnapshot(tab) {
     snap.prenatalTri = state.prenatalTri;
     snap.prenatalSubtab = state.prenatalSubtab || 'rotina';
     snap.prenatalDisabledAlerts = Array.from(state.prenatalDisabledAlerts || []);
+    snap.prenatalUsgStatus = Object.assign({ t1: '', t2: '', t3: '' }, state.prenatalUsgStatus || {});
   }
   if (tab === 'has') {
     snap.hasDisabledAlerts = Array.from(state.hasDisabledAlerts || []);
@@ -235,6 +236,12 @@ function restoreTabSnapshot(tab, snap) {
     } else {
       state.prenatalParsedLabs = {};
     }
+    if (snap.prenatalUsgStatus && typeof snap.prenatalUsgStatus === 'object') {
+      state.prenatalUsgStatus = Object.assign({ t1: '', t2: '', t3: '' }, snap.prenatalUsgStatus);
+    }
+    if (typeof syncPrenatalUsgUI === 'function') syncPrenatalUsgUI();
+    if (typeof updatePrenatalUsgHighlight === 'function') updatePrenatalUsgHighlight();
+    if (typeof syncPrenatalToxoQuickUI === 'function') syncPrenatalToxoQuickUI();
     if (typeof refreshPrenatalLabSummary === 'function') refreshPrenatalLabSummary();
   }
   if (tab === 'vertigem') {

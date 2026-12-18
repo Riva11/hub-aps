@@ -74,6 +74,8 @@ const state = {
   dmgInsulinPlanText: '',
   prenatalParsedLabs: {},
   prenatalDisabledAlerts: new Set(),
+  prenatalUsgStatus: { t1: '', t2: '', t3: '' },
+  prenatalWeeks: null,
   hasParsedLabs: {},
   hasDisabledAlerts: new Set(),
   vertigemSindrome: '',

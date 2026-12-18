@@ -88,7 +88,7 @@ window.HUB_TABS.prenatal = `
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1">IG pela USG (opcional)</label>
-        <input id="prenatal-ig-usg" type="text" placeholder="Ex: 24s3d" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-pink-600" />
+        <input id="prenatal-ig-usg" type="text" oninput="updatePrenatalUsgHighlight()" placeholder="Ex: 24s3d" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-pink-600" />
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1">Tipagem ABO / Rh</label>
@@ -113,6 +113,69 @@ window.HUB_TABS.prenatal = `
       </div>
     </div>
 
+    <!-- Status Rápido de Toxoplasmose (sincronizado com Exames e Plano P) -->
+    <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-3 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-extrabold text-amber-900 uppercase tracking-wide">Toxoplasmose na Gestação</span>
+        <div class="flex flex-wrap gap-1.5" id="pn-toxo-quick-btns">
+          <button type="button" data-toxo="IGG POSITIVO / IGM NEGATIVO (IMUNE)" onclick="setPrenatalToxoQuick('IGG POSITIVO / IGM NEGATIVO (IMUNE)')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-emerald-50 text-slate-700 text-[11px] font-bold transition-colors">Imune (IgG+ / IgM-)</button>
+          <button type="button" data-toxo="IGG NEGATIVO / IGM NEGATIVO (SUSCETIVEL)" onclick="setPrenatalToxoQuick('IGG NEGATIVO / IGM NEGATIVO (SUSCETIVEL)')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-amber-100 text-slate-700 text-[11px] font-bold transition-colors">Suscetível (IgG- / IgM-)</button>
+          <button type="button" data-toxo="IGM POSITIVO - INICIAR ESPIRAMICINA E AVIDEZ" onclick="setPrenatalToxoQuick('IGM POSITIVO - INICIAR ESPIRAMICINA E AVIDEZ')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-red-100 text-slate-700 text-[11px] font-bold transition-colors">IgM+ (Aguda)</button>
+          <button type="button" data-toxo="PENDENTE" onclick="setPrenatalToxoQuick('PENDENTE')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 text-[11px] font-semibold transition-colors">Pendente</button>
+        </div>
+      </div>
+      <p id="pn-toxo-quick-note" class="hidden text-[11px] font-semibold text-amber-900 bg-amber-100/80 border border-amber-300 rounded-lg px-2.5 py-1.5"></p>
+    </div>
+
+    <!-- Controle de Ultrassom pelo SUS (Janelas por Semanas — sem campo de laudo) -->
+    <div class="rounded-xl border border-pink-200 bg-pink-50/40 p-3.5 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-extrabold text-pink-800 uppercase tracking-wide">Ultrassom pelo SUS — Controle de Semanas</span>
+          <span class="text-[11px] text-slate-500 ml-1.5 hidden sm:inline">Marque o status para não perder a janela (resultado vai direto no PEC)</span>
+        </div>
+        <span id="pn-usg-ig-hint" class="text-[11px] font-bold text-pink-800"></span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <div id="pn-usg-card-t1" class="rounded-xl border border-slate-200 bg-white p-2.5 space-y-1.5 transition-all">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-extrabold text-slate-800">1º Trim (8–13s6d)</span>
+            <span id="pn-usg-badge-t1" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full"></span>
+          </div>
+          <p class="text-[11px] text-slate-500">Datação (CCN), vitalidade, TN (11–13s6d)</p>
+          <div class="flex gap-1 pt-0.5">
+            <button type="button" data-usg="t1" data-st="FEITO" onclick="setPrenatalUsgStatus('t1','FEITO')" class="flex-1 px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-600 hover:bg-emerald-50">Feito</button>
+            <button type="button" data-usg="t1" data-st="SOLICITADO" onclick="setPrenatalUsgStatus('t1','SOLICITADO')" class="flex-1 px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-600 hover:bg-amber-50">Solicitado</button>
+            <button type="button" data-usg="t1" data-st="PENDENTE" onclick="setPrenatalUsgStatus('t1','PENDENTE')" class="flex-1 px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-600 hover:bg-rose-50">Pendente</button>
+          </div>
+        </div>
+        <div id="pn-usg-card-t2" class="rounded-xl border border-slate-200 bg-white p-2.5 space-y-1.5 transition-all">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-extrabold text-slate-800">Morfológica (20–24s)</span>
+            <span id="pn-usg-badge-t2" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full"></span>
+          </div>
+          <p class="text-[11px] text-slate-500">Anatomia fetal, placenta, colo uterino</p>
+          <div class="flex gap-1 pt-0.5">
+            <button type="button" data-usg="t2" data-st="FEITO" onclick="setPrenatalUsgStatus('t2','FEITO')" class="flex-1 px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-600 hover:bg-emerald-50">Feito</button>
+            <button type="button" data-usg="t2" data-st="SOLICITADO" onclick="setPrenatalUsgStatus('t2','SOLICITADO')" class="flex-1 px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-600 hover:bg-amber-50">Solicitado</button>
+            <button type="button" data-usg="t2" data-st="PENDENTE" onclick="setPrenatalUsgStatus('t2','PENDENTE')" class="flex-1 px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-600 hover:bg-rose-50">Pendente</button>
+          </div>
+        </div>
+        <div id="pn-usg-card-t3" class="rounded-xl border border-slate-200 bg-white p-2.5 space-y-1.5 transition-all">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-extrabold text-slate-800">3º Trim (32–36s)</span>
+            <span id="pn-usg-badge-t3" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full"></span>
+          </div>
+          <p class="text-[11px] text-slate-500">Crescimento fetal, ILA, apresentação</p>
+          <div class="flex gap-1 pt-0.5">
+            <button type="button" data-usg="t3" data-st="FEITO" onclick="setPrenatalUsgStatus('t3','FEITO')" class="flex-1 px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-600 hover:bg-emerald-50">Feito</button>
+            <button type="button" data-usg="t3" data-st="SOLICITADO" onclick="setPrenatalUsgStatus('t3','SOLICITADO')" class="flex-1 px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-600 hover:bg-amber-50">Solicitado</button>
+            <button type="button" data-usg="t3" data-st="PENDENTE" onclick="setPrenatalUsgStatus('t3','PENDENTE')" class="flex-1 px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-600 hover:bg-rose-50">Pendente</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Guia Rápido do Trimestre -->
     <div class="bg-pink-50/70 rounded-xl border border-pink-200 p-3.5 space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -129,27 +192,34 @@ window.HUB_TABS.prenatal = `
 
   <!-- Queixas Comuns, Antecedentes (S Completo) e Sinais de Alarme Obstétrico -->
   <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
-    <h3 class="text-sm font-bold text-pink-700 uppercase tracking-wide">Anamnese Completa (Subjetivo — S)</h3>
+    <h3 class="text-sm font-bold text-pink-700 uppercase tracking-wide">Anamnese da Consulta (Subjetivo — S)</h3>
     <div>
       <p class="text-xs font-semibold text-slate-600 mb-2">Sintomas / Evolução Gestacional</p>
       <div id="prenatal-chk-queixas" class="flex flex-wrap gap-2"></div>
     </div>
-    <div class="pt-2 border-t border-slate-200">
-      <p class="text-xs font-semibold text-slate-600 mb-2">Comorbidades / Antecedentes Pessoais</p>
-      <div id="prenatal-chk-comorb" class="flex flex-wrap gap-2"></div>
-    </div>
-    <div class="pt-2 border-t border-slate-200">
-      <p class="text-xs font-semibold text-slate-600 mb-2">Doenças / Intercorrências em Gestações Prévias</p>
-      <div id="prenatal-chk-previas" class="flex flex-wrap gap-2"></div>
-    </div>
-    <div class="pt-2 border-t border-slate-200">
-      <p class="text-xs font-semibold text-slate-600 mb-2">Hábitos e Uso de Substâncias / Drogas</p>
-      <div id="prenatal-chk-drogas" class="flex flex-wrap gap-2"></div>
-    </div>
-    <div class="pt-2 border-t border-slate-200">
-      <p class="text-xs font-semibold text-slate-600 mb-2">Contexto Social e Rede de Apoio</p>
-      <div id="prenatal-chk-social" class="flex flex-wrap gap-2"></div>
-    </div>
+    <details class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+      <summary class="text-xs font-bold text-slate-700 cursor-pointer select-none">
+        Antecedentes Pessoais, Gestações Prévias, Hábitos e Contexto Social (expandir na 1ª consulta)
+      </summary>
+      <div class="mt-3 space-y-3 pt-2 border-t border-slate-200">
+        <div>
+          <p class="text-xs font-semibold text-slate-600 mb-2">Comorbidades / Antecedentes Pessoais</p>
+          <div id="prenatal-chk-comorb" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div class="pt-2 border-t border-slate-200">
+          <p class="text-xs font-semibold text-slate-600 mb-2">Doenças / Intercorrências em Gestações Prévias</p>
+          <div id="prenatal-chk-previas" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div class="pt-2 border-t border-slate-200">
+          <p class="text-xs font-semibold text-slate-600 mb-2">Hábitos e Uso de Substâncias / Drogas</p>
+          <div id="prenatal-chk-drogas" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div class="pt-2 border-t border-slate-200">
+          <p class="text-xs font-semibold text-slate-600 mb-2">Contexto Social e Rede de Apoio</p>
+          <div id="prenatal-chk-social" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+    </details>
     <div>
       <label class="block text-xs font-semibold text-slate-600 mb-1">Outras Informações do Subjetivo (comorbidades, medicações prévias, social)</label>
       <textarea id="prenatal-s-notas" rows="2" placeholder="Ex: Nega alergias, mora com companheiro, trabalho em pé, cesárea prévia há 4 anos sem intercorrências..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-pink-600"></textarea>
@@ -161,13 +231,14 @@ window.HUB_TABS.prenatal = `
   </div>
 
   <!-- Rastreio Automático: Profilaxia de Pré-Eclâmpsia e PNAR -->
-  <div class="bg-pink-50/60 rounded-2xl border border-pink-200 p-4 sm:p-5 shadow-sm space-y-4">
-    <div class="flex flex-wrap items-center justify-between gap-2">
+  <details class="bg-pink-50/60 rounded-2xl border border-pink-200 p-4 sm:p-5 shadow-sm">
+    <summary class="cursor-pointer select-none flex flex-wrap items-center justify-between gap-2">
       <div>
-        <h3 class="text-sm font-extrabold text-pink-800 uppercase tracking-wide">Rastreio: Profilaxia de Pré-Eclâmpsia e Alto Risco (PNAR)</h3>
-        <p class="text-xs text-slate-600 mt-0.5">Marque os fatores presentes para cálculo automático de indicação de AAS (profilaxia de pré-eclâmpsia) e encaminhamento ao PNAR.</p>
+        <h3 class="text-sm font-extrabold text-pink-800 uppercase tracking-wide inline">Rastreio: Profilaxia de Pré-Eclâmpsia (AAS) e Alto Risco (PNAR)</h3>
+        <p class="text-xs text-slate-600 mt-0.5">Clique para expandir os fatores de risco de AAS (12–36s) e encaminhamento ao PNAR.</p>
       </div>
-    </div>
+    </summary>
+    <div class="mt-4 space-y-4">
 
     <div class="space-y-3">
       <div>
@@ -201,7 +272,8 @@ window.HUB_TABS.prenatal = `
       </div>
       <p id="pn-risk-detail" class="text-[11px] text-slate-600 leading-relaxed"></p>
     </div>
-  </div>
+    </div>
+  </details>
 
   <!-- Exames de Rotina e Vacinação (SUS) -->
   <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-5">
@@ -716,6 +788,8 @@ function calcPrenatalIG() {
     badge.classList.add('hidden');
     state.prenatalIGText = '';
     state.prenatalDPPText = '';
+    state.prenatalWeeks = null;
+    if (typeof updatePrenatalUsgHighlight === 'function') updatePrenatalUsgHighlight();
     return;
   }
   const dum = new Date(dumVal + 'T12:00:00');
@@ -728,6 +802,8 @@ function calcPrenatalIG() {
     badge.classList.remove('hidden');
     state.prenatalIGText = '';
     state.prenatalDPPText = '';
+    state.prenatalWeeks = null;
+    if (typeof updatePrenatalUsgHighlight === 'function') updatePrenatalUsgHighlight();
     return;
   }
 
@@ -738,6 +814,7 @@ function calcPrenatalIG() {
 
   state.prenatalIGText = `${weeks} SEMANAS E ${days} DIAS`;
   state.prenatalDPPText = dppStr;
+  state.prenatalWeeks = weeks;
 
   badge.textContent = `IG: ${weeks}s${days}d • DPP: ${dppStr}`;
   badge.classList.remove('hidden');
@@ -745,6 +822,7 @@ function calcPrenatalIG() {
   if (weeks < 14) selectPrenatalTrimestre(1);
   else if (weeks < 28) selectPrenatalTrimestre(2);
   else selectPrenatalTrimestre(3);
+  if (typeof updatePrenatalUsgHighlight === 'function') updatePrenatalUsgHighlight();
 }
 
 function updatePrenatalAlert() {
@@ -1524,6 +1602,7 @@ function refreshPrenatalLabSummary() {
     </label>
   `;
 
+  if (typeof syncPrenatalToxoQuickUI === 'function') syncPrenatalToxoQuickUI();
   return analysis;
 }
 
@@ -1543,4 +1622,131 @@ function clearPrenatalPecPaste() {
   refreshPrenatalLabSummary();
   if (typeof onTabContentChanged === 'function') onTabContentChanged('prenatal');
   showToast('Área de colagem do PEC limpa.');
+}
+
+function setPrenatalToxoQuick(val) {
+  const sel = document.getElementById('pn-ex-toxo');
+  if (sel) {
+    sel.value = (sel.value === val) ? '' : val;
+  }
+  syncPrenatalToxoQuickUI();
+  refreshPrenatalLabSummary();
+  if (typeof onTabContentChanged === 'function') onTabContentChanged('prenatal');
+}
+
+function syncPrenatalToxoQuickUI() {
+  const sel = document.getElementById('pn-ex-toxo');
+  const val = sel ? sel.value : '';
+  const container = document.getElementById('pn-toxo-quick-btns');
+  if (container) {
+    container.querySelectorAll('button[data-toxo]').forEach(btn => {
+      const active = btn.dataset.toxo === val && val !== '';
+      btn.className = active
+        ? (val.includes('IMUNE')
+          ? 'px-2.5 py-1 rounded-lg border border-emerald-600 bg-emerald-600 text-white text-[11px] font-extrabold transition-colors'
+          : val.includes('SUSCETIVEL')
+            ? 'px-2.5 py-1 rounded-lg border border-amber-600 bg-amber-600 text-white text-[11px] font-extrabold transition-colors'
+            : val.includes('IGM POSITIVO')
+              ? 'px-2.5 py-1 rounded-lg border border-red-600 bg-red-600 text-white text-[11px] font-extrabold transition-colors'
+              : 'px-2.5 py-1 rounded-lg border border-slate-600 bg-slate-600 text-white text-[11px] font-extrabold transition-colors')
+        : 'px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-bold transition-colors';
+    });
+  }
+  const note = document.getElementById('pn-toxo-quick-note');
+  if (note) {
+    if (val.includes('SUSCETIVEL')) {
+      note.textContent = '⚠ Gestante SUSCETÍVEL: orientação de medidas de prevenção (higienizar frutas/verduras, evitar carne crua e contato com fezes de gato) + repetição trimestral será incluída automaticamente no Plano (P).';
+      note.classList.remove('hidden');
+    } else if (val.includes('IGM POSITIVO')) {
+      note.textContent = '🚨 IgM POSITIVO: iniciar Espiramicina imediatamente, solicitar Avidez de IgG, notificar e encaminhar ao PNAR.';
+      note.classList.remove('hidden');
+    } else {
+      note.classList.add('hidden');
+      note.textContent = '';
+    }
+  }
+}
+
+function getPrenatalWeeksNumber() {
+  const igUsg = document.getElementById('prenatal-ig-usg')?.value.trim() || '';
+  if (igUsg) {
+    const m = igUsg.match(/(\d{1,2})/);
+    if (m) {
+      const w = parseInt(m[1], 10);
+      if (w >= 4 && w <= 44) return w;
+    }
+  }
+  return (typeof state.prenatalWeeks === 'number') ? state.prenatalWeeks : null;
+}
+
+function setPrenatalUsgStatus(slot, st) {
+  if (!state.prenatalUsgStatus) state.prenatalUsgStatus = { t1: '', t2: '', t3: '' };
+  state.prenatalUsgStatus[slot] = (state.prenatalUsgStatus[slot] === st) ? '' : st;
+  syncPrenatalUsgUI();
+  updatePrenatalUsgHighlight();
+  if (typeof onTabContentChanged === 'function') onTabContentChanged('prenatal');
+}
+
+function syncPrenatalUsgUI() {
+  const stMap = state.prenatalUsgStatus || { t1: '', t2: '', t3: '' };
+  ['t1', 't2', 't3'].forEach(slot => {
+    const cur = stMap[slot] || '';
+    document.querySelectorAll(`button[data-usg="${slot}"]`).forEach(btn => {
+      const st = btn.dataset.st;
+      const active = cur === st;
+      if (active) {
+        btn.className = st === 'FEITO'
+          ? 'flex-1 px-2 py-1 rounded-lg border border-emerald-600 bg-emerald-600 text-white text-[11px] font-extrabold'
+          : st === 'SOLICITADO'
+            ? 'flex-1 px-2 py-1 rounded-lg border border-amber-600 bg-amber-600 text-white text-[11px] font-extrabold'
+            : 'flex-1 px-2 py-1 rounded-lg border border-rose-600 bg-rose-600 text-white text-[11px] font-extrabold';
+      } else {
+        btn.className = 'flex-1 px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-600 hover:bg-slate-100';
+      }
+    });
+  });
+}
+
+function updatePrenatalUsgHighlight() {
+  const weeks = getPrenatalWeeksNumber();
+  const stMap = state.prenatalUsgStatus || { t1: '', t2: '', t3: '' };
+  const hint = document.getElementById('pn-usg-ig-hint');
+  if (hint) {
+    hint.textContent = weeks !== null ? `IG atual: ${weeks} semanas` : '';
+  }
+
+  const windows = [
+    { slot: 't1', min: 8, max: 13 },
+    { slot: 't2', min: 20, max: 24 },
+    { slot: 't3', min: 32, max: 36 }
+  ];
+
+  windows.forEach(({ slot, min, max }) => {
+    const card = document.getElementById(`pn-usg-card-${slot}`);
+    const badge = document.getElementById(`pn-usg-badge-${slot}`);
+    if (!card || !badge) return;
+    const cur = stMap[slot] || '';
+
+    card.classList.remove('ring-2', 'ring-pink-500', 'border-pink-400', 'ring-amber-400', 'border-emerald-300', 'bg-emerald-50/40');
+    badge.classList.add('hidden');
+
+    if (cur === 'FEITO') {
+      card.classList.add('border-emerald-300', 'bg-emerald-50/40');
+      badge.textContent = '✓ Feito';
+      badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+      return;
+    }
+
+    if (weeks !== null) {
+      if (weeks >= min && weeks <= max) {
+        card.classList.add('ring-2', 'ring-pink-500', 'border-pink-400');
+        badge.textContent = 'NA JANELA AGORA';
+        badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-pink-600 text-white';
+      } else if (weeks > max && cur !== 'SOLICITADO') {
+        card.classList.add('ring-2', 'ring-amber-400');
+        badge.textContent = 'Conferir / Passou';
+        badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900';
+      }
+    }
+  });
 }
