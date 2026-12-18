@@ -532,7 +532,8 @@ function generateSOAP(tab, opts = {}) {
     if (state.dmgHgtSummaryText) O.push(state.dmgHgtSummaryText);
     if (vacinas.length) O.push(`VACINACAO: ${vacinas.join(', ')}`);
 
-    A.push(`GESTACAO EM ACOMPANHAMENTO DE PRE NATAL ${risco}`);
+    const effectiveRisco = state.prenatalPNARIndicado ? 'ALTO RISCO COMPARTILHADO PNAR' : risco;
+    A.push(`GESTACAO EM ACOMPANHAMENTO DE PRE NATAL ${effectiveRisco}`);
     const dmgEvalText = state.dmgDiagEvalText || state.prenatalDMGEvalText;
     if (dmgEvalText) A.push(dmgEvalText);
     if (state.prenatalPEText) A.push(state.prenatalPEText);

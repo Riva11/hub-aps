@@ -863,10 +863,12 @@ function evalPrenatalRisk() {
     pnarBadge.className = 'inline-block px-2.5 py-0.5 rounded-full bg-red-600 text-white ml-1';
     const motivosPNAR = Array.from(new Set([...peAlto, ...pnarExtra])).join(', ');
     state.prenatalPNARText = `CRITERIO PARA PRE NATAL DE ALTO RISCO PNAR (${motivosPNAR})`;
+    const riscoEl = document.getElementById('prenatal-risco');
+    if (riscoEl) riscoEl.value = 'ALTO RISCO COMPARTILHADO PNAR';
   } else {
     pnarBadge.textContent = 'Risco Habitual (Seguimento na UBS)';
     pnarBadge.className = 'inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 ml-1';
-    state.prenatalPNARText = 'SEM CRITERIOS DE ENCAMINHAMENTO AO PNAR NO MOMENTO MANTIDO RISCO HABITUAL NA UBS';
+    state.prenatalPNARText = '';
   }
 
   if (detail) {
