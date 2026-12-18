@@ -553,11 +553,18 @@ function generateSOAP(tab, opts = {}) {
       !(item.key === 'glicemia' && dmgPlanText) &&
       !(item.key === 'sifilis' && state.prenatalSifPlanText)
     );
+    const normalNonPending = (pnAnalysis && Array.isArray(pnAnalysis.normal))
+      ? pnAnalysis.normal.filter(n => n.shortReason !== 'Pendente' && n.key !== 'abo')
+      : [];
+    const hasExameConflictOrDup = exames.some(e => {
+      const low = e.toLowerCase();
+      return low.includes('sem alterações') || low.includes('solicitada rotina');
+    });
     if (pnExtraAltered.length > 0) {
       const altStr = pnExtraAltered.map(a => `${a.label} ${a.valueText} (${a.planAction})`).join('; ');
       P.push(`PRINCIPAIS ALTERACOES DE EXAMES E CONDUTA: ${altStr}`);
-    } else if (pnAnalysis && pnAnalysis.allEvaluated.length > 0 && pnAnalysis.activeAltered.length === 0 && !dmgPlanText && !state.prenatalSifPlanText) {
-      P.push('EXAMES E SOROLOGIAS DE PRE NATAL SEM ALTERACOES - MANTIDO SEGUIMENTO HABITUAL');
+    } else if (pnAnalysis && normalNonPending.length >= 2 && pnAnalysis.activeAltered.length === 0 && !dmgPlanText && !state.prenatalSifPlanText && !hasExameConflictOrDup) {
+      P.push('EXAMES E SOROLOGIAS DE PRE NATAL CONFERIDOS SEM ALTERACOES');
     }
     const hasToxoInExtra = pnExtraAltered.some(a => a.key === 'toxo');
     if (exToxo && exToxo.includes('SUSCETIVEL') && !hasToxoInExtra) {
