@@ -1211,7 +1211,7 @@ function parsePrenatalInlineAliases(lineNorm) {
     { key: 'toxo', re: /\b(?:anti-?\s*toxo(?:plasma|plasmose)?|toxoplasmose|toxo)\b/g },
     { key: 'coombs', re: /\b(?:coombs\s+indireto|pesquisa\s+de\s+anticorpos\s+irregulares|coombs|\bpai)\b/g },
     { key: 'totg', re: /\b(?:teste\s+oral\s+de\s+tolerancia\s+a\s+glicose|curva\s+glicemica|totg(?:\s*75\s*g?)?|ttog(?:\s*75\s*g?)?)\b/g },
-    { key: 'gj', re: /\b(?:glicemia\s+(?:de|em)\s+jejum|glicose\s+(?:de|em)\s+jejum|dosagem\s+de\s+glicose|glicemia\s+jejum|glicose\s+jejum|gj)\b/g },
+    { key: 'gj', re: /\b(?:glicemia\s+(?:de|em)\s+jejum|glicose\s+(?:de|em)\s+jejum|dosagem\s+de\s+glicose|glicemia\s+jejum|glicose\s+jejum|glicemia|glicose|gj)\b/g },
     { key: 'hb', re: /\b(?:hemoglobina(?!\s+(?:glicada|glicosilada|a1c))|hb(?!\s*a1c))\b/g },
     { key: 'ht', re: /\b(?:hematocrito|htc|ht)\b/g },
     { key: 'plaquetas', re: /\b(?:plaquetas|plaq\.?|plqt\.?)\b/g },
@@ -1393,7 +1393,7 @@ function parsePrenatalPecText(rawText) {
     }
     if (nitritoPos || estPos || leucoQualPos || leucoCampoAlta || bactAlta || leucoNumAlta || /\balterad[oa]\b/.test(seg)) {
       labs.eas = 'ALTERADO (LEUCOCITURIA / NITRITO)';
-    } else if (!labs.eas && /\b(?:normal|sem\s+alteracoes)\b/.test(seg)) {
+    } else if (!labs.eas && /\b(?:normal|sem\s+alteracoes|inocente|limpo|ndn)\b/.test(seg)) {
       labs.eas = 'NORMAL';
     } else if (!labs.eas && /\b(?:pendente|aguardando)\b/.test(seg)) {
       labs.eas = 'PENDENTE';
