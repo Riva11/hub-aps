@@ -375,17 +375,19 @@ function generateSOAP(tab, opts = {}) {
     if (geral.length) S.push(geral.join(', '));
     if (notas) S.push(notas);
 
-    if (peso) O.push(`PESO ${peso} KG`);
-    if (est) O.push(`ESTATURA ${est} CM`);
-    if (pc) O.push(`PERIMETRO CEFALICO ${pc} CM`);
-    O.push('EXAME FISICO: CRIANCA EM BOM ESTADO GERAL, ATIVA, REATIVA, CORADA, HIDRATADA, ACIANOTICA, ANICTERICA, AFEBRIL, EUPNEICA, FONTANELA ANTERIOR NORMOTENSA, AR: MV PRESENTE BILATERALMENTE SEM RUIDOS ADVENTICIOS, ACV: RCR EM 2T BNF SEM SOPROS, ABDOME FLACIDO INDOLOR RHA+ SEM VISCEROMEGALIAS');
+    const antro = [peso ? `PESO ${peso} KG` : '', est ? `EST ${est} CM` : '', pc ? `PC ${pc} CM` : ''].filter(Boolean).join(' | ');
+    if (antro) O.push(antro);
+    O.push('EXAME FISICO: BEG, ATIVA, REATIVA, CHAAA, EUPNEICA, FONTANELA ANTERIOR NORMOTENSA');
+    O.push('AR: MV+ BILATERALMENTE, SEM RA');
+    O.push('ACV: RCR 2T, BNF, SEM SOPROS');
+    O.push('ABD: FLACIDO, INDOLOR, RHA+, SEM VISCEROMEGALIAS');
     if (pezinho) {
       O.push(`TESTE DO PEZINHO: ${pezinho}${pezinhoObs ? ' (' + pezinhoObs + ')' : ''}`);
     }
     const marcosOk = Object.keys(state.pueriMarcosStatus).filter(k => state.pueriMarcosStatus[k] === 'ok');
     const marcosAlt = Object.keys(state.pueriMarcosStatus).filter(k => state.pueriMarcosStatus[k] === 'alerta');
-    if (marcosOk.length) O.push(`MARCOS DO DESENVOLVIMENTO ATINGIDOS: ${marcosOk.join(', ')}`);
-    if (marcosAlt.length) O.push(`MARCOS EM ALERTA PARA ACOMPANHAMENTO: ${marcosAlt.join(', ')}`);
+    if (marcosOk.length) O.push(`MARCOS OK: ${marcosOk.join(', ')}`);
+    if (marcosAlt.length) O.push(`MARCOS EM ALERTA: ${marcosAlt.join(', ')}`);
 
     A.push(marcosAlt.length
       ? `PUERICULTURA ${idadeLbl} COM SINAIS DE ALERTA NO DESENVOLVIMENTO PARA REAVALIACAO`
@@ -694,7 +696,7 @@ function generateSOAP(tab, opts = {}) {
 
   const generated = {
     S: formatPEC(S),
-    O: formatPEC(O),
+    O: formatPECParagraphs(O),
     A: formatPEC(A),
     P: formatPECParagraphs(P)
   };
