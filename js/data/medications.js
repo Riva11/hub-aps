@@ -54,7 +54,7 @@ const MEDS_WITH_DOSE = {
   ],
   puericultura: [
     { name: 'Vitamina D (Colecalciferol 200 UI/gota)', defaultDose: '2 gotas VO 1x/dia (400 UI)' },
-    { name: 'Sulfato Ferroso 25 mg/mL (PNSF)', defaultDose: '10 gotas (0,5 mL) VO 1x/dia longe das refeições' },
+    { name: 'Sulfato Ferroso 25 mg/mL (PNSF)', defaultDose: '12 gotas VO 1x/dia longe das refeições' },
     { name: 'Soro Fisiológico 0,9% nasal', defaultDose: 'Lavagem nasal com seringa conforme necessidade' },
     { name: 'Pomada para prevenção de assaduras', defaultDose: 'Aplicar camada fina a cada troca de fraldas' },
     { name: 'Paracetamol gotas 200 mg/mL', defaultDose: '1 gota/kg VO até 6/6h se febre ou dor' }

@@ -161,9 +161,9 @@ const CHECKLIST_DATA = {
       'Crescimento ponderoestatural adequado nas curvas'
     ],
     ferro: [
-      'PNSF: Iniciado 1º ciclo de Sulfato Ferroso (6 a 9 meses — 10–12,5mg Fe/dia)',
+      'PNSF: Iniciado 1º ciclo de Sulfato Ferroso (6 a 9 meses — 12 gotas VO 1x/dia)',
       'PNSF: Em pausa programada de Sulfato Ferroso (9 a 12 meses)',
-      'PNSF: Iniciado 2º ciclo de Sulfato Ferroso (12 a 15 meses — 10–12,5mg Fe/dia)',
+      'PNSF: Iniciado 2º ciclo de Sulfato Ferroso (12 a 15 meses — 12 gotas VO 1x/dia)',
       'PNSF: Ciclos de ferro profilático concluídos',
       'Prematuro / Baixo peso — esquema individualizado de ferro (início 30 dias)'
     ]

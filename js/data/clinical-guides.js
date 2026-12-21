@@ -43,7 +43,7 @@ const PUERI_DATA = {
     marcos: ['Senta com apoio (ou brevemente sem apoio)', 'Rola nos dois sentidos', 'Transfere objetos de uma mão para outra', 'Vira a cabeça em direção ao som / balbucia'],
     alim: 'Início da Introdução Alimentar (IA) oportuna mantendo aleitamento materno! Oferecer frutas amassadas e comida da família amassada com garfo (nunca liquidificar/peneirar), com 1 cereal/tubérculo, 1 leguminosa, 1 carne/ovo e 1 legume/verdura. Oferecer água potável nos intervalos. ZERO açúcar e ultraprocessados até 2 anos; ZERO mel até 1 ano.',
     vac: '6 meses (PNI/SUS): Pentavalente (3ª dose), VIP (3ª dose), COVID-19 (conforme calendário vigente) e Influenza (sazonal a partir dos 6m). Conferir Meningo C (5 meses).',
-    supl: 'Vitamina D 400 UI/dia. NOVO PNSF (MS): Iniciar 1º ciclo de Sulfato Ferroso profilático (6 a 9 meses) — 10 a 12,5 mg de ferro elementar/dia (ex: 10 gotas de Sulfato Ferroso 25 mg/mL 1x/dia, longe das refeições).',
+    supl: 'Vitamina D 400 UI/dia. NOVO PNSF (MS): Iniciar 1º ciclo de Sulfato Ferroso profilático (6 a 9 meses) — 12 gotas VO 1x/dia, longe das refeições.',
     prev: 'Cadeirão com cinto de segurança durante as refeições. Atenção a alimentos duros/arredondados (risco de engasgo). Proteger tomadas e produtos de limpeza.'
   },
   9: {
@@ -59,7 +59,7 @@ const PUERI_DATA = {
     marcos: ['Dá primeiros passos com ou sem apoio', 'Fala 1 a 3 palavras com significado', 'Aponta para o que deseja', 'Bate palmas / dá tchau'],
     alim: 'Alimentação da família com consistência normal (sem sal em excesso), 3 refeições principais + 2 lanches de frutas. Manter aleitamento materno até 2 anos ou mais. Evitar telas durante as refeições e manter zero açúcar até 2 anos.',
     vac: '12 meses (PNI/SUS): Tríplice Viral (1ª dose), Pneumo-10 (reforço) e Meningo C (reforço).',
-    supl: 'Vitamina D 600 UI/dia (3 gotas de 200 UI/gota) de 12 a 24 meses (SBP). NOVO PNSF (MS): Iniciar 2º ciclo de Sulfato Ferroso profilático (12 a 15 meses) — 10 a 12,5 mg de ferro elementar/dia por 3 meses.',
+    supl: 'Vitamina D 600 UI/dia (3 gotas de 200 UI/gota) de 12 a 24 meses (SBP). NOVO PNSF (MS): Iniciar 2º ciclo de Sulfato Ferroso profilático (12 a 15 meses) — 12 gotas VO 1x/dia por 3 meses.',
     prev: 'Escovação dentária com creme dental fluoretado (≥ 1.000 ppm, quantidade de meio grão de arroz cru). Atenção a queimaduras, medicamentos e produtos químicos. Evitar telas (< 2 anos).'
   },
   18: {

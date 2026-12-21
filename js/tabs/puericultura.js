@@ -364,9 +364,9 @@ function applyPueriNormalPreset() {
   applyChipsPreset('pueri-chk-geral', 'puericultura', 'geral', geralItems);
 
   const ferroItems = [];
-  if (age >= 6 && age < 9) ferroItems.push('PNSF: Iniciado 1º ciclo de Sulfato Ferroso (6 a 9 meses — 10–12,5mg Fe/dia)');
+  if (age >= 6 && age < 9) ferroItems.push('PNSF: Iniciado 1º ciclo de Sulfato Ferroso (6 a 9 meses — 12 gotas VO 1x/dia)');
   else if (age >= 9 && age < 12) ferroItems.push('PNSF: Em pausa programada de Sulfato Ferroso (9 a 12 meses)');
-  else if (age >= 12 && age < 15) ferroItems.push('PNSF: Iniciado 2º ciclo de Sulfato Ferroso (12 a 15 meses — 10–12,5mg Fe/dia)');
+  else if (age >= 12 && age < 15) ferroItems.push('PNSF: Iniciado 2º ciclo de Sulfato Ferroso (12 a 15 meses — 12 gotas VO 1x/dia)');
   else if (age >= 15) ferroItems.push('PNSF: Ciclos de ferro profilático concluídos');
   if (ferroItems.length) applyChipsPreset('pueri-chk-ferro', 'puericultura', 'ferro', ferroItems);
 
