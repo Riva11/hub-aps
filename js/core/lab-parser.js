@@ -784,15 +784,15 @@ function evaluateDM2Labs(labsInput, vitalsInput) {
     if (v >= 9.0) {
       glycemicStatus = 'DESCOMPENSADO_GRAVE';
       pushAltered('hba1c', 'HbA1c', vt, 'critical', 'Muito elevada (≥ 9%)',
-        'AVALIAR TERAPIA COMBINADA / INSULINIZACAO, CHECAR ADESAO E RETORNO PRECOCE');
+        'DESCOMPENSACAO GLICEMICA ACENTUADA; REFORCADA ADESAO, OTIMIZADO ESQUEMA TERAPEUTICO E ORIENTADO RETORNO PRECOCE');
     } else if (v >= 8.0) {
       glycemicStatus = 'DESCOMPENSADO';
       pushAltered('hba1c', 'HbA1c', vt, 'high', 'Descompensada (≥ 8%)',
-        'INTENSIFICAR TERAPIA ANTIDIABETICA E REFORCAR MEV');
+        'OTIMIZADA TERAPIA ANTIDIABETICA E REFORCADAS MEDIDAS DE ESTILO DE VIDA');
     } else if (v >= 7.0) {
       glycemicStatus = 'ACIMA_META';
       pushAltered('hba1c', 'HbA1c', vt, 'moderate', 'Acima da meta (≥ 7%)',
-        'OTIMIZAR CONTROLE GLICEMICO, REFORCAR ADESAO E DIETA');
+        'ACIMA DA META; REFORCADA ADESAO MEDICAMENTOSA E DIETA');
     } else {
       glycemicStatus = 'NA_META';
       pushNormal('hba1c', 'HbA1c', vt, 'Na meta (< 7%)');
@@ -806,15 +806,15 @@ function evaluateDM2Labs(labsInput, vitalsInput) {
     if (v < 70) {
       if (!glycemicStatus) glycemicStatus = 'HIPOGLICEMIA';
       pushAltered('gj', 'Glicemia Jejum', vt, 'critical', 'Hipoglicemia (< 70)',
-        'REVISAR DOSE DE INSULINA/SULFONILUREIA E ORIENTAR SINAIS DE HIPOGLICEMIA');
+        'REVISADA DOSE DE INSULINA/SULFONILUREIA E ORIENTADOS SINAIS DE HIPOGLICEMIA');
     } else if (v >= 200) {
       if (!glycemicStatus || glycemicStatus === 'NA_META') glycemicStatus = 'DESCOMPENSADO';
       pushAltered('gj', 'Glicemia Jejum', vt, 'critical', 'Hiperglicemia importante (≥ 200)',
-        'INTENSIFICAR ESQUEMA ANTIDIABETICO E SOLICITAR MAPA DE HGT');
+        'HIPERGLICEMIA IMPORTANTE; AJUSTADO ESQUEMA E SOLICITADO MAPA DE HGT');
     } else if (v > 130) {
       if (!glycemicStatus || glycemicStatus === 'NA_META') glycemicStatus = 'ACIMA_META';
       pushAltered('gj', 'Glicemia Jejum', vt, 'moderate', 'Elevada (> 130)',
-        'AJUSTAR CONTROLE DA GLICEMIA DE JEJUM E REFORCAR MEV');
+        'ACIMA DA META DE JEJUM; REFORCADAS MEDIDAS DE ESTILO DE VIDA E ADESAO');
     } else {
       if (!glycemicStatus) glycemicStatus = 'NA_META';
       pushNormal('gj', 'Glicemia Jejum', vt, 'Na meta (70–130)');
@@ -830,17 +830,17 @@ function evaluateDM2Labs(labsInput, vitalsInput) {
       tfgAltered = true;
       assessmentTags.push(v < 15 ? 'DOENCA RENAL CRONICA ESTAGIO G5' : 'DOENCA RENAL CRONICA ESTAGIO G4');
       pushAltered('tfg', 'TFG', vt, 'critical', v < 15 ? 'DRC G5 (< 15)' : 'DRC G4 (15–29)',
-        'SUSPENDER METFORMINA IMEDIATAMENTE, EVITAR AINES E ENCAMINHAR A NEFROLOGIA');
+        'SUSPENSA METFORMINA, ORIENTADO EVITAR AINES E ENCAMINHADO A NEFROLOGIA');
     } else if (v < 45 && !labs.tfg.comparator.startsWith('>')) {
       tfgAltered = true;
       assessmentTags.push('DOENCA RENAL CRONICA ESTAGIO G3B');
       pushAltered('tfg', 'TFG', vt, 'critical', 'DRC G3b (30–44)',
-        'REDUZIR METFORMINA PARA NO MAXIMO 1000MG/DIA (NAO INICIAR), EVITAR AINES E AVALIAR NEFROLOGIA');
+        'AJUSTADA DOSE DE METFORMINA (MAX 1000MG/DIA), ORIENTADO EVITAR AINES E SEGUIMENTO NEFROLOGICO');
     } else if (v < 60 && !labs.tfg.comparator.startsWith('>')) {
       tfgAltered = true;
       assessmentTags.push('DOENCA RENAL CRONICA ESTAGIO G3A');
       pushAltered('tfg', 'TFG', vt, 'moderate', 'DRC G3a (45–59)',
-        'MONITORAR FUNCAO RENAL SERIADA, EVITAR AINES E MANTER METFORMINA COM CAUTELA');
+        'MANTIDO MONITORAMENTO RENAL SERIADO E ORIENTADO EVITAR AINES');
     } else {
       pushNormal('tfg', 'TFG', vt, 'Preservada (≥ 60)');
     }
@@ -852,7 +852,7 @@ function evaluateDM2Labs(labsInput, vitalsInput) {
     if (v > 1.3 && !tfgAltered && !labs.tfg) {
       assessmentTags.push('CREATININA ELEVADA');
       pushAltered('cr', 'Creatinina', vt, 'moderate', 'Elevada (> 1,3)',
-        'CALCULAR TFG CKD-EPI E REAVALIAR DOSE DE METFORMINA E NEFROTOXICOS');
+        'EM ACOMPANHAMENTO DE FUNCAO RENAL (TFG CKD-EPI) E AJUSTE DE NEFROTOXICOS');
     } else if (v > 1.3 && tfgAltered) {
       // Já representada pela alteração na TFG: exibe como informativa sem duplicar conduta
       pushNormal('cr', 'Creatinina', vt, 'Vide alerta de TFG');
@@ -871,11 +871,11 @@ function evaluateDM2Labs(labsInput, vitalsInput) {
     } else if (v > 300) {
       assessmentTags.push('ALBUMINURIA IMPORTANTE A3 / DOENCA RENAL DO DIABETES');
       pushAltered('rac', 'RAC', vt, 'critical', 'Macroalbuminúria A3 (> 300)',
-        'NEFROPROTECAO MAXIMA (IECA OU BRA + iSGLT2 SE DISPONIVEL) E AVALIAR NEFROLOGIA');
+        'OTIMIZADA NEFROPROTECAO (IECA/BRA E ISGLT2) E PROGRAMADA AVALIACAO COM NEFROLOGIA');
     } else if (v >= 30) {
       assessmentTags.push('ALBUMINURIA A2 / DOENCA RENAL DO DIABETES');
       pushAltered('rac', 'RAC', vt, 'moderate', 'Albuminúria A2 (30–300)',
-        'OTIMIZAR NEFROPROTECAO COM IECA/BRA E CONTROLE GLICEMICO E PRESSORICO');
+        'OTIMIZADA NEFROPROTECAO COM IECA/BRA E CONTROLE GLICEMICO E PRESSORICO');
     } else {
       pushNormal('rac', 'RAC', vt, 'Normal (< 30)');
     }
@@ -898,7 +898,7 @@ function evaluateDM2Labs(labsInput, vitalsInput) {
       ldlAltered = true;
       addDyslipTag();
       pushAltered('ldl', 'LDL', vt, v >= 160 ? 'high' : 'moderate', 'Acima da meta DM2 (≥ 100)',
-        'INICIAR OU OTIMIZAR ESTATINA E MEV PARA META DE LDL < 100 (OU < 70 SE ALTO RISCO)');
+        'ACIMA DA META; MANTIDO/OTIMIZADO TRATAMENTO HIPOLIPEMIANTE E MEV');
     } else {
       pushNormal('ldl', 'LDL', vt, 'Na meta (< 100)');
     }
@@ -910,11 +910,11 @@ function evaluateDM2Labs(labsInput, vitalsInput) {
     if (v >= 500) {
       addDyslipTag();
       pushAltered('tg', 'Triglicerídeos', vt, 'critical', 'Muito elevados (≥ 500)',
-        'CONSIDERAR FIBRATO PELO RISCO DE PANCREATITE, RESTRINGIR ACUCARES/ALCOOL E CONTROLAR GLICEMIA');
+        'HIPERTRIGLICERIDEMIA IMPORTANTE; ORIENTADA RESTRICAO DE ACUCARES/ALCOOL E TRATAMENTO ESPECIFICO');
     } else if (v >= 150) {
       addDyslipTag();
       pushAltered('tg', 'Triglicerídeos', vt, 'moderate', 'Elevados (≥ 150)',
-        'REDUZIR CARBOIDRATOS SIMPLES E ALCOOL E OTIMIZAR CONTROLE GLICEMICO');
+        'ORIENTADA REDUCAO DE CARBOIDRATOS SIMPLES E ALCOOL E CONTROLE GLICEMICO');
     } else {
       pushNormal('tg', 'Triglicerídeos', vt, 'Normal (< 150)');
     }
@@ -926,7 +926,7 @@ function evaluateDM2Labs(labsInput, vitalsInput) {
     if (v < 40) {
       addDyslipTag();
       pushAltered('hdl', 'HDL', vt, 'moderate', 'Baixo (< 40)',
-        'REFORCAR ATIVIDADE FISICA AEROBICA REGULAR E CESSACAO DO TABAGISMO');
+        'REFORCADA ATIVIDADE FISICA AEROBICA REGULAR E CESSACAO DO TABAGISMO');
     } else {
       pushNormal('hdl', 'HDL', vt, 'Adequado');
     }
@@ -938,7 +938,7 @@ function evaluateDM2Labs(labsInput, vitalsInput) {
     if (v >= 190 && !ldlAltered) {
       addDyslipTag();
       pushAltered('ct', 'Colesterol Total', vt, 'moderate', 'Elevado (≥ 190)',
-        'AVALIAR PERFIL LIPIDICO / FRACOES E RISCO CARDIOVASCULAR PARA ESTATINA');
+        'MANTIDO ACOMPANHAMENTO DO PERFIL LIPIDICO E RISCO CARDIOVASCULAR');
     } else {
       pushNormal('ct', 'Colesterol Total', vt, v >= 190 ? 'Vide frações lipídicas' : 'Normal (< 190)');
     }
@@ -951,11 +951,11 @@ function evaluateDM2Labs(labsInput, vitalsInput) {
     if (v >= 5.2) {
       assessmentTags.push('HIPERCALEMIA');
       pushAltered('k', 'Potássio', vt, 'critical', 'Hipercalemia (≥ 5,2)',
-        'REAVALIAR IECA/BRA/ESPIRONOLACTONA, DIETA E REPETIR POTASSIO COM URGENCIA');
+        'HIPERCALEMIA; REAVALIADOS IECA/BRA/ESPIRONOLACTONA, DIETA E SOLICITADA REPETICAO');
     } else if (v < 3.5) {
       assessmentTags.push('HIPOCALEMIA');
       pushAltered('k', 'Potássio', vt, 'high', 'Hipocalemia (< 3,5)',
-        'REVISAR USO DE DIURETICOS E AVALIAR REPOSICAO/CONTROLE DE POTASSIO');
+        'HIPOCALEMIA; REVISADOS DIURETICOS E ORIENTADA REPOSICAO/CONTROLE');
     } else {
       pushNormal('k', 'Potássio', vt, 'Normal (3,5–5,1)');
     }
@@ -966,7 +966,7 @@ function evaluateDM2Labs(labsInput, vitalsInput) {
     const vt = `${labs.na.display} mEq/L`;
     if (v < 135 || v > 145) {
       pushAltered('na', 'Sódio', vt, 'moderate', v < 135 ? 'Hiponatremia (< 135)' : 'Hipernatremia (> 145)',
-        'AVALIAR HIDRATACAO, GLICEMIA CORRIGIDA E REVISAR DIURETICOS');
+        'ORIENTADA HIDRATACAO ADEQUADA E REVISAO DE DIURETICOS EM SEGUIMENTO');
     } else {
       pushNormal('na', 'Sódio', vt, 'Normal (135–145)');
     }
@@ -977,7 +977,7 @@ function evaluateDM2Labs(labsInput, vitalsInput) {
     const vt = `${labs.ureia.display} mg/dL`;
     if (v > 50) {
       pushAltered('ureia', 'Ureia', vt, 'moderate', 'Elevada (> 50)',
-        'CORRELACIONAR COM TFG, HIDRATACAO E FUNCAO RENAL');
+        'EM ACOMPANHAMENTO CONJUNTO COM TFG E ESTADO DE HIDRATACAO');
     } else {
       pushNormal('ureia', 'Ureia', vt, 'Normal');
     }
@@ -990,11 +990,11 @@ function evaluateDM2Labs(labsInput, vitalsInput) {
     if (v > 4.5) {
       assessmentTags.push('TSH ELEVADO');
       pushAltered('tsh', 'TSH', vt, 'moderate', 'Elevado (> 4,5)',
-        'SOLICITAR T4 LIVRE E REPETIR TSH PARA CONFIRMAR HIPOTIREOIDISMO');
+        'SOLICITADO T4 LIVRE E REPETICAO DE TSH PARA INVESTIGACAO');
     } else if (v < 0.4) {
       assessmentTags.push('TSH SUPRIMIDO');
       pushAltered('tsh', 'TSH', vt, 'moderate', 'Baixo (< 0,4)',
-        'SOLICITAR T4 LIVRE PARA INVESTIGAR HIPERTIREOIDISMO OU AJUSTE DE LEVOTIROXINA');
+        'SOLICITADO T4 LIVRE PARA INVESTIGACAO / AJUSTE DE LEVOTIROXINA');
     } else {
       pushNormal('tsh', 'TSH', vt, 'Normal');
     }
@@ -1006,10 +1006,10 @@ function evaluateDM2Labs(labsInput, vitalsInput) {
     if (v < 200) {
       assessmentTags.push('DEFICIENCIA DE VITAMINA B12');
       pushAltered('b12', 'Vitamina B12', vt, 'moderate', 'Deficiência (< 200)',
-        'INICIAR REPOSICAO DE VITAMINA B12 (ASSOCIADA AO USO CRONICO DE METFORMINA)');
+        'DEFICIENCIA DE B12; INDICADA REPOSICAO (USO CONTINUO DE METFORMINA)');
     } else if (v < 300) {
       pushAltered('b12', 'Vitamina B12', vt, 'moderate', 'Limítrofe (200–299)',
-        'CONSIDERAR REPOSICAO DE VITAMINA B12 EM USO CONTINUO DE METFORMINA');
+        'B12 LIMITROFE; EM ACOMPANHAMENTO / REPOSICAO CONFORME CLINICA');
     } else {
       pushNormal('b12', 'Vitamina B12', vt, 'Adequada');
     }
@@ -1021,11 +1021,11 @@ function evaluateDM2Labs(labsInput, vitalsInput) {
     if (v < 0.7) {
       assessmentTags.push('T4 LIVRE REDUZIDO');
       pushAltered('t4l', 'T4 Livre', vt, 'moderate', 'Baixo (< 0,7)',
-        'AVALIAR HIPOTIREOIDISMO EM CONJUNTO COM TSH E AJUSTAR LEVOTIROXINA');
+        'REDUZIDO; CORRELACIONADO COM TSH PARA CONDUTA TIREOIDIANA');
     } else if (v > 1.8) {
       assessmentTags.push('T4 LIVRE ELEVADO');
       pushAltered('t4l', 'T4 Livre', vt, 'moderate', 'Elevado (> 1,8)',
-        'AVALIAR HIPERTIREOIDISMO / SUPERDOSAGEM DE LEVOTIROXINA');
+        'ELEVADO; CORRELACIONADO COM TSH PARA CONDUTA TIREOIDIANA');
     } else {
       pushNormal('t4l', 'T4 Livre', vt, 'Normal');
     }
@@ -1037,10 +1037,10 @@ function evaluateDM2Labs(labsInput, vitalsInput) {
     if (v < 20) {
       assessmentTags.push('DEFICIENCIA DE VITAMINA D');
       pushAltered('vitd', 'Vitamina D', vt, 'moderate', 'Deficiência (< 20)',
-        'REPOR VITAMINA D (COLECALCIFEROL) CONFORME PROTOCOLO E ORIENTAR EXPOSICAO SOLAR');
+        'DEFICIENCIA; ORIENTADA REPOSICAO DE COLECALCIFEROL E EXPOSICAO SOLAR');
     } else if (v < 30) {
       pushAltered('vitd', 'Vitamina D', vt, 'moderate', 'Insuficiência (20–29)',
-        'AVALIAR SUPLEMENTACAO DE VITAMINA D SE FATOR DE RISCO OSTEOMETABOLICO');
+        'INSUFICIENCIA; ORIENTADA EXPOSICAO SOLAR E SUPLEMENTACAO CONFORME RISCO');
     } else {
       pushNormal('vitd', 'Vitamina D', vt, 'Adequada');
     }
@@ -1052,10 +1052,10 @@ function evaluateDM2Labs(labsInput, vitalsInput) {
     if (v < 30) {
       assessmentTags.push('DEFICIENCIA DE ESTOQUES DE FERRO');
       pushAltered('ferritina', 'Ferritina', vt, 'moderate', 'Baixa (< 30)',
-        'INVESTIGAR FERROPENIA / PERDAS SANGUINEAS E AVALIAR REPOSICAO DE FERRO');
+        'ESTOQUES DE FERRO REDUZIDOS; EM INVESTIGACAO E REPOSICAO DE FERRO');
     } else if (v > 300) {
       pushAltered('ferritina', 'Ferritina', vt, 'moderate', 'Elevada (> 300)',
-        'AVALIAR ESTEATOSE HEPATICA / INFLAMACAO / SOBRECARGA DE FERRO (SATURACAO DE TRANSFERRINA)');
+        'FERRITINA ELEVADA; EM ACOMPANHAMENTO DE CAUSA INFLAMATORIA / METABOLICA');
     } else {
       pushNormal('ferritina', 'Ferritina', vt, 'Normal');
     }
@@ -1066,7 +1066,7 @@ function evaluateDM2Labs(labsInput, vitalsInput) {
     const vt = `${labs.ferro.display} µg/dL`;
     if (v < 50) {
       pushAltered('ferro', 'Ferro Sérico', vt, 'moderate', 'Baixo (< 50)',
-        'CORRELACIONAR COM FERRITINA E HEMOGRAMA PARA INVESTIGACAO DE FERROPENIA');
+        'CORRELACIONADO COM FERRITINA E HEMOGRAMA PARA SEGUIMENTO');
     } else {
       pushNormal('ferro', 'Ferro Sérico', vt, 'Normal');
     }
@@ -1078,7 +1078,7 @@ function evaluateDM2Labs(labsInput, vitalsInput) {
     if (v < 4) {
       assessmentTags.push('DEFICIENCIA DE ACIDO FOLICO');
       pushAltered('folato', 'Folato', vt, 'moderate', 'Deficiência (< 4)',
-        'INICIAR REPOSICAO DE ACIDO FOLICO E AVALIAR CAUSA DIETETICA / ABSORTIVA');
+        'DEFICIENCIA DE FOLATO; INDICADA REPOSICAO DE ACIDO FOLICO');
     } else {
       pushNormal('folato', 'Folato', vt, 'Adequado');
     }
@@ -1090,14 +1090,14 @@ function evaluateDM2Labs(labsInput, vitalsInput) {
   if (tgoAlto && tgpAlto) {
     assessmentTags.push('TRANSAMINASES ELEVADAS');
     pushAltered('transaminases', 'TGO/TGP', `${labs.tgo.display}/${labs.tgp.display} U/L`, 'moderate', 'Elevadas (> 40)',
-      'INVESTIGAR ESTEATOSE HEPATICA (DHGNA), REVISAR ESTATINA/ETILISMO E SOLICITAR USG ABDOMINAL');
+      'EM INVESTIGACAO DE ESTEATOSE HEPATICA / REVISAO DE MEDICACOES E ETILISMO');
   } else {
     if (labs.tgo) {
       const vt = `${labs.tgo.display} U/L`;
       if (tgoAlto) {
         assessmentTags.push('TGO ELEVADA');
         pushAltered('tgo', 'TGO/AST', vt, 'moderate', 'Elevada (> 40)',
-          'INVESTIGAR ESTEATOSE HEPATICA E REVISAR MEDICACOES/ETILISMO');
+          'EM ACOMPANHAMENTO DE FUNCAO HEPATICA E REVISAO DE MEDICACOES');
       } else {
         pushNormal('tgo', 'TGO/AST', vt, 'Normal');
       }
@@ -1107,7 +1107,7 @@ function evaluateDM2Labs(labsInput, vitalsInput) {
       if (tgpAlto) {
         assessmentTags.push('TGP ELEVADA');
         pushAltered('tgp', 'TGP/ALT', vt, 'moderate', 'Elevada (> 40)',
-          'INVESTIGAR ESTEATOSE HEPATICA E REVISAR MEDICACOES/ETILISMO');
+          'EM ACOMPANHAMENTO DE FUNCAO HEPATICA E REVISAO DE MEDICACOES');
       } else {
         pushNormal('tgp', 'TGP/ALT', vt, 'Normal');
       }
@@ -1120,7 +1120,7 @@ function evaluateDM2Labs(labsInput, vitalsInput) {
     const vt = `${labs.acido_urico.display} mg/dL`;
     if (v > 7.0) {
       pushAltered('acido_urico', 'Ácido Úrico', vt, 'moderate', 'Elevado (> 7,0)',
-        'ORIENTAR DIETA POBRE EM PURINAS/FRUTOSE E REVISAR DIURETICO TIAZIDICO');
+        'ORIENTADA DIETA POBRE EM PURINAS/FRUTOSE E SEGUIMENTO');
     } else {
       pushNormal('acido_urico', 'Ácido Úrico', vt, 'Normal');
     }
@@ -1132,7 +1132,7 @@ function evaluateDM2Labs(labsInput, vitalsInput) {
     if (v < 12.0) {
       assessmentTags.push('ANEMIA A ESCLARECER');
       pushAltered('hb', 'Hemoglobina', vt, 'moderate', 'Baixa (< 12,0)',
-        'INVESTIGAR ANEMIA (FERRITINA, VCM/HCM E VITAMINA B12)');
+        'ANEMIA; EM INVESTIGACAO (FERRITINA, VCM/HCM E VITAMINA B12)');
     } else {
       pushNormal('hb', 'Hemoglobina', vt, 'Normal');
     }
@@ -1143,7 +1143,7 @@ function evaluateDM2Labs(labsInput, vitalsInput) {
     const paStr = `${vitals.pas}x${vitals.pad} mmHg`;
     if (vitals.pas >= 140 || vitals.pad >= 90) {
       pushAltered('pa', 'Pressão Arterial', paStr, 'high', 'Fora da meta (≥ 140x90)',
-        'PA FORA DA META EM DM2: SOLICITAR MRPA E AVALIAR AJUSTE ANTI-HIPERTENSIVO');
+        'FORA DA META; ORIENTADA MRPA E REAVALIACAO DO ESQUEMA ANTI-HIPERTENSIVO');
     }
   }
 

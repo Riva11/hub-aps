@@ -48,7 +48,7 @@ function renderSOAPBlocks() {
                 </button>
               </div>
               ${letter === 'A' ? `<div id="soap-codes-${t.id}" class="flex flex-wrap items-center gap-1 mb-1.5"></div>` : ''}
-              <textarea id="soap-${t.id}-${letter}" rows="3" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3 py-2 text-xs font-medium uppercase leading-relaxed text-slate-800 outline-none focus:ring-2 focus:ring-[#0f5132]"></textarea>
+              <textarea id="soap-${t.id}-${letter}" rows="${letter === 'P' ? 6 : 3}" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3 py-2 text-xs font-medium uppercase leading-relaxed text-slate-800 outline-none focus:ring-2 focus:ring-[#0f5132]"></textarea>
             </div>
           `).join('')}
         </div>
@@ -81,6 +81,26 @@ function formatPEC(arr) {
     .replace(/\.+/g, '.')
     .trim()
     .toUpperCase();
+}
+
+function formatPECParagraphs(arr) {
+  return arr
+    .filter(Boolean)
+    .map(block => String(block)
+      .split('\n')
+      .map(line => line
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[\*\•\u2022—]/g, ' ')
+        .replace(/[ \t]+/g, ' ')
+        .replace(/[ \t]+\./g, '.')
+        .replace(/\.+/g, '.')
+        .trim()
+        .toUpperCase())
+      .filter(Boolean)
+      .join('\n'))
+    .filter(Boolean)
+    .join('\n\n');
 }
 
 function generateSOAP(tab, opts = {}) {
@@ -172,10 +192,10 @@ function generateSOAP(tab, opts = {}) {
     }
 
     if (analysis && analysis.activeAltered.length > 0) {
-      const altStr = analysis.activeAltered.map(a => `${a.label} ${a.valueText} (${a.planAction})`).join('; ');
-      P.push(`PRINCIPAIS ALTERACOES DE EXAMES E CONDUTA: ${altStr}`);
+      const altLines = analysis.activeAltered.map(a => `- ${a.label} ${a.valueText}: ${a.planAction}`).join('\n');
+      P.push(`CONDUTA SOBRE ALTERACOES:\n${altLines}`);
     } else if (analysis && analysis.allEvaluated.length > 0) {
-      P.push('EXAMES LABORATORIAIS DENTRO DAS METAS - MANTER CONDUTA ATUAL');
+      P.push('EXAMES LABORATORIAIS DENTRO DAS METAS. MANTIDA CONDUTA ATUAL');
     }
 
     if (meds.length) P.push(`RENOVO E AJUSTO PRESCRICAO DE MEDICACOES DE USO CONTINUO: ${meds.join(', ')}`);
@@ -227,10 +247,10 @@ function generateSOAP(tab, opts = {}) {
     }
 
     if (hasAnalysis && hasAnalysis.activeAltered.length > 0) {
-      const altStr = hasAnalysis.activeAltered.map(a => `${a.label} ${a.valueText} (${a.planAction})`).join('; ');
-      P.push(`PRINCIPAIS ALTERACOES DE EXAMES E CONDUTA: ${altStr}`);
+      const altLines = hasAnalysis.activeAltered.map(a => `- ${a.label} ${a.valueText}: ${a.planAction}`).join('\n');
+      P.push(`CONDUTA SOBRE ALTERACOES:\n${altLines}`);
     } else if (hasAnalysis && hasAnalysis.allEvaluated.length > 0) {
-      P.push('EXAMES LABORATORIAIS DENTRO DAS METAS - MANTER CONDUTA ATUAL');
+      P.push('EXAMES LABORATORIAIS DENTRO DAS METAS. MANTIDA CONDUTA ATUAL');
     }
     if (meds.length) P.push(`RENOVO PRESCRICAO ANTI HIPERTENSIVA DE USO CONTINUO: ${meds.join(', ')}`);
     else if (!condutas.some(c => c.toLowerCase().includes('renovo'))) P.push('RENOVO RECEITA DE MEDICACOES ANTI HIPERTENSIVAS DE USO CONTINUO');
@@ -562,8 +582,8 @@ function generateSOAP(tab, opts = {}) {
       return low.includes('sem alterações') || low.includes('solicitada rotina');
     });
     if (pnExtraAltered.length > 0) {
-      const altStr = pnExtraAltered.map(a => `${a.label} ${a.valueText} (${a.planAction})`).join('; ');
-      P.push(`PRINCIPAIS ALTERACOES DE EXAMES E CONDUTA: ${altStr}`);
+      const altLines = pnExtraAltered.map(a => `- ${a.label} ${a.valueText}: ${a.planAction}`).join('\n');
+      P.push(`CONDUTA SOBRE ALTERACOES:\n${altLines}`);
     } else if (pnAnalysis && normalNonPending.length >= 2 && pnAnalysis.activeAltered.length === 0 && !dmgPlanText && !state.prenatalSifPlanText && !hasExameConflictOrDup) {
       P.push('EXAMES E SOROLOGIAS DE PRE NATAL CONFERIDOS SEM ALTERACOES');
     }
@@ -654,7 +674,7 @@ function generateSOAP(tab, opts = {}) {
     S: formatPEC(S),
     O: formatPEC(O),
     A: formatPEC(A),
-    P: formatPEC(P)
+    P: formatPECParagraphs(P)
   };
 
   ['S', 'O', 'A', 'P'].forEach(letter => {
