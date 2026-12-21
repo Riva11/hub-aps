@@ -100,7 +100,7 @@ function formatPECParagraphs(arr) {
       .filter(Boolean)
       .join('\n'))
     .filter(Boolean)
-    .join('\n\n');
+    .join('\n');
 }
 
 function generateSOAP(tab, opts = {}) {
