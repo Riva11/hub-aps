@@ -289,7 +289,7 @@ function isTabSnapshotMeaningful(tab, snap) {
     if (id === 'fibro-eva-slider' && val !== '5') return true;
     if (id === 'acr-wpi' && val !== '0') return true;
     if (id === 'pueri-idade-input' && val !== '6') return true;
-    if (['phq2-q1', 'phq2-q2', 'gad2-q1', 'gad2-q2', 'acr-fadiga', 'acr-sono', 'acr-cog', 'acr-soma'].includes(id) && val !== '0') return true;
+    if (['phq2-q1', 'phq2-q2', 'gad2-q1', 'gad2-q2', 'phq9-q3', 'phq9-q4', 'phq9-q5', 'phq9-q6', 'phq9-q7', 'phq9-q8', 'phq9-q9', 'acr-fadiga', 'acr-sono', 'acr-cog', 'acr-soma'].includes(id) && val !== '0') return true;
     if (id === 'nph-esquema' && val !== '2x') return true;
     if (id === 'cv-sexo' && val !== 'M') return true;
     if ((id === 'cv-trat') && val !== 'sim') return true;
@@ -313,7 +313,7 @@ function isTabSnapshotMeaningful(tab, snap) {
     if (
       ![
         'fibro-eva-num', 'fibro-eva-slider', 'acr-wpi', 'pueri-idade-input',
-        'phq2-q1', 'phq2-q2', 'gad2-q1', 'gad2-q2', 'acr-fadiga', 'acr-sono', 'acr-cog', 'acr-soma',
+        'phq2-q1', 'phq2-q2', 'gad2-q1', 'gad2-q2', 'phq9-q3', 'phq9-q4', 'phq9-q5', 'phq9-q6', 'phq9-q7', 'phq9-q8', 'phq9-q9', 'acr-fadiga', 'acr-sono', 'acr-cog', 'acr-soma',
         'nph-esquema', 'cv-sexo', 'cv-trat', 'cv-fumo', 'cv-dm', 'ren-tipo', 'ren-validade',
         'prenatal-risco', 'dmg-hgt-pos-ref', 'dmg-ins-padrao', 'dmg-ins-fator'
       ].includes(id) &&

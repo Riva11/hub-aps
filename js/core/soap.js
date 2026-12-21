@@ -266,7 +266,10 @@ function generateSOAP(tab, opts = {}) {
     const condutas = Array.from(state.checks.sm.condutas);
     const ep = Array.from(state.checks.sm.examePsiquico);
     const meds = getSelectedMedsWithDose('sm', 'sm-meds-outras');
-    const phq = parseInt(document.getElementById('phq2-q1').value, 10) + parseInt(document.getElementById('phq2-q2').value, 10);
+    const phqInfo = typeof getPHQ9Summary === 'function'
+      ? getPHQ9Summary()
+      : { phq2: parseInt(document.getElementById('phq2-q1').value, 10) + parseInt(document.getElementById('phq2-q2').value, 10), extra: 0, total: 0, q9: 0, sev: 'Mínima', hasExtra: false };
+    const phq = phqInfo.phq2;
     const gad = parseInt(document.getElementById('gad2-q1').value, 10) + parseInt(document.getElementById('gad2-q2').value, 10);
     const notas = document.getElementById('sm-notas').value.trim();
 
@@ -279,13 +282,16 @@ function generateSOAP(tab, opts = {}) {
     if (ep.length) O.push(`EXAME PSIQUICO: ${ep.join(', ')}`);
     else O.push('EXAME PSIQUICO: VIGIL ORIENTADO EM TEMPO E ESPACO COLABORATIVO');
     O.push(`TRIAGEM PHQ 2 PONTUACAO ${phq} DE 6 ${phq >= 3 ? 'POSITIVA' : 'NEGATIVA'}`);
+    if (phq >= 3 || phqInfo.hasExtra) {
+      O.push(`PHQ 9 TOTAL ${phqInfo.total} DE 27 (DEPRESSAO ${phqInfo.sev.toUpperCase()})${phqInfo.q9 > 0 ? ' - ITEM 9 POSITIVO' : ''}`);
+    }
     O.push(`TRIAGEM GAD 2 PONTUACAO ${gad} DE 6 ${gad >= 3 ? 'POSITIVA' : 'NEGATIVA'}`);
 
-    A.push(urgencia.length
-      ? 'QUADRO DE SAUDE MENTAL COM SINAIS DE URGENCIA PSIQUIATRICA'
+    A.push(urgencia.length || phqInfo.q9 > 0
+      ? 'QUADRO DE SAUDE MENTAL COM SINAIS DE ALERTA / RISCO PSIQUIATRICO'
       : 'TRANSTORNO ANSIOSO OU DEPRESSIVO EM ACOMPANHAMENTO NA APS');
 
-    if (urgencia.length) P.push('ACIONADA REDE DE APOIO E ORIENTADA AVALIACAO IMEDIATA EM SERVICO DE URGENCIA PSIQUIATRICA OU CAPS');
+    if (urgencia.length || phqInfo.q9 > 0) P.push('ACIONADA REDE DE APOIO E ORIENTADA AVALIACAO IMEDIATA EM SERVICO DE URGENCIA PSIQUIATRICA OU CAPS');
     if (meds.length) P.push(`CONDUTA MEDICAMENTOSA: ${meds.join(', ')}`);
     if (condutas.length) P.push(condutas.join(', '));
     P.push('ORIENTADOS SINAIS DE ALERTA E AGENDADO RETORNO LONGITUDINAL');
@@ -869,8 +875,15 @@ function clearTab(tab, showMsg = true) {
     }
   }
   if (tab === 'sm') {
-    ['phq2-q1', 'phq2-q2', 'gad2-q1', 'gad2-q2'].forEach(id => document.getElementById(id).value = '0');
-    calcSMTriagem();
+    ['phq2-q1', 'phq2-q2', 'gad2-q1', 'gad2-q2', 'phq9-q3', 'phq9-q4', 'phq9-q5', 'phq9-q6', 'phq9-q7', 'phq9-q8', 'phq9-q9'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '0';
+    });
+    const phq9Panel = document.getElementById('phq9-panel');
+    if (phq9Panel) phq9Panel.classList.add('hidden');
+    const phq9Btn = document.getElementById('phq9-toggle-btn');
+    if (phq9Btn) phq9Btn.textContent = 'Expandir PHQ-9';
+    calcSMTriagem(true);
     updateSMAlert();
   }
   if (tab === 'renovacao' && typeof updateRenovacaoSmVisibility === 'function') {

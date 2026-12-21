@@ -78,6 +78,12 @@ window.HUB_TABS.sm = `
           <option value="3">3 — Quase todos os dias</option>
         </select>
       </div>
+      <div class="pt-1 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100">
+        <span id="phq2-hint" class="text-[11px] text-slate-500">Se PHQ-2 ≥ 3 (positivo), aplicar PHQ-9 completo (itens 3 a 9).</span>
+        <button type="button" id="phq9-toggle-btn" onclick="togglePHQ9Panel()" class="px-2.5 py-1 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold transition-colors">
+          Expandir PHQ-9
+        </button>
+      </div>
     </div>
 
     <!-- GAD-2 -->
@@ -102,6 +108,64 @@ window.HUB_TABS.sm = `
           <option value="1">1 — Vários dias</option>
           <option value="2">2 — Mais da metade dos dias</option>
           <option value="3">3 — Quase todos os dias</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHQ-9 Completo (Itens 3 a 9 — abre automático se PHQ-2 >= 3) -->
+  <div id="phq9-panel" class="hidden bg-indigo-50/50 rounded-2xl border border-indigo-200 p-5 shadow-sm space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h3 class="text-sm font-extrabold text-indigo-800">PHQ-9 Completo (Depressão — Itens 3 a 9)</h3>
+        <p class="text-[11px] text-slate-600">Soma automática com os itens 1 e 2 do PHQ-2 (escore total de 0 a 27).</p>
+      </div>
+      <span id="phq9-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-white border border-indigo-200 text-indigo-800">0/27 (Mínima)</span>
+    </div>
+    <div id="phq9-risk-alert" class="hidden rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-xs font-bold text-red-800">
+      ⚠ Item 9 positivo (pensamentos de morte/autoextermínio): avaliar risco de suicídio imediatamente e acionar Bloco de Segurança.
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">3. Dificuldade para pegar no sono, manter o sono ou dormir demais</label>
+        <select id="phq9-q3" onchange="calcSMTriagem()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm">
+          <option value="0">0 — Nenhuma vez</option><option value="1">1 — Vários dias</option><option value="2">2 — Mais da metade dos dias</option><option value="3">3 — Quase todos os dias</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">4. Sentir-se cansado ou com pouca energia</label>
+        <select id="phq9-q4" onchange="calcSMTriagem()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm">
+          <option value="0">0 — Nenhuma vez</option><option value="1">1 — Vários dias</option><option value="2">2 — Mais da metade dos dias</option><option value="3">3 — Quase todos os dias</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">5. Falta de apetite ou comer demais</label>
+        <select id="phq9-q5" onchange="calcSMTriagem()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm">
+          <option value="0">0 — Nenhuma vez</option><option value="1">1 — Vários dias</option><option value="2">2 — Mais da metade dos dias</option><option value="3">3 — Quase todos os dias</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">6. Sentir-se mal consigo mesmo ou que é um fracasso</label>
+        <select id="phq9-q6" onchange="calcSMTriagem()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm">
+          <option value="0">0 — Nenhuma vez</option><option value="1">1 — Vários dias</option><option value="2">2 — Mais da metade dos dias</option><option value="3">3 — Quase todos os dias</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">7. Dificuldade para se concentrar (ler jornal, ver TV)</label>
+        <select id="phq9-q7" onchange="calcSMTriagem()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm">
+          <option value="0">0 — Nenhuma vez</option><option value="1">1 — Vários dias</option><option value="2">2 — Mais da metade dos dias</option><option value="3">3 — Quase todos os dias</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">8. Lentidão para se mover/falar ou agitação/inquietação</label>
+        <select id="phq9-q8" onchange="calcSMTriagem()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm">
+          <option value="0">0 — Nenhuma vez</option><option value="1">1 — Vários dias</option><option value="2">2 — Mais da metade dos dias</option><option value="3">3 — Quase todos os dias</option>
+        </select>
+      </div>
+      <div class="md:col-span-2">
+        <label class="block text-xs font-bold text-red-700 mb-1">9. Pensar que seria melhor estar morto ou ferir-se de alguma maneira</label>
+        <select id="phq9-q9" onchange="calcSMTriagem()" class="w-full rounded-xl border border-red-200 bg-white px-3 py-2 text-xs sm:text-sm">
+          <option value="0">0 — Nenhuma vez</option><option value="1">1 — Vários dias</option><option value="2">2 — Mais da metade dos dias</option><option value="3">3 — Quase todos os dias</option>
         </select>
       </div>
     </div>
@@ -183,17 +247,68 @@ function updateSMAlert() {
   document.getElementById('sm-alert-banner').classList.toggle('hidden', !hasDanger);
 }
 
-function calcSMTriagem() {
-  const phq = parseInt(document.getElementById('phq2-q1').value, 10) + parseInt(document.getElementById('phq2-q2').value, 10);
-  const gad = parseInt(document.getElementById('gad2-q1').value, 10) + parseInt(document.getElementById('gad2-q2').value, 10);
+function togglePHQ9Panel() {
+  const panel = document.getElementById('phq9-panel');
+  const btn = document.getElementById('phq9-toggle-btn');
+  if (!panel) return;
+  const isHidden = panel.classList.contains('hidden');
+  panel.classList.toggle('hidden', !isHidden);
+  if (btn) btn.textContent = isHidden ? 'Ocultar PHQ-9' : 'Expandir PHQ-9';
+}
+
+function getPHQ9Summary() {
+  const q1 = parseInt(document.getElementById('phq2-q1')?.value || '0', 10);
+  const q2 = parseInt(document.getElementById('phq2-q2')?.value || '0', 10);
+  const phq2 = q1 + q2;
+  let extra = 0;
+  for (let n = 3; n <= 9; n++) {
+    extra += parseInt(document.getElementById(`phq9-q${n}`)?.value || '0', 10);
+  }
+  const q9 = parseInt(document.getElementById('phq9-q9')?.value || '0', 10);
+  const total = phq2 + extra;
+  const sev = total >= 20 ? 'Grave'
+    : total >= 15 ? 'Moderadamente grave'
+      : total >= 10 ? 'Moderada'
+        : total >= 5 ? 'Leve'
+          : 'Mínima';
+  return { phq2, extra, total, q9, sev, hasExtra: extra > 0 };
+}
+
+function calcSMTriagem(skipNotify = false) {
+  const info = getPHQ9Summary();
+  const gad = parseInt(document.getElementById('gad2-q1')?.value || '0', 10) + parseInt(document.getElementById('gad2-q2')?.value || '0', 10);
 
   const phqBadge = document.getElementById('phq2-badge');
-  phqBadge.textContent = `${phq}/6 (${phq >= 3 ? 'Positivo' : 'Negativo'})`;
-  phqBadge.className = `text-xs font-bold px-2.5 py-1 rounded-full ${phq >= 3 ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-700'}`;
+  if (phqBadge) {
+    phqBadge.textContent = `${info.phq2}/6 (${info.phq2 >= 3 ? 'Positivo' : 'Negativo'})`;
+    phqBadge.className = `text-xs font-bold px-2.5 py-1 rounded-full ${info.phq2 >= 3 ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-700'}`;
+  }
 
   const gadBadge = document.getElementById('gad2-badge');
-  gadBadge.textContent = `${gad}/6 (${gad >= 3 ? 'Positivo' : 'Negativo'})`;
-  gadBadge.className = `text-xs font-bold px-2.5 py-1 rounded-full ${gad >= 3 ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-700'}`;
+  if (gadBadge) {
+    gadBadge.textContent = `${gad}/6 (${gad >= 3 ? 'Positivo' : 'Negativo'})`;
+    gadBadge.className = `text-xs font-bold px-2.5 py-1 rounded-full ${gad >= 3 ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-700'}`;
+  }
+
+  const panel = document.getElementById('phq9-panel');
+  const toggleBtn = document.getElementById('phq9-toggle-btn');
+  if (panel && (info.phq2 >= 3 || info.hasExtra)) {
+    panel.classList.remove('hidden');
+    if (toggleBtn) toggleBtn.textContent = 'Ocultar PHQ-9';
+  }
+
+  const phq9Badge = document.getElementById('phq9-badge');
+  if (phq9Badge) {
+    phq9Badge.textContent = `${info.total}/27 (${info.sev})`;
+    phq9Badge.className = `text-xs font-bold px-3 py-1 rounded-full ${info.total >= 15 ? 'bg-red-100 text-red-800 border border-red-300' : info.total >= 10 ? 'bg-amber-100 text-amber-900 border border-amber-300' : info.total >= 5 ? 'bg-yellow-50 text-yellow-800 border border-yellow-300' : 'bg-white border border-indigo-200 text-indigo-800'}`;
+  }
+
+  const riskAlert = document.getElementById('phq9-risk-alert');
+  if (riskAlert) riskAlert.classList.toggle('hidden', info.q9 <= 0);
+
+  if (!skipNotify && typeof onTabContentChanged === 'function') {
+    onTabContentChanged('sm');
+  }
 }
 
 function applyNormalExamePsiquico() {
