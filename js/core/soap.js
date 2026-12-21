@@ -369,6 +369,8 @@ function generateSOAP(tab, opts = {}) {
     const notas = document.getElementById('pueri-notas').value.trim();
     const pezinho = state.pueriAgeExact <= 2 ? (document.getElementById('pueri-pezinho')?.value || '') : '';
     const pezinhoObs = state.pueriAgeExact <= 2 ? (document.getElementById('pueri-pezinho-obs')?.value.trim() || '') : '';
+    const mchat = state.pueriAgeExact >= 16 ? (document.getElementById('pueri-mchat')?.value || '') : '';
+    const mchatObs = state.pueriAgeExact >= 16 ? (document.getElementById('pueri-mchat-obs')?.value.trim() || '') : '';
     const idadeLbl = state.pueriAgeExact === 1 ? '1 MES' : `${state.pueriAgeExact} MESES`;
 
     S.push(`CONSULTA DE PUERICULTURA CRIANCA DE ${idadeLbl}`);
@@ -384,6 +386,9 @@ function generateSOAP(tab, opts = {}) {
     if (pezinho) {
       O.push(`TESTE DO PEZINHO: ${pezinho}${pezinhoObs ? ' (' + pezinhoObs + ')' : ''}`);
     }
+    if (mchat) {
+      O.push(`M-CHAT-R: ${mchat}${mchatObs ? ' (' + mchatObs + ')' : ''}`);
+    }
     const marcosOk = Object.keys(state.pueriMarcosStatus).filter(k => state.pueriMarcosStatus[k] === 'ok');
     const marcosAlt = Object.keys(state.pueriMarcosStatus).filter(k => state.pueriMarcosStatus[k] === 'alerta');
     if (marcosOk.length) O.push(`MARCOS OK: ${marcosOk.join(', ')}`);
@@ -395,6 +400,9 @@ function generateSOAP(tab, opts = {}) {
     if (pezinho === 'ANALISADO COM ALTERACOES') {
       A.push('ALTERACAO NO TESTE DO PEZINHO EM INVESTIGACAO / SEGUIMENTO PRIORITARIO');
     }
+    if (mchat.includes('MODERADO') || mchat.includes('ALTO RISCO')) {
+      A.push('TRIAGEM M-CHAT-R ALTERADA - SINAIS DE ALERTA PARA TEA EM INVESTIGACAO');
+    }
 
     if (pezinho === 'PENDENTE DE COLETA') {
       P.push('ORIENTADA COLETA IMEDIATA DO TESTE DO PEZINHO E RETORNO COM RESULTADO');
@@ -402,6 +410,13 @@ function generateSOAP(tab, opts = {}) {
       P.push('SOLICITADO TRAZER RESULTADO DO TESTE DO PEZINHO NO PROXIMO RETORNO');
     } else if (pezinho === 'ANALISADO COM ALTERACOES') {
       P.push('ENCAMINHAMENTO / INVESTIGACAO PRIORITARIA PARA ALTERACAO NO TESTE DO PEZINHO');
+    }
+    if (mchat === 'PENDENTE DE REALIZACAO') {
+      P.push('ORIENTADA REALIZACAO DO RASTREIO M-CHAT-R NA PROXIMA CONSULTA');
+    } else if (mchat.includes('MODERADO')) {
+      P.push('APLICADA ENTREVISTA DE SEGUIMENTO M-CHAT-R/F E ENCAMINHADA AVALIACAO MULTIPROFISSIONAL / ESTIMULACAO PRECOCE');
+    } else if (mchat.includes('ALTO RISCO')) {
+      P.push('ENCAMINHAMENTO PRIORITARIO PARA AVALIACAO DIAGNOSTICA DE TEA (NEUROPEDIATRIA / EMULTI) E ESTIMULACAO PRECOCE');
     }
     if (ferro.length) P.push(ferro.join(', '));
     if (meds.length) P.push(`PRESCRICAO E SUPLEMENTACAO: ${meds.join(', ')}`);

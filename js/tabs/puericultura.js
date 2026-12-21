@@ -107,6 +107,30 @@ window.HUB_TABS.puericultura = `
       </div>
     </div>
 
+    <!-- M-CHAT-R (exibido automaticamente a partir de 16 meses) -->
+    <div id="pueri-mchat-box" class="hidden bg-indigo-50 rounded-xl border border-indigo-200 p-3.5 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h4 class="text-xs font-extrabold text-indigo-900 uppercase tracking-wide">Triagem de TEA — M-CHAT-R (a partir de 16 meses)</h4>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 border border-indigo-200">16 a 30 meses (MS/SBP)</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-700 mb-1">Situação do M-CHAT-R</label>
+          <select id="pueri-mchat" onchange="onTabContentChanged('puericultura')" class="w-full rounded-xl border border-indigo-300 bg-white px-3 py-1.5 text-xs font-semibold outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="">Selecionar status...</option>
+            <option value="REALIZADO - BAIXO RISCO (0-2)">Realizado — Baixo risco (0 a 2)</option>
+            <option value="REALIZADO - RISCO MODERADO (3-7)">Realizado — Risco moderado (3 a 7)</option>
+            <option value="REALIZADO - ALTO RISCO (8-20)">Realizado — Alto risco (8 a 20)</option>
+            <option value="PENDENTE DE REALIZACAO">Pendente de realização</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-700 mb-1">Pontuação / Observação (opcional)</label>
+          <input id="pueri-mchat-obs" type="text" oninput="onTabContentChanged('puericultura')" placeholder="Ex: 1 ponto, sem sinais de alerta" class="w-full rounded-xl border border-indigo-300 bg-white px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+      </div>
+    </div>
+
     <!-- Marcos do Desenvolvimento (clicáveis) -->
     <div class="bg-white rounded-xl border border-teal-200 p-4 space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -233,6 +257,12 @@ function selectPueriAge(ageMonths, updateInput = true) {
   const pezinhoBox = document.getElementById('pueri-pezinho-box');
   if (pezinhoBox) {
     pezinhoBox.classList.toggle('hidden', exact > 2);
+  }
+
+  // Mostrar M-CHAT-R a partir de 16 meses
+  const mchatBox = document.getElementById('pueri-mchat-box');
+  if (mchatBox) {
+    mchatBox.classList.toggle('hidden', exact < 16);
   }
 
   // Badge Ferro PNSF (6-9m e 12-15m)
