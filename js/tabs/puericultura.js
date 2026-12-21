@@ -83,6 +83,30 @@ window.HUB_TABS.puericultura = `
       </div>
     </div>
 
+    <!-- Teste do Pezinho (exibido automaticamente nas consultas de 0, 1 e 2 meses) -->
+    <div id="pueri-pezinho-box" class="hidden bg-amber-50 rounded-xl border border-amber-200 p-3.5 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h4 class="text-xs font-extrabold text-amber-900 uppercase tracking-wide">Triagem Neonatal — Teste do Pezinho (1 e 2 meses)</h4>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200">Conferência obrigatória</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-700 mb-1">Situação do Teste do Pezinho</label>
+          <select id="pueri-pezinho" onchange="onTabContentChanged('puericultura')" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="">Selecionar status...</option>
+            <option value="ANALISADO SEM ALTERACOES">Analisado — Sem alterações</option>
+            <option value="ANALISADO COM ALTERACOES">Analisado — Com alterações (encaminhar/investigar)</option>
+            <option value="COLETADO AGUARDANDO RESULTADO">Coletado — Aguardando resultado</option>
+            <option value="PENDENTE DE COLETA">Pendente de coleta (orientar coleta imediata)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-700 mb-1">Observação / Data (opcional)</label>
+          <input id="pueri-pezinho-obs" type="text" oninput="onTabContentChanged('puericultura')" placeholder="Ex: Coletado no 5º dia, normal" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+      </div>
+    </div>
+
     <!-- Marcos do Desenvolvimento (clicáveis) -->
     <div class="bg-white rounded-xl border border-teal-200 p-4 space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -204,6 +228,12 @@ function selectPueriAge(ageMonths, updateInput = true) {
   document.getElementById('pueri-info-vac').textContent = data.vac;
   document.getElementById('pueri-info-supl').textContent = data.supl;
   document.getElementById('pueri-info-prev').textContent = data.prev;
+
+  // Mostrar Teste do Pezinho apenas nas consultas iniciais (0, 1 e 2 meses)
+  const pezinhoBox = document.getElementById('pueri-pezinho-box');
+  if (pezinhoBox) {
+    pezinhoBox.classList.toggle('hidden', exact > 2);
+  }
 
   // Badge Ferro PNSF (6-9m e 12-15m)
   const ferroBadge = document.getElementById('pueri-ferro-badge');

@@ -367,6 +367,8 @@ function generateSOAP(tab, opts = {}) {
     const est = document.getElementById('pueri-estatura').value.trim();
     const pc = document.getElementById('pueri-pc').value.trim();
     const notas = document.getElementById('pueri-notas').value.trim();
+    const pezinho = state.pueriAgeExact <= 2 ? (document.getElementById('pueri-pezinho')?.value || '') : '';
+    const pezinhoObs = state.pueriAgeExact <= 2 ? (document.getElementById('pueri-pezinho-obs')?.value.trim() || '') : '';
     const idadeLbl = state.pueriAgeExact === 1 ? '1 MES' : `${state.pueriAgeExact} MESES`;
 
     S.push(`CONSULTA DE PUERICULTURA CRIANCA DE ${idadeLbl}`);
@@ -376,16 +378,29 @@ function generateSOAP(tab, opts = {}) {
     if (peso) O.push(`PESO ${peso} KG`);
     if (est) O.push(`ESTATURA ${est} CM`);
     if (pc) O.push(`PERIMETRO CEFALICO ${pc} CM`);
+    O.push('EXAME FISICO: CRIANCA EM BOM ESTADO GERAL, ATIVA, REATIVA, CORADA, HIDRATADA, ACIANOTICA, ANICTERICA, AFEBRIL, EUPNEICA, FONTANELA ANTERIOR NORMOTENSA, AR: MV PRESENTE BILATERALMENTE SEM RUIDOS ADVENTICIOS, ACV: RCR EM 2T BNF SEM SOPROS, ABDOME FLACIDO INDOLOR RHA+ SEM VISCEROMEGALIAS');
+    if (pezinho) {
+      O.push(`TESTE DO PEZINHO: ${pezinho}${pezinhoObs ? ' (' + pezinhoObs + ')' : ''}`);
+    }
     const marcosOk = Object.keys(state.pueriMarcosStatus).filter(k => state.pueriMarcosStatus[k] === 'ok');
     const marcosAlt = Object.keys(state.pueriMarcosStatus).filter(k => state.pueriMarcosStatus[k] === 'alerta');
     if (marcosOk.length) O.push(`MARCOS DO DESENVOLVIMENTO ATINGIDOS: ${marcosOk.join(', ')}`);
     if (marcosAlt.length) O.push(`MARCOS EM ALERTA PARA ACOMPANHAMENTO: ${marcosAlt.join(', ')}`);
-    if (!O.length) O.push('CRIANCA EM BOM ESTADO GERAL ATIVA REATIVA CORADA HIDRATADA EUPNEICA');
 
     A.push(marcosAlt.length
       ? `PUERICULTURA ${idadeLbl} COM SINAIS DE ALERTA NO DESENVOLVIMENTO PARA REAVALIACAO`
       : `PUERICULTURA ${idadeLbl} CRESCIMENTO E DESENVOLVIMENTO ADEQUADOS PARA A IDADE`);
+    if (pezinho === 'ANALISADO COM ALTERACOES') {
+      A.push('ALTERACAO NO TESTE DO PEZINHO EM INVESTIGACAO / SEGUIMENTO PRIORITARIO');
+    }
 
+    if (pezinho === 'PENDENTE DE COLETA') {
+      P.push('ORIENTADA COLETA IMEDIATA DO TESTE DO PEZINHO E RETORNO COM RESULTADO');
+    } else if (pezinho === 'COLETADO AGUARDANDO RESULTADO') {
+      P.push('SOLICITADO TRAZER RESULTADO DO TESTE DO PEZINHO NO PROXIMO RETORNO');
+    } else if (pezinho === 'ANALISADO COM ALTERACOES') {
+      P.push('ENCAMINHAMENTO / INVESTIGACAO PRIORITARIA PARA ALTERACAO NO TESTE DO PEZINHO');
+    }
     if (ferro.length) P.push(ferro.join(', '));
     if (meds.length) P.push(`PRESCRICAO E SUPLEMENTACAO: ${meds.join(', ')}`);
     P.push('ORIENTADA ALIMENTACAO CONFORME FAIXA ETARIA PREVENCAO DE ACIDENTES ATUALIZACAO VACINAL NA SALA DE VACINA E RETORNO PROGRAMADO');
