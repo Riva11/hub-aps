@@ -279,6 +279,7 @@ function generateSOAP(tab, opts = {}) {
     if (meds.length) S.push(`EM USO DE ${meds.join(', ')}`);
     if (notas) S.push(notas);
 
+    O.push('EXAME FISICO: BEG, LOTE, CHAAA, NORMOCORADO(A), NORMOHIDRATADO(A), ACIANOTICO(A), ANICTERICO(A), AFEBRIL, EUPNEICO(A)');
     if (ep.length) O.push(`EXAME PSIQUICO: ${ep.join(', ')}`);
     else O.push('EXAME PSIQUICO: VIGIL ORIENTADO EM TEMPO E ESPACO COLABORATIVO');
     O.push(`TRIAGEM PHQ 2 PONTUACAO ${phq} DE 6 ${phq >= 3 ? 'POSITIVA' : 'NEGATIVA'}`);
