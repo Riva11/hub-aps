@@ -47,6 +47,11 @@ function switchTab(tabId, opts = {}) {
   const jumpBar = document.getElementById('quick-jump-bar');
   if (jumpBar) jumpBar.classList.toggle('hidden', tabId === 'inicio');
 
+  const hdrClear = document.getElementById('hdr-clear-tab-btn');
+  if (hdrClear) hdrClear.classList.toggle('hidden', tabId === 'inicio');
+  const hdrCompactClear = document.getElementById('hdr-compact-clear-tab-btn');
+  if (hdrCompactClear) hdrCompactClear.classList.toggle('hidden', tabId === 'inicio');
+
   const hdr = document.getElementById('app-header');
   if (hdr) hdr.classList.remove('header-compact');
 
