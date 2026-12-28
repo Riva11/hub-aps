@@ -39,7 +39,13 @@ const MEDS_WITH_DOSE = {
     'Ácido Valproico',
     'Haloperidol',
     'Risperidona',
-    'Clorpromazina'
+    'Clorpromazina',
+    'Trazodona 50/100mg',
+    'Lamotrigina',
+    'Fenitoína 100mg',
+    'Fenobarbital 100mg',
+    'Quetiapina',
+    'Olanzapina'
   ],
   fibro: [
     'Amitriptilina 25mg',
